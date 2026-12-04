@@ -2,8 +2,8 @@ import globals from 'globals'
 
 /** @type {import('xo').FlatXoConfig} */
 const xoConfig = [
+  {ignores: ['gems/', 'lang/']},
   {
-    ignores: ['gems/', 'lang/'],
     name: 'default',
     prettier: 'compat',
     rules: {
@@ -20,12 +20,16 @@ const xoConfig = [
       'unicorn/consistent-boolean-name': 'off',
       'unicorn/no-array-sort': 'off',
       'unicorn/no-break-in-nested-loop': 'off',
+      'unicorn/no-immediate-mutation': 'off',
       'unicorn/prefer-at': 'off',
+      'unicorn/prefer-continue': 'off',
       'unicorn/prefer-iterator-to-array': 'off',
       'unicorn/prefer-string-raw': 'off',
       'unicorn/prefer-string-replace-all': 'off',
+      'unicorn/prefer-ternary': 'off',
       'unicorn/require-array-sort-compare': 'off',
-      'unicorn/require-module-specifiers': 'off'
+      'unicorn/require-module-specifiers': 'off',
+      'unicorn/single-line-block-comment-style': 'off'
     },
     space: true
   },
@@ -59,6 +63,19 @@ const xoConfig = [
       ],
       '@typescript-eslint/no-restricted-types': 'off',
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface']
+    }
+  },
+  {
+    files: ['package.json'],
+    rules: {
+      'package-json/consistent-path-prefix': 'off',
+      'package-json/no-orphan-types': 'off',
+      'package-json/no-overrides-in-published-package': 'off',
+      'package-json/no-typo-fields': 'off',
+      'package-json/prefer-exports': 'off',
+      'package-json/require-engines': 'off',
+      'package-json/sort-files': 'off',
+      'package-json/sort-properties': 'off'
     }
   },
   {

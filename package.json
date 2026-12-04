@@ -29,7 +29,7 @@
     "type-coverage": "^2.0.0",
     "typescript": "^6.0.0",
     "unist-builder": "^4.0.0",
-    "xo": "^4.0.0",
+    "xo": "^5.0.0",
     "yaml": "^2.0.0"
   },
   "exports": {
