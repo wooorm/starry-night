@@ -10,7 +10,7 @@
 /** @type {Grammar} */
 const grammar = {
   dependencies: ['source.c'],
-  extensions: ['.ec', '.eh'],
+  extensions: ['.eh'],
   names: ['ec'],
   patterns: [
     {include: 'source.c'},

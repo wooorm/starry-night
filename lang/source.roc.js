@@ -1,6 +1,6 @@
 // This is a TextMate grammar distributed by `starry-night`.
 // This grammar is developed at
-// <https://github.com/ivan-demchenko/roc-vscode-unofficial>
+// <https://github.com/roc-lang/roc-vscode>
 // and licensed `mit`.
 // See <https://github.com/wooorm/starry-night> for more info.
 /**
@@ -12,207 +12,454 @@ const grammar = {
   extensions: ['.roc'],
   names: ['roc'],
   patterns: [
-    {match: '(\\b_[a-zA-Z0-9_]*\\b)', name: 'keyword.unused.roc'},
-    {
-      match:
-        '\\b(dbg|if|then|else|when|is|app|module|package|import|as|exposing|expect)\\s+',
-      name: 'keyword.control.roc'
-    },
+    {include: '#shebang'},
     {include: '#comments'},
+    {include: '#import'},
+    {include: '#exposes-list'},
+    {include: '#requires'},
+    {include: '#type-declaration'},
+    {include: '#annotation'},
+    {include: '#function-definition'},
+    {include: '#lambda'},
     {include: '#strings'},
+    {include: '#keywords'},
+    {include: '#tuple-access'},
     {include: '#numbers'},
-    {include: '#punctuation'},
-    {include: '#module-member-access'},
-    {include: '#language-components'},
-    {include: '#infix_op'},
-    {include: '#type-signature'}
+    {include: '#field-access'},
+    {include: '#types-and-tags'},
+    {include: '#identifiers'},
+    {include: '#operators'},
+    {include: '#punctuation'}
   ],
   repository: {
-    arrow: {match: '->', name: 'punctuation.separator.arrow.roc'},
-    brackets: {match: '(\\}|\\{)', name: 'punctuation.bracket.roc'},
-    comma: {match: '(,)', name: 'punctuation.separator.comma.roc'},
-    comments: {
+    annotation: {
       patterns: [
         {
-          begin: '#',
-          captures: {1: {name: 'punctuation.definition.comment.roc'}},
+          begin: '^\\s*([a-z_][A-Za-z0-9_]*!?)\\s+(:)(?![:=])(?=.*(?:->|=>))',
+          beginCaptures: {
+            1: {name: 'entity.name.function.roc'},
+            2: {name: 'punctuation.separator.annotation.roc'}
+          },
           end: '$',
-          name: 'comment.line.number-sign.roc'
+          name: 'meta.annotation.function.roc',
+          patterns: [{include: '#type-expression'}]
         },
         {
-          begin: '##',
-          captures: {1: {name: 'punctuation.definition.comment.roc'}},
+          begin: '^\\s*([a-z_][A-Za-z0-9_]*!?)\\s+(:)(?![:=])',
+          beginCaptures: {
+            1: {name: 'variable.other.definition.roc'},
+            2: {name: 'punctuation.separator.annotation.roc'}
+          },
           end: '$',
-          name: 'comment.block.documentation.roc'
+          name: 'meta.annotation.roc',
+          patterns: [{include: '#type-expression'}]
         }
       ]
     },
-    constructor: {
-      match: '\\b[A-Z][a-zA-Z0-9_]*\\b',
-      name: 'entity.name.type.roc'
-    },
-    infix_op: {
+    char: {
+      captures: {
+        1: {name: 'punctuation.definition.string.begin.roc'},
+        2: {name: 'constant.character.escape.roc'},
+        3: {name: 'punctuation.definition.string.end.roc'}
+      },
       match:
-        '(</>|<\\?>|<\\||<=|\\|\\||&&|>=|\\|>|\\|=|\\|\\.|\\+\\+|::|/=|==|//|>>|<<|<|>|\\^|\\+|-|/|\\*|\\?\\?)',
-      name: 'keyword.operator.roc'
+        "(')(?:[^'\\\\]|(\\\\(?:[nrt\\\"'\\\\$]|u\\([0-9A-Fa-f]{1,6}\\))))(')",
+      name: 'string.quoted.single.roc'
     },
-    'language-components': {
+    comment: {
+      captures: {1: {name: 'punctuation.definition.comment.roc'}},
+      match: '(#).*$',
+      name: 'comment.line.number-sign.roc'
+    },
+    comments: {patterns: [{include: '#doc-comment'}, {include: '#comment'}]},
+    'doc-comment': {
+      begin: '^\\s*(##)(?=\\s|$)',
+      beginCaptures: {1: {name: 'punctuation.definition.comment.roc'}},
+      name: 'comment.block.documentation.roc',
       patterns: [
-        {include: '#constructor'},
-        {include: '#unit'},
-        {include: '#top-level-value'},
-        {include: '#record-accessor'}
+        {
+          begin: '\\s*(```+)\\s*(roc)\\s*$',
+          beginCaptures: {
+            1: {name: 'punctuation.definition.markdown.roc'},
+            2: {name: 'fenced_code.block.language.roc'}
+          },
+          contentName: 'meta.embedded.block.roc',
+          end: '\\s*(```+)\\s*$',
+          endCaptures: {1: {name: 'punctuation.definition.markdown.roc'}},
+          patterns: [{include: 'source.roc'}]
+        },
+        {
+          begin: '\\s*(```+)[^`]*$',
+          beginCaptures: {1: {name: 'punctuation.definition.markdown.roc'}},
+          end: '\\s*(```+)\\s*$',
+          endCaptures: {1: {name: 'punctuation.definition.markdown.roc'}},
+          name: 'markup.raw.block.roc'
+        },
+        {match: '`[^`]+`', name: 'markup.inline.raw.roc'}
+      ],
+      while: '^\\s*(##)(?=\\s|$)',
+      whileCaptures: {1: {name: 'punctuation.definition.comment.roc'}}
+    },
+    escape: {
+      patterns: [
+        {
+          match: '\\\\(?:[nrt\\"\'\\\\$]|u\\([0-9A-Fa-f]{1,6}\\))',
+          name: 'constant.character.escape.roc'
+        },
+        {match: '\\\\.', name: 'invalid.illegal.escape.roc'}
       ]
     },
-    'module-member-access': {
-      begin: '([A-Z][a-zA-Z0-9_]*)(\\.)',
+    'exposes-list': {
+      begin: '\\b(module|package|exposes|app)\\s*(\\[)',
       beginCaptures: {
-        1: {name: 'support.class.roc'},
-        2: {name: 'keyword.other.period.roc'}
+        1: {name: 'keyword.other.header.roc'},
+        2: {name: 'punctuation.section.brackets.begin.roc'}
       },
-      end: '\\s',
-      name: 'meta.module.access.roc',
+      end: '(\\])',
+      endCaptures: {1: {name: 'punctuation.section.brackets.end.roc'}},
       patterns: [
-        {include: '#module-member-access'},
-        {include: '#constructor'},
-        {match: "\\b[a-z][a-zA-Z0-9_']*\\b", name: 'support.function.roc'}
+        {include: '#comment'},
+        {match: '\\b[A-Z][A-Za-z0-9_]*\\b', name: 'entity.name.type.roc'},
+        {match: '\\b[a-z_][A-Za-z0-9_]*!?', name: 'variable.other.roc'},
+        {match: '\\.\\.', name: 'keyword.operator.spread.roc'},
+        {include: '#punctuation'}
+      ]
+    },
+    'field-access': {
+      patterns: [
+        {
+          captures: {
+            1: {name: 'punctuation.accessor.roc'},
+            2: {name: 'entity.name.function.method.roc'}
+          },
+          match: '(\\.\\??)([a-z_][A-Za-z0-9_]*!?)(?=\\()'
+        },
+        {
+          captures: {
+            1: {name: 'punctuation.accessor.roc'},
+            2: {name: 'variable.other.property.roc'}
+          },
+          match: '(\\.\\??)([a-z_][A-Za-z0-9_]*!?)'
+        }
+      ]
+    },
+    'function-definition': {
+      captures: {
+        1: {name: 'entity.name.function.roc'},
+        2: {name: 'keyword.operator.assignment.roc'}
+      },
+      match: '^\\s*([a-z_][A-Za-z0-9_]*!?)\\s*(=)(?![=>])(?=\\s*\\|)'
+    },
+    identifiers: {
+      patterns: [
+        {
+          captures: {1: {name: 'entity.name.function.call.roc'}},
+          match: '\\b([a-z_][A-Za-z0-9_]*!?)(?=\\()'
+        },
+        {
+          match: '\\$[A-Za-z_][A-Za-z0-9_]*',
+          name: 'variable.other.mutable.roc'
+        },
+        {match: '\\b_\\b', name: 'variable.language.wildcard.roc'},
+        {match: '\\b_[A-Za-z0-9_]+!?', name: 'variable.other.unused.roc'},
+        {
+          captures: {
+            1: {name: 'variable.other.property.roc'},
+            2: {name: 'punctuation.separator.key-value.roc'}
+          },
+          match: '\\b([a-z_][A-Za-z0-9_]*!?)(:)(?![:=])'
+        },
+        {match: '\\b[a-z_][A-Za-z0-9_]*!?', name: 'variable.other.roc'}
+      ]
+    },
+    import: {
+      begin: '^\\s*(import)\\b',
+      beginCaptures: {1: {name: 'keyword.control.import.roc'}},
+      end: '$',
+      name: 'meta.import.roc',
+      patterns: [
+        {include: '#comment'},
+        {include: '#string-double'},
+        {
+          match: '\\b(as|exposing)\\b(?![!$])',
+          name: 'keyword.control.import.roc'
+        },
+        {
+          captures: {
+            1: {name: 'punctuation.separator.annotation.roc'},
+            2: {patterns: [{include: '#type-expression'}]}
+          },
+          match: '(:)\\s*(.*?)(?=\\s*(?:#|$))'
+        },
+        {
+          match: '\\b[A-Z][A-Za-z0-9_]*\\b',
+          name: 'entity.name.type.module.roc'
+        },
+        {
+          match: '\\b[a-z_][A-Za-z0-9_]*(?=\\.)',
+          name: 'entity.name.namespace.roc'
+        },
+        {match: '\\b[a-z_][A-Za-z0-9_]*!?', name: 'variable.other.roc'},
+        {match: '\\.\\.', name: 'keyword.operator.spread.roc'},
+        {include: '#punctuation'}
+      ]
+    },
+    interpolation: {
+      begin: '(\\$\\{)',
+      beginCaptures: {1: {name: 'punctuation.section.interpolation.begin.roc'}},
+      contentName: 'source.roc.embedded',
+      end: '(\\})',
+      endCaptures: {1: {name: 'punctuation.section.interpolation.end.roc'}},
+      name: 'meta.interpolation.roc',
+      patterns: [
+        {
+          begin: '\\{',
+          beginCaptures: {0: {name: 'punctuation.section.braces.roc'}},
+          end: '\\}',
+          endCaptures: {0: {name: 'punctuation.section.braces.roc'}},
+          patterns: [{include: '$self'}]
+        },
+        {include: '$self'}
+      ]
+    },
+    keywords: {
+      patterns: [
+        {match: '\\bfor!', name: 'keyword.control.loop.roc'},
+        {
+          match: '\\b(if|else|match|for|in|while|break|return)\\b(?![!$])',
+          name: 'keyword.control.roc'
+        },
+        {match: '\\b(crash|dbg|expect)\\b(?![!$])', name: 'keyword.other.roc'},
+        {match: '\\bvar\\b(?![!$])', name: 'storage.modifier.roc'},
+        {match: '\\b(and|or)\\b(?![!$])', name: 'keyword.operator.word.roc'},
+        {
+          match: '\\b(import|exposing)\\b(?![!$])',
+          name: 'keyword.control.import.roc'
+        },
+        {match: '\\bas\\b(?![!$])', name: 'keyword.control.as.roc'},
+        {
+          match:
+            '\\b(app|module|package|packages|platform|hosted|interface|exposes|imports|provides|requires|generates|targets|with|has)\\b(?![!$])',
+          name: 'keyword.other.header.roc'
+        },
+        {
+          match: '\\b(where|implements)\\b(?![!$])',
+          name: 'keyword.other.where.roc'
+        }
+      ]
+    },
+    lambda: {
+      begin: '(?:(?<=[=(,\\[{?>:])|^)\\s*(\\|)(?!>)(?=[^|\\n]*\\|)',
+      beginCaptures: {1: {name: 'punctuation.definition.parameters.begin.roc'}},
+      end: '(\\|)',
+      endCaptures: {1: {name: 'punctuation.definition.parameters.end.roc'}},
+      name: 'meta.function.parameters.roc',
+      patterns: [
+        {include: '#comment'},
+        {include: '#strings'},
+        {include: '#numbers'},
+        {match: '\\bas\\b', name: 'keyword.control.as.roc'},
+        {
+          captures: {
+            1: {name: 'variable.other.property.roc'},
+            2: {name: 'punctuation.separator.key-value.roc'}
+          },
+          match: '\\b([a-z_][A-Za-z0-9_]*)\\s*(:)'
+        },
+        {match: '\\b_\\b', name: 'variable.language.wildcard.roc'},
+        {match: '\\b_[A-Za-z0-9_]+\\b', name: 'variable.other.unused.roc'},
+        {match: '\\b[a-z_][A-Za-z0-9_]*!?', name: 'variable.parameter.roc'},
+        {include: '#types-and-tags'},
+        {match: '\\.\\.', name: 'keyword.operator.spread.roc'},
+        {include: '#punctuation'}
       ]
     },
     numbers: {
-      patterns: [{include: '#numbers_float'}, {include: '#numbers_int'}]
-    },
-    numbers_float: {
+      captures: {
+        1: {name: 'constant.numeric.roc'},
+        2: {name: 'punctuation.accessor.roc'},
+        3: {name: 'storage.type.numeric.roc'},
+        4: {name: 'storage.type.numeric.roc'}
+      },
       match:
-        '\\b([0-9][0-9_]*\\.[0-9_]+(e-?[0-9_]+)?|[0-9][0-9_]*e-?[0-9][0-9_]*)\\b',
-      name: 'constant.numeric.float.roc'
+        '(?<![\\w$])(0[xX][0-9A-Fa-f_]+|0[oO][0-7_]+|0[bB][01_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][-+]?\\d[\\d_]*)?)(?:(\\.)([A-Z][A-Za-z0-9_]*)|(u8|u16|u32|u64|u128|i8|i16|i32|i64|i128|f32|f64|dec)\\b)?'
     },
-    numbers_int: {match: '\\b([0-9][0-9_]*)\\b', name: 'constant.numeric.roc'},
-    parens: {match: '(\\(|\\))', name: 'punctuation.parens.roc'},
-    period: {match: '[.]', name: 'keyword.other.period.roc'},
+    operators: {
+      patterns: [
+        {match: '\\|>', name: 'keyword.operator.pipe.roc'},
+        {match: '->|=>|<-', name: 'keyword.operator.arrow.roc'},
+        {match: '\\?\\?', name: 'keyword.operator.default.roc'},
+        {match: '\\?', name: 'keyword.operator.try.roc'},
+        {match: ':=|::', name: 'keyword.operator.type.definition.roc'},
+        {match: '==|!=|<=|>=|<|>', name: 'keyword.operator.comparison.roc'},
+        {match: '\\.\\.<|\\.\\.=', name: 'keyword.operator.range.roc'},
+        {match: '\\.\\.\\.', name: 'keyword.other.ellipsis.roc'},
+        {match: '\\.\\.', name: 'keyword.operator.spread.roc'},
+        {match: '//|[+\\-*/%^]', name: 'keyword.operator.arithmetic.roc'},
+        {match: '=', name: 'keyword.operator.assignment.roc'},
+        {match: '!', name: 'keyword.operator.logical.roc'},
+        {match: '\\|', name: 'keyword.operator.alternative.roc'},
+        {match: '&|\\\\', name: 'keyword.operator.roc'},
+        {match: ':', name: 'punctuation.separator.annotation.roc'}
+      ]
+    },
     punctuation: {
       patterns: [
-        {include: '#brackets'},
-        {include: '#sq_brackets'},
-        {include: '#parens'},
-        {include: '#comma'},
-        {include: '#arrow'}
+        {match: ',', name: 'punctuation.separator.comma.roc'},
+        {match: '[{}]', name: 'punctuation.section.braces.roc'},
+        {match: '[\\[\\]]', name: 'punctuation.section.brackets.roc'},
+        {match: '[()]', name: 'punctuation.section.parens.roc'},
+        {match: '\\.', name: 'punctuation.accessor.roc'}
       ]
     },
-    'record-accessor': {
-      captures: {
-        1: {name: 'keyword.other.period.roc'},
-        2: {name: 'entity.name.function.record-field.roc'}
-      },
-      match: '(\\.)([a-z][a-zA-Z0-9_]*)',
-      name: 'meta.record.accessor'
+    requires: {
+      begin: '\\b(requires)\\b',
+      beginCaptures: {1: {name: 'keyword.other.header.roc'}},
+      end: '$',
+      patterns: [{include: '#type-expression'}]
     },
-    sq_brackets: {match: '(\\]|\\[)', name: 'punctuation.bracket.roc'},
+    shebang: {match: '\\A#!.*$', name: 'comment.line.shebang.roc'},
+    'string-double': {
+      begin: '\\"',
+      beginCaptures: {0: {name: 'punctuation.definition.string.begin.roc'}},
+      end: '(\\")|$',
+      endCaptures: {1: {name: 'punctuation.definition.string.end.roc'}},
+      name: 'string.quoted.double.roc',
+      patterns: [{include: '#escape'}, {include: '#interpolation'}]
+    },
+    'string-multiline': {
+      begin: '\\\\\\\\',
+      beginCaptures: {0: {name: 'punctuation.definition.string.begin.roc'}},
+      end: '$',
+      name: 'string.quoted.other.multiline.roc',
+      patterns: [{include: '#escape'}, {include: '#interpolation'}]
+    },
     strings: {
       patterns: [
-        {
-          begin: '"',
-          beginCaptures: {0: {name: 'punctuation.definition.string.begin.roc'}},
-          end: '"',
-          endCaptures: {0: {name: 'punctuation.definition.string.end.roc'}},
-          name: 'string.quoted.double.roc',
-          patterns: [
-            {
-              begin: '\\\\u\\(',
-              beginCaptures: {0: {name: 'constant.character.escape.roc'}},
-              end: '\\)',
-              endCaptures: {0: {name: 'constant.character.escape.roc'}},
-              name: 'invalid.illegal',
-              patterns: [{match: '[0-9a-fA-F]+', name: 'constant.numeric.roc'}]
-            },
-            {
-              match: '\\\\[nrt\\\\\\"\\\\]',
-              name: 'constant.character.escape.roc'
-            },
-            {
-              begin: '\\$\\(',
-              beginCaptures: {0: {name: 'constant.character.escape.roc'}},
-              end: '\\)',
-              endCaptures: {0: {name: 'constant.character.escape.roc'}},
-              name: 'source.roc',
-              patterns: [
-                {
-                  match: '\\b(dbg|expect|if|then|else|when|is|as)\\s+',
-                  name: 'keyword.control.roc'
-                },
-                {include: '#comments'},
-                {include: '#strings'},
-                {include: '#numbers'},
-                {include: '#punctuation'},
-                {include: '#module-member-access'},
-                {include: '#language-components'},
-                {include: '#infix_op'},
-                {include: '#type-signature'}
-              ]
-            }
-          ]
-        },
-        {
-          begin: "'",
-          beginCaptures: {0: {name: 'punctuation.definition.string.begin.roc'}},
-          end: "'",
-          endCaptures: {0: {name: 'punctuation.definition.string.end.roc'}},
-          name: 'string.quoted.single.roc',
-          patterns: [
-            {match: "\\\\[nrt\\\\'\\\\]", name: 'constant.character.escape.roc'}
-          ]
-        }
+        {include: '#string-multiline'},
+        {include: '#string-double'},
+        {include: '#char'}
       ]
     },
-    'top-level-value': {
-      match: "^[a-z][a-zA-Z0-9_']*\\b",
-      name: 'entity.name.function.top_level.roc'
+    tags: {match: '\\b[A-Z][A-Za-z0-9_]*\\b', name: 'constant.other.tag.roc'},
+    'tuple-access': {
+      captures: {
+        1: {name: 'punctuation.accessor.roc'},
+        2: {name: 'variable.other.property.index.roc'}
+      },
+      match: '(?<=[A-Za-z0-9_!)\\]}])(\\.)(\\d+)\\b'
     },
-    'type-record': {
-      begin: '(\\{)',
-      beginCaptures: {1: {name: 'punctuation.section.braces.begin'}},
-      end: '(\\})',
-      endCaptures: {1: {name: 'punctuation.section.braces.end'}},
-      name: 'meta.function.type-record.roc',
+    'type-declaration': {
+      begin:
+        '^\\s*([A-Z][A-Za-z0-9_]*)(?:(\\()([^)]*)(\\)))?\\s*(:=|::|:)(?![:=])',
+      beginCaptures: {
+        1: {name: 'entity.name.type.roc'},
+        2: {name: 'punctuation.section.parens.begin.roc'},
+        3: {
+          patterns: [
+            {
+              match: '\\b[a-z_][A-Za-z0-9_]*\\b',
+              name: 'entity.name.type.parameter.roc'
+            },
+            {include: '#punctuation'}
+          ]
+        },
+        4: {name: 'punctuation.section.parens.end.roc'},
+        5: {name: 'keyword.operator.type.definition.roc'}
+      },
+      end: '(?=\\.\\{)|$',
+      name: 'meta.type.declaration.roc',
+      patterns: [{include: '#type-expression'}]
+    },
+    'type-expression': {
       patterns: [
-        {match: '\\s+', name: 'punctuation.spaces.roc'},
-        {match: '->', name: 'keyword.operator.arrow.roc'},
+        {include: '#comment'},
+        {
+          match: '\\b(where|implements)\\b(?![!$])',
+          name: 'keyword.other.where.roc'
+        },
+        {
+          begin: '(?<!\\bwhere\\s)(\\[)',
+          beginCaptures: {1: {name: 'punctuation.section.brackets.begin.roc'}},
+          end: '(\\])',
+          endCaptures: {1: {name: 'punctuation.section.brackets.end.roc'}},
+          name: 'meta.type.tag-union.roc',
+          patterns: [
+            {include: '#comment'},
+            {include: '#type-parens'},
+            {
+              captures: {
+                1: {name: 'keyword.operator.spread.roc'},
+                2: {name: 'entity.name.type.parameter.roc'}
+              },
+              match: '(\\.\\.)([a-z_][A-Za-z0-9_]*)?'
+            },
+            {match: '\\b[A-Z][A-Za-z0-9_]*\\b', name: 'constant.other.tag.roc'},
+            {include: '#punctuation'}
+          ]
+        },
+        {include: '#type-parens'},
+        {
+          begin: '(\\{)',
+          beginCaptures: {1: {name: 'punctuation.section.braces.begin.roc'}},
+          end: '(\\})',
+          endCaptures: {1: {name: 'punctuation.section.braces.end.roc'}},
+          name: 'meta.type.record.roc',
+          patterns: [
+            {include: '#comment'},
+            {
+              captures: {
+                1: {name: 'variable.other.property.roc'},
+                2: {name: 'punctuation.separator.annotation.roc'}
+              },
+              match: '\\b([a-z_][A-Za-z0-9_]*!?)\\s*(\\?:|:)(?![:=])'
+            },
+            {match: '\\?\\?', name: 'keyword.operator.default.roc'},
+            {include: '#type-expression'},
+            {include: '#strings'},
+            {include: '#numbers'},
+            {include: '#tags'}
+          ]
+        },
         {
           captures: {
-            1: {name: 'entity.name.record.field.roc'},
-            2: {name: 'keyword.other.roc'}
+            1: {name: 'punctuation.accessor.roc'},
+            2: {name: 'variable.other.property.roc'}
           },
-          match: '([a-z][a-zA-Z0-9_]*)\\s+(\\:)',
-          name: 'meta.record.field.roc'
+          match: '(\\.)([a-z_][A-Za-z0-9_]*!?)'
         },
-        {match: '\\,', name: 'punctuation.separator.comma.roc'},
-        {match: '\\b[a-z][a-zA-Z0-9_]*\\b', name: 'variable.type.roc'},
-        {match: '\\b[A-Z][a-zA-Z0-9_]*\\b', name: 'storage.type.roc'},
-        {include: '#comments'},
-        {include: '#type-record'}
+        {match: '\\b[A-Z][A-Za-z0-9_]*\\b', name: 'entity.name.type.roc'},
+        {match: '\\b_\\b', name: 'variable.language.wildcard.roc'},
+        {
+          match: '\\b[a-z_][A-Za-z0-9_]*\\b',
+          name: 'entity.name.type.parameter.roc'
+        },
+        {match: '->|=>', name: 'keyword.operator.arrow.roc'},
+        {match: '\\.\\.', name: 'keyword.operator.spread.roc'},
+        {match: ':', name: 'punctuation.separator.annotation.roc'},
+        {include: '#punctuation'}
       ]
     },
-    'type-signature': {
-      begin: "^([a-z_][a-zA-Z0-9_']*)\\s+(\\:)",
-      beginCaptures: {
-        1: {name: 'entity.name.function.roc'},
-        2: {name: 'keyword.other.colon.roc'}
-      },
-      end: '((^(?=[a-z]))|^$)',
-      name: 'meta.function.type-declaration.roc',
+    'type-parens': {
+      begin: '(\\()',
+      beginCaptures: {1: {name: 'punctuation.section.parens.begin.roc'}},
+      end: '(\\))',
+      endCaptures: {1: {name: 'punctuation.section.parens.end.roc'}},
+      patterns: [{include: '#type-expression'}]
+    },
+    'types-and-tags': {
       patterns: [
-        {match: '\\s+', name: 'punctuation.spaces.roc'},
-        {include: '#module-member-access'},
-        {match: '\\b[a-z][a-zA-Z0-9_]*\\b', name: 'variable.type.roc'},
-        {match: '\\b[A-Z][a-zA-Z0-9_]*\\b', name: 'storage.type.class.roc'},
-        {include: '#arrow'},
-        {include: '#unit'},
-        {include: '#comma'},
-        {include: '#parens'},
-        {include: '#comments'},
-        {include: '#type-record'}
+        {
+          captures: {
+            1: {name: 'entity.name.type.roc'},
+            2: {name: 'entity.name.type.roc'}
+          },
+          match:
+            '(?:(?<=\\.)|\\b)([A-Z][A-Za-z0-9_]*)(?=\\.)|(?<=[)}\\]]\\.)([A-Z][A-Za-z0-9_]*)\\b'
+        },
+        {include: '#tags'}
       ]
-    },
-    unit: {match: '\\(\\)', name: 'constant.unit.roc'}
+    }
   },
   scopeName: 'source.roc'
 }

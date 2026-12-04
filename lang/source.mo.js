@@ -326,7 +326,7 @@ const grammar = {
         },
         {
           match:
-            '\\b(query|composite|stable|flexible|persistent|transient|implicit|weak|mixin)\\b',
+            '\\b(query|composite|stable|persistent|transient|implicit|weak|mixin)\\b',
           name: 'keyword.other.motoko'
         }
       ]

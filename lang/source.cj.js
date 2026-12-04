@@ -12,20 +12,18 @@ const grammar = {
   extensions: ['.cj'],
   names: ['cangjie'],
   patterns: [
+    {include: '#comments'},
+    {include: '#originStrings'},
     {include: '#strings'},
     {include: '#mark'},
     {include: '#package'},
     {include: '#import'},
     {include: '#quoteToken'},
-    {include: '#originStrings'},
-    {include: '#comments'},
+    {include: '#classlike-declaration'},
     {include: '#code'},
-    {include: '#module'},
-    {include: '#forStruct'},
     {include: '#at'},
     {include: '#function'},
     {include: '#macro'},
-    {include: '#classlike-declaration'},
     {include: '#variable'},
     {include: '#qualified-type'},
     {include: '#type'}
@@ -45,22 +43,35 @@ const grammar = {
         {include: '#block'}
       ]
     },
+    'block-comment': {
+      begin: '/\\*',
+      beginCaptures: {
+        0: {name: 'punctuation.definition.comment.begin.Cangjie'}
+      },
+      end: '\\*/',
+      endCaptures: {0: {name: 'punctuation.definition.comment.end.Cangjie'}},
+      name: 'comment.block.Cangjie',
+      patterns: [{include: '#block-comment'}]
+    },
     'classlike-declaration': {
       patterns: [
         {
           begin: '\\b(class|interface|struct|enum|extend|type)\\s+',
+          beginCaptures: {1: {name: 'keyword.control.Cangjie'}},
           end: '(?=\\b[0-9])|(?=\\b(VArray|const|differentiable|grad|vjp|valWithGrad|adjoint|adjointOf|when|except|include|primal|stage|main|false|IntNative|mut|Nothing|prop|true|UIntNative|unsafe|Int8|Int16|Int32|Int64|UInt8|UInt16|UInt32|UInt64|Float16|Float32|Float64|Rune|Bool|Unit|struct|enum|This|package|import|class|interface|extend|func|let|var|type|init|this|super|if|else|case|try|catch|finally|for|do|while|throw|return|continue|break|is|as|in|match|where|spawn|synchronized|macro|quote|static|internal|external|operator|foreign|inout)\\s)|`[a-zA-Z_][a-zA-Z0-9_]*`|(?=[^\\w\\s])|\\b[a-zA-Z_][a-zA-Z0-9_]*',
-          name: 'support.class.Cangjie'
+          endCaptures: {0: {name: 'support.class.Cangjie'}}
         },
         {
           begin: '\\b(func)\\s+',
+          beginCaptures: {1: {name: 'keyword.control.Cangjie'}},
           end: '(?=\\b[0-9])|(?=\\b(VArray|const|differentiable|grad|vjp|valWithGrad|adjoint|adjointOf|when|except|include|primal|stage|main|false|IntNative|mut|Nothing|prop|true|UIntNative|unsafe|Int8|Int16|Int32|Int64|UInt8|UInt16|UInt32|UInt64|Float16|Float32|Float64|Rune|Bool|Unit|struct|enum|This|package|import|class|interface|extend|func|let|var|type|init|this|super|if|else|case|try|catch|finally|for|do|while|throw|return|continue|break|is|as|in|match|where|spawn|synchronized|macro|quote|static|internal|external|operator|foreign|inout)\\s)|`[a-zA-Z_][a-zA-Z0-9_]*`|(?=[^\\w\\s])|\\b[a-zA-Z_][a-zA-Z0-9_]*',
-          name: 'support.function.Cangjie'
+          endCaptures: {0: {name: 'support.function.Cangjie'}}
         },
         {
           begin: '\\b(let|var)\\s+',
+          beginCaptures: {1: {name: 'keyword.control.Cangjie'}},
           end: '(?=\\b[0-9])|(?=\\b(VArray|const|differentiable|grad|vjp|valWithGrad|adjoint|adjointOf|when|except|include|primal|stage|main|false|IntNative|mut|Nothing|prop|true|UIntNative|unsafe|Int8|Int16|Int32|Int64|UInt8|UInt16|UInt32|UInt64|Float16|Float32|Float64|Rune|Bool|Unit|struct|enum|This|package|import|class|interface|extend|func|let|var|type|init|this|super|if|else|case|try|catch|finally|for|do|while|throw|return|continue|break|is|as|in|match|where|spawn|synchronized|macro|quote|static|internal|external|operator|foreign|inout)\\s)|`[a-zA-Z_][a-zA-Z0-9_]*`|(?=[^\\w\\s])|\\b[a-zA-Z_][a-zA-Z0-9_]*',
-          name: 'support.variable.Cangjie'
+          endCaptures: {0: {name: 'support.variable.Cangjie'}}
         },
         {
           match: '\\b[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*\\<[\\*\\<\\,\\w\\s]*\\>)',
@@ -73,8 +84,8 @@ const grammar = {
         },
         {
           begin: '\\b(case)\\s+',
+          beginCaptures: {1: {name: 'keyword.control.Cangjie'}},
           end: '(?=(\\=\\>))|[\\n\\r]',
-          name: 'keyword.operator.Cangjie',
           patterns: [
             {include: '#memberAccess'},
             {include: '#classlike-declaration'},
@@ -98,25 +109,8 @@ const grammar = {
     },
     comments: {
       patterns: [
-        {
-          begin: '(/\\*)|(/\\*/\\*)',
-          beginCaptures: {
-            0: {name: 'punctuation.definition.comment.begin.Cangjie'}
-          },
-          end: '(\\*/)',
-          endCaptures: {
-            0: {name: 'punctuation.definition.comment.end.Cangjie'}
-          },
-          name: 'comment.block.Cangjie',
-          patterns: [
-            {
-              begin: '(/\\*)|(/\\*/\\*)',
-              end: '(\\*/)',
-              name: 'comment.block.Cangjie'
-            }
-          ]
-        },
-        {begin: '//', end: '\n', name: 'comment.line.Cangjie'}
+        {include: '#block-comment'},
+        {begin: '//', end: '$', name: 'comment.line.Cangjie'}
       ]
     },
     constants: {
@@ -161,8 +155,7 @@ const grammar = {
       ]
     },
     escape_string: {
-      match:
-        '(\\\\\\\\)|(\\\\u\\{[0-9a-fA-F]{1,8}\\})|(\\\\[a|b|t|r|n|"|\\\'|f|v|\\$|0])',
+      match: '(\\\\\\\\)|(\\\\u\\{[0-9a-fA-F]{1,8}\\})|(\\\\[abtrn"\'fv$0])',
       name: 'constant.character.escape.string.byteArray.Cangjie'
     },
     function: {
@@ -297,24 +290,30 @@ const grammar = {
     originStrings: {
       patterns: [
         {
-          begin: '(?<!#)(#{2})+"',
+          begin: '(?<!#)(#+)(")',
           beginCaptures: {
-            1: {name: 'punctuation.definition.string.begin.Cangjie'}
+            1: {name: 'punctuation.definition.string.begin.Cangjie'},
+            2: {name: 'punctuation.definition.string.begin.Cangjie'}
           },
-          contentName: 'punctuation.definition.string.begin.Cangjie',
-          end: '"(?<!#)(#{2})+',
-          endCaptures: {1: {name: 'punctuation.definition.string.end.Cangjie'}},
-          name: 'string.quoted.double.Cangjie'
+          end: '(")(\\1)(?!#)',
+          endCaptures: {
+            1: {name: 'punctuation.definition.string.end.Cangjie'},
+            2: {name: 'punctuation.definition.string.end.Cangjie'}
+          },
+          name: 'string.quoted.raw.Cangjie'
         },
         {
-          begin: '(?<!#)#(#{2})*"',
+          begin: "(?<!#)(#+)(')",
           beginCaptures: {
-            1: {name: 'punctuation.definition.string.begin.Cangjie'}
+            1: {name: 'punctuation.definition.string.begin.Cangjie'},
+            2: {name: 'punctuation.definition.string.begin.Cangjie'}
           },
-          contentName: 'punctuation.definition.string.begin.Cangjie',
-          end: '"(?<!#)#(#{2})*',
-          endCaptures: {1: {name: 'punctuation.definition.string.end.Cangjie'}},
-          name: 'string.quoted.double.Cangjie'
+          end: "(')(\\1)(?!#)",
+          endCaptures: {
+            1: {name: 'punctuation.definition.string.end.Cangjie'},
+            2: {name: 'punctuation.definition.string.end.Cangjie'}
+          },
+          name: 'string.quoted.raw.Cangjie'
         }
       ]
     },
@@ -388,35 +387,31 @@ const grammar = {
     string_single: {
       patterns: [
         {
-          begin: "(?<!\\\\)(r)?\\'",
-          end: "\\'|\\n|\\r",
+          begin: "\\br'|(?<!\\\\)'",
+          end: "'|\\n|\\r",
           name: 'string.quoted.single.Cangjie',
           patterns: [{include: '#escape_string'}, {include: '#insertValue'}]
         },
         {
-          match: "(r)?\\'(?<!\\\\)[\\s\\S](?<!\\\\)\\'",
-          name: 'string.quoted.single.Cangjie'
-        },
-        {
-          begin: '(?<!\\\\)(r)?"',
+          begin: '\\br"|(?<!\\\\)"',
           end: '"|\\n|\\r',
           name: 'string.quoted.double.Cangjie',
           patterns: [{include: '#insertValue'}, {include: '#escape_string'}]
         },
         {
-          begin: '(?<!\\\\)J"',
+          begin: '\\bJ"',
           end: '"|\\n|\\r',
           name: 'string.quoted.double.Cangjie',
           patterns: [{include: '#escape_string'}]
         },
         {
-          begin: '(?<!\\\\)b"',
+          begin: '\\bb"',
           end: '"|\\n|\\r',
           name: 'constant.character.escape.string.byteArray.Cangjie',
           patterns: [{include: '#escape_string'}]
         },
         {
-          begin: "(?<!\\\\)b'",
+          begin: "\\bb'",
           end: "'|\\n|\\r",
           name: 'constant.character.escape.string.byteArray.Cangjie',
           patterns: [{include: '#escape_string'}]
@@ -429,9 +424,10 @@ const grammar = {
     type: {
       patterns: [
         {
-          begin: '(?<!<)<',
-          end: '(?=[^,*\\<\\>\\w\\s]|[\\n\\r])',
+          begin: '(?<=[a-zA-Z0-9_`])<(?!<|=|:)(?=[\\w\\s,.*<>?()\\->:`]+>)',
+          end: '>|(?=[^,*\\<\\>\\w\\s.?()\\->:`]|[\\n\\r])',
           patterns: [
+            {include: '#type'},
             {include: '#keywords'},
             {include: '#strings'},
             {

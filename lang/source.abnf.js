@@ -31,7 +31,7 @@ const grammar = {
     },
     'core-rules': {
       match:
-        '(?x)\n\\b (?<!-)\n(ALPHA|BIT|CHAR|CRLF|CR|CTL|DIGIT|DQUOTE\n|HEXDIG|HTAB|LF|LWSP|OCTET|SP|VCHAR|WSP)\n\\b (?!-)',
+        '(?x)\n(?<![-A-Za-z])\n(ALPHA|BIT|CHAR|CRLF|CR|CTL|DIGIT|DQUOTE\n|HEXDIG|HTAB|LF|LWSP|OCTET|SP|VCHAR|WSP)\n\\b (?!-)',
       name: 'support.constant.reference.core-rule.abnf'
     },
     group: {
@@ -67,9 +67,11 @@ const grammar = {
     quantifier: {
       captures: {
         1: {name: 'constant.numeric.decimal.integer.int.abnf'},
-        2: {name: 'keyword.operator.logical.repetition.asterisk.star.abnf'}
+        2: {name: 'keyword.operator.logical.repetition.asterisk.star.abnf'},
+        3: {name: 'constant.numeric.decimal.integer.int.abnf'},
+        4: {name: 'constant.numeric.decimal.integer.int.abnf'}
       },
-      match: '([0-9]*)(\\*)',
+      match: '([0-9]*)(\\*)([0-9]*)|([0-9]+)(?=[A-Za-z(\\["%<])',
       name: 'meta.quantifier.abnf'
     },
     reference: {
@@ -112,6 +114,28 @@ const grammar = {
     },
     terminal: {
       patterns: [
+        {
+          begin: '((%)[sS])(")',
+          beginCaptures: {
+            1: {name: 'storage.modifier.case.sensitive.abnf'},
+            2: {name: 'punctuation.definition.terminal.percentage-sign.abnf'},
+            3: {name: 'punctuation.definition.string.begin.abnf'}
+          },
+          end: '"',
+          endCaptures: {0: {name: 'punctuation.definition.string.end.abnf'}},
+          name: 'string.quoted.double.case.sensitive.abnf'
+        },
+        {
+          begin: '((%)[iI])(")',
+          beginCaptures: {
+            1: {name: 'storage.modifier.case.insensitive.abnf'},
+            2: {name: 'punctuation.definition.terminal.percentage-sign.abnf'},
+            3: {name: 'punctuation.definition.string.begin.abnf'}
+          },
+          end: '"',
+          endCaptures: {0: {name: 'punctuation.definition.string.end.abnf'}},
+          name: 'string.quoted.double.case.insensitive.abnf'
+        },
         {
           begin: '(%)(d|D)',
           beginCaptures: {

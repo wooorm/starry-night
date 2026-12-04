@@ -92,6 +92,7 @@ const grammar = {
     '.vstemplate',
     '.vxml',
     '.wixproj',
+    '.wsb',
     '.wsdl',
     '.wsf',
     '.wxi',

@@ -333,7 +333,8 @@ const grammar = {
     annotation: {
       patterns: [
         {include: '#annotation-attributes'},
-        {include: '#annotation-simple'}
+        {include: '#annotation-simple'},
+        {include: '#annotation-strong-type'}
       ]
     },
     'annotation-attributes': {
@@ -341,6 +342,9 @@ const grammar = {
       beginCaptures: {2: {name: 'entity.name.tag.abl'}},
       end: '(?=\\.)',
       name: 'meta.declaration.annotation.abl',
+      patterns: [{include: '#annotation-key-values'}]
+    },
+    'annotation-key-values': {
       patterns: [
         {include: '#parens'},
         {
@@ -356,6 +360,16 @@ const grammar = {
       captures: {2: {name: 'entity.name.tag.abl'}},
       match: '(^|\\s*)(\\@[a-zA-Z_][a-zA-Z0-9_#$\\-%&\\.]+)\\s*(?=\\.)',
       name: 'meta.declaration.annotation.abl'
+    },
+    'annotation-strong-type': {
+      begin: '(^|\\s+)((\\[)([a-zA-Z_][a-zA-Z0-9_#$\\-%&\\.]*))\\s*(?=\\(|\\])',
+      beginCaptures: {
+        3: {name: 'punctuation.definition.bracket.square.begin.abl'},
+        4: {name: 'entity.name.tag.abl'}
+      },
+      end: '(\\])',
+      endCaptures: {1: {name: 'punctuation.definition.bracket.square.end.abl'}},
+      patterns: [{include: '#annotation-key-values'}]
     },
     'argument-reference': {
       captures: {
@@ -851,6 +865,18 @@ const grammar = {
         {include: '#type-names'}
       ]
     },
+    'define-annotation': {
+      begin:
+        '(?i)\\b(annotation)\\s+([\\w#$%]+[\\w#$%\\.]*(\\s*<\\s*[\\w#$%\\.]+\\s*\\>)?)',
+      beginCaptures: {
+        1: {name: 'keyword.other.abl'},
+        2: {name: 'entity.name.type.abl'}
+      },
+      end: '\\s*(:)',
+      endCaptures: {1: {name: 'punctuation.terminator.abl'}},
+      name: 'meta.define.interface.abl',
+      patterns: [{include: '#comment'}, {include: '#preprocessor-reference'}]
+    },
     'define-browse': {
       begin: '(?i)\\b(browse)\\s+([a-zA-Z_][a-zA-Z0-9_#$\\-%&]*)\\s*',
       beginCaptures: {
@@ -1078,7 +1104,7 @@ const grammar = {
     'define-property': {
       begin: '(?i)\\b(property)\\b',
       beginCaptures: {1: {name: 'keyword.other.abl'}},
-      end: '\\s*(?=[Gg][Ee][Tt]|[Ss][Ee][Tt])',
+      end: '\\s*(?=[Gg][Ee][Tt]|[Ss][Ee][Tt]|\\.|[Nn][Oo]-[Uu][Nn][Dd][Oo])',
       patterns: [
         {include: '#property-as'},
         {include: '#comment'},
@@ -1090,7 +1116,8 @@ const grammar = {
         {include: '#numeric'},
         {include: '#keywords'},
         {include: '#string'},
-        {include: '#type-names'}
+        {include: '#type-names'},
+        {include: '#preprocessor-reference'}
       ]
     },
     'define-query': {
@@ -1134,7 +1161,8 @@ const grammar = {
       patterns: [
         {include: '#define-class'},
         {include: '#define-interface'},
-        {include: '#define-enum-type'}
+        {include: '#define-enum-type'},
+        {include: '#define-annotation'}
       ]
     },
     'define-variable': {
@@ -1161,6 +1189,14 @@ const grammar = {
       },
       match:
         '(?i)(var(?:iable|iabl|iab|ia|i)?)\\s+([a-zA-Z_][a-zA-Z0-9_#$\\-%&]*)\\s*'
+    },
+    'delete-record': {
+      captures: {
+        1: {name: 'keyword.other.abl'},
+        2: {name: 'storage.data.table.abl'}
+      },
+      match:
+        '(?i)\\s*(delete)\\s+(?!procedure|object|alias|widget|widget-pool)([a-zA-Z_][a-zA-Z0-9#$\\-_%&]*(\\.[a-zA-Z_][a-zA-Z0-9#$\\-_%&]*)?)(?=[^a-zA-Z0-9#$\\-_%&])\\b'
     },
     'dll-type': {
       captures: {1: {name: 'storage.type.abl'}},
@@ -1191,7 +1227,7 @@ const grammar = {
         2: {name: 'keyword.other.abl'}
       },
       match:
-        '(?i)\\s*(end)\\s+(case|catch|class|constructor|destructor|enum|finally|function|get|interface|method|procedure|set|triggers)\\s*'
+        '(?i)\\s*(end)\\s+(annotation|case|catch|class|constructor|destructor|enum|finally|function|get|interface|method|procedure|set|triggers)\\s*'
     },
     'end-function-procedure-method-block': {
       captures: {
@@ -2106,7 +2142,7 @@ const grammar = {
       patterns: [
         {
           captures: {
-            1: {name: 'keyword.other.ablt'},
+            1: {name: 'keyword.other.abl'},
             2: {name: 'keyword.other.abl'}
           },
           match: '\\s*([Ii][Nn][Pp][Uu][Tt])\\s+([Cc][Ll][Ee][Aa][Rr])\\b'
@@ -2769,6 +2805,7 @@ const grammar = {
     statements: {
       name: 'meta.statements.abl',
       patterns: [
+        {include: '#delete-record'},
         {include: '#input-statements'},
         {include: '#comment'},
         {include: '#run-options'},
@@ -2840,8 +2877,6 @@ const grammar = {
         {include: '#format-constant'},
         {include: '#escape-endline'},
         {include: '#dll-type'},
-        {include: '#parameter-as'},
-        {include: '#buffer-for-table'},
         {include: '#primitive-type'},
         {include: '#property-accessor'},
         {include: '#of-phrase'},

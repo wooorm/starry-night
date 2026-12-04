@@ -35,24 +35,16 @@ const grammar = {
     charset: {
       begin: '^(charset)\\s*$',
       beginCaptures: {1: {name: 'keyword.control.section.ditroff.desc'}},
-      end: '^(?=kernpairs|\\s*$)',
+      end: '^(?=(?:kernpairs|charset(?:-range)?)(?:$|\\s)|\\s*$)',
       name: 'meta.charset.ditroff.desc',
       patterns: [
         {
           captures: {
             1: {name: 'entity.name.glyph.ditroff.desc'},
             2: {name: 'punctuation.definition.unnamed.glyph.ditroff.desc'},
-            3: {
-              patterns: [
-                {
-                  match: '-?\\d+',
-                  name: 'constant.numeric.integer.ditroff.desc'
-                },
-                {match: ',', name: 'punctuation.delimiter.comma.ditroff.desc'}
-              ]
-            },
-            4: {name: 'constant.numeric.integer.ditroff.desc'},
-            5: {name: 'constant.numeric.integer.ditroff.desc'},
+            3: {patterns: [{include: '#charset-metrics'}]},
+            4: {patterns: [{include: '#charset-glyph-type'}]},
+            5: {name: 'constant.numeric.integer.code.ditroff.desc'},
             6: {name: 'variable.other.ditroff.desc'}
           },
           match:
@@ -67,15 +59,57 @@ const grammar = {
           match: '^\\s*(\\S+)\\s+(")(?=\\s|$)',
           name: 'meta.glyph.alias.ditroff.desc'
         },
-        {
-          begin: '(?<=\\s)--(?!-)',
-          beginCaptures: {
-            0: {name: 'punctuation.definition.comment.ditroff.desc'}
-          },
-          end: '(?=$)',
-          name: 'comment.line.double-dash.ditroff.desc'
-        },
+        {include: '#charset-comment'},
         {include: '#comment'}
+      ]
+    },
+    'charset-comment': {
+      begin: '(?<=\\s)(?<!^)--+',
+      beginCaptures: {0: {name: 'punctuation.definition.comment.ditroff.desc'}},
+      end: '(?=$)',
+      name: 'comment.line.double-dash.ditroff.desc'
+    },
+    'charset-glyph-type': {
+      match: '(?:^|\\G)\\d(?=$|\\s)',
+      name: 'constant.numeric.integer.glyph-type.ditroff.desc'
+    },
+    'charset-metrics': {
+      patterns: [
+        {match: '-?\\d+', name: 'constant.numeric.integer.ditroff.desc'},
+        {match: ',', name: 'punctuation.delimiter.comma.ditroff.desc'}
+      ]
+    },
+    'charset-range': {
+      begin: '^(charset-range)\\s*$',
+      beginCaptures: {1: {name: 'keyword.control.section.ditroff.desc'}},
+      end: '^(?=(?:charset(?:-range)?|kernpairs)(?:$|\\s)|\\s*$)',
+      name: 'meta.charset-range.ditroff.desc',
+      patterns: [
+        {
+          begin: '^(u[0-9A-Fa-f]+)(\\.\\.)(u[0-9A-Fa-f]+)(?=[ \\t]|$)',
+          beginCaptures: {
+            1: {name: 'entity.other.glyph.range.begin.ditroff.desc'},
+            2: {
+              name: 'keyword.operator.punctuation.dots.splat.range.ditroff.desc'
+            },
+            3: {name: 'entity.other.glyph.range.end.ditroff.desc'}
+          },
+          end: '(?=\\s*$)',
+          name: 'meta.glyph-range.ditroff.desc',
+          patterns: [
+            {
+              captures: {
+                1: {patterns: [{include: '#charset-metrics'}]},
+                2: {patterns: [{include: '#charset-glyph-type'}]},
+                3: {patterns: [{include: '#charset-comment'}]}
+              },
+              match:
+                '(?x)\n\\G \\s+([-\\d]+(?:,[-\\d]+){0,5}) # Metrics\n\\s+ (\\d)                         # Glyph type\n(\\s+ --+ \\s* [^\\r\\n]+?)?       # Comment\n(?=\\s*$)'
+            },
+            {include: '#charset-comment'},
+            {include: '#comment'}
+          ]
+        }
       ]
     },
     comment: {
@@ -83,6 +117,12 @@ const grammar = {
       beginCaptures: {0: {name: 'punctuation.definition.comment.ditroff.desc'}},
       end: '$',
       name: 'comment.line.number-sign.ditroff.desc'
+    },
+    fieldArgs: {
+      patterns: [
+        {match: '-?[\\d.]+(?=\\s|$)', name: 'constant.numeric.ditroff.desc'},
+        {match: '\\S+', name: 'variable.parameter.ditroff.desc'}
+      ]
     },
     fields: {
       patterns: [
@@ -115,17 +155,19 @@ const grammar = {
           patterns: [{include: '#paperSizes'}]
         },
         {
+          captures: {
+            1: {name: 'entity.type.var.ditroff.desc'},
+            2: {name: 'constant.language.orientation.$2.ditroff.desc'}
+          },
+          match: '^\\s*(orientation)(?:\\s+(landscape|portrait))?(?=$|\\s|#)',
+          name: 'meta.orientation.ditroff.desc'
+        },
+        {
           begin:
-            '(?x)^\\s*\n(afmfonts|allpunct|anysize|biggestfont|broken|checksum|designsize|encoding|family\n|fonts|hor|image_generator|internalname|lc_ctype|name|orientation|paper(?:length|width)\n|pass_filenames|postpro|prepro|print|res|sizescale|slant|spacewidth|spare\\d|special\n|styles|tcommand|unicode|unitwidth|unscaled_charwidths|use_charnames_in_special|vert\n|X11|(?:lbp|pcl)[a-z]+)\n(?=\\s)',
+            '(?x)^\\s*\n(afmfonts|allpunct|anysize|biggestfont|broken|checksum|designsize|encoding|family\n|fonts|hor|image_generator|internalname|lc_ctype|name|paper(?:length|width)\n|pass_filenames|postpro|prepro|print|res|sizescale|slant|spacewidth|spare\\d|special\n|styles|tcommand|unicode|unitwidth|unscaled_charwidths|use_charnames_in_special|vert\n|X11|(?:lbp|pcl)[a-z]+)\n(?=\\s)',
           beginCaptures: {1: {name: 'entity.type.var.ditroff.desc'}},
           end: '(?=$|#)',
-          patterns: [
-            {
-              match: '-?[\\d.]+(?=\\s|$)',
-              name: 'constant.numeric.ditroff.desc'
-            },
-            {match: '\\S+', name: 'variable.parameter.ditroff.desc'}
-          ]
+          patterns: [{include: '#fieldArgs'}]
         }
       ]
     },
@@ -229,6 +271,7 @@ const grammar = {
         {include: '#foundry'},
         {include: '#comment'},
         {include: '#charset'},
+        {include: '#charset-range'},
         {include: '#fields'},
         {include: '#kernpairs'},
         {include: '#fontPath'}

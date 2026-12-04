@@ -1,5 +1,7 @@
 // This is a TextMate grammar distributed by `starry-night`.
-// This grammar is licensed `mit`.
+// This grammar is developed at
+// <https://github.com/nextflow-io/vscode-language-nextflow>
+// and licensed `mit`.
 // See <https://github.com/wooorm/starry-night> for more info.
 /**
  * @import {Grammar} from '@wooorm/starry-night'
@@ -10,55 +12,203 @@ const grammar = {
   dependencies: ['source.nextflow-groovy'],
   extensions: ['.nf'],
   names: ['nextflow'],
-  patterns: [{include: '#nfl-rules'}],
+  patterns: [{include: '#nextflow'}],
   repository: {
-    'code-block': {
-      begin: '{',
+    'enum-def': {
+      begin: '^\\s*(enum)\\s+(\\w+)\\s*{',
+      beginCaptures: {
+        1: {name: 'keyword.nextflow'},
+        2: {name: 'storage.type.groovy'}
+      },
       end: '}',
-      name: 'code.block.nextflow',
-      patterns: [{include: '#nfl-rules'}]
-    },
-    'nfl-rules': {
       patterns: [
+        {include: 'source.nextflow-groovy#groovy'},
+        {include: '#enum-values'}
+      ]
+    },
+    'enum-values': {
+      patterns: [
+        {
+          begin: '(?<=;|^)\\s*\\b([A-Z0-9_]+)(?=\\s*(?:,|}|\\(|$))',
+          beginCaptures: {1: {name: 'constant.enum.name.groovy'}},
+          end: ',|(?=})|^(?!\\s*\\w+\\s*(?:,|$))',
+          patterns: [
+            {
+              begin: '\\(',
+              end: '\\)',
+              name: 'meta.enum.value.groovy',
+              patterns: [
+                {
+                  match: ',',
+                  name: 'punctuation.definition.seperator.parameter.groovy'
+                },
+                {include: '#groovy-code'}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    'function-body': {
+      patterns: [
+        {match: '\\s'},
+        {
+          begin: '(?=(?:\\w|<)[^\\(]*\\s+(?:[\\w$]|<)+\\s*\\()',
+          end: '(?=[\\w$]+\\s*\\()',
+          name: 'meta.method.return-type.java',
+          patterns: [{include: 'source.nextflow-groovy#types'}]
+        },
+        {
+          begin: '([\\w$]+)\\s*\\(',
+          beginCaptures: {1: {name: 'entity.name.function.nextflow'}},
+          end: '\\)',
+          name: 'meta.definition.method.signature.java',
+          patterns: [
+            {
+              begin: '(?=[^)])',
+              end: '(?=\\))',
+              name: 'meta.method.parameters.groovy',
+              patterns: [
+                {
+                  begin: '(?=[^,)])',
+                  end: '(?=,|\\))',
+                  name: 'meta.method.parameter.groovy',
+                  patterns: [
+                    {
+                      match: ',',
+                      name: 'punctuation.definition.separator.groovy'
+                    },
+                    {
+                      begin: '=',
+                      beginCaptures: {
+                        0: {name: 'keyword.operator.assignment.groovy'}
+                      },
+                      end: '(?=,|\\))',
+                      name: 'meta.parameter.default.groovy',
+                      patterns: [
+                        {include: 'source.nextflow-groovy#groovy-code'}
+                      ]
+                    },
+                    {include: 'source.nextflow-groovy#parameters'}
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          begin: '(?=<)',
+          end: '(?=\\s)',
+          name: 'meta.method.paramerised-type.groovy',
+          patterns: [
+            {
+              begin: '<',
+              end: '>',
+              name: 'storage.type.parameters.groovy',
+              patterns: [
+                {include: 'source.nextflow-groovy#types'},
+                {match: ',', name: 'punctuation.definition.seperator.groovy'}
+              ]
+            }
+          ]
+        },
+        {
+          begin: '{',
+          end: '(?=})',
+          name: 'meta.method.body.java',
+          patterns: [{include: 'source.nextflow-groovy#groovy-code'}]
+        }
+      ]
+    },
+    'function-def': {
+      applyEndPatternLast: true,
+      begin:
+        '(?x:(?<=;|^|{)(?=\\s*\n  (?:\n  (?:def)\n  |\n  (?:\n  (?:\n  (?:boolean|byte|char|short|int|float|long|double)\n  |\n  (?:@?(?:[a-zA-Z]\\w*\\.)*[A-Z]+\\w*) # object type\n  )\n  [\\[\\]]*\n  (?:<.*>)?\n  ) \n  )\n  \\s+\n  ([^=]+\\s+)?\\w+\\s*\\(\n  ))',
+      end: '}|(?=[^{])',
+      name: 'meta.definition.method.groovy',
+      patterns: [{include: '#function-body'}]
+    },
+    'include-decl': {
+      patterns: [
+        {match: '^\\b(include)\\b', name: 'keyword.nextflow'},
+        {match: '\\b(from)\\b', name: 'keyword.nextflow'}
+      ]
+    },
+    nextflow: {
+      patterns: [
+        {include: '#record-def'},
+        {include: '#enum-def'},
+        {include: '#function-def'},
         {include: '#process-def'},
-        {include: '#code-block'},
+        {include: '#workflow-def'},
+        {include: '#params-def'},
+        {include: '#output-def'},
+        {include: '#include-decl'},
         {include: 'source.nextflow-groovy'}
       ]
     },
+    'output-def': {
+      begin: '^\\s*(output)\\s*{',
+      beginCaptures: {1: {name: 'keyword.nextflow'}},
+      end: '}',
+      name: 'output.nextflow',
+      patterns: [{include: 'source.nextflow-groovy#groovy'}]
+    },
+    'params-def': {
+      begin: '^\\s*(params)\\s*{',
+      beginCaptures: {1: {name: 'keyword.nextflow'}},
+      end: '}',
+      name: 'params.nextflow',
+      patterns: [{include: 'source.nextflow-groovy#groovy'}]
+    },
     'process-body': {
-      begin: '{',
-      end: '(?=})',
-      name: 'process.body.nextflow',
       patterns: [
-        {
-          match:
-            '(?:accelerator|afterScript|beforeScript|cache|cpus|conda|container|containerOptions|clusterOptions|disk|echo|errorStrategy|executor|ext|label|machineType|maxErrors|maxForks|maxRetries|memory|module|penv|pod|publishDir|queue|scratch|stageInMode|stageOutMode|storeDir|tag|time|validExitStatus)\\b',
-          name: 'process.directive.type.nextflow'
-        },
         {
           match: '(?:input|output|when|script|shell|exec):',
           name: 'constant.block.nextflow'
         },
-        {include: 'source.nextflow-groovy#comments'},
-        {include: 'source.nextflow-groovy#support-functions'},
-        {include: 'source.nextflow-groovy#keyword'},
-        {include: 'source.nextflow-groovy#values'},
-        {include: 'source.nextflow-groovy#anonymous-classes-and-new'},
-        {include: 'source.nextflow-groovy#types'},
-        {include: 'source.nextflow-groovy#parens'},
-        {include: 'source.nextflow-groovy#closures'},
-        {include: 'source.nextflow-groovy#braces'}
+        {
+          match: '\\b(val|env|file|path|stdin|stdout|tuple)(\\(|\\s)',
+          name: 'entity.name.function.nextflow'
+        },
+        {include: 'source.nextflow-groovy#groovy'}
       ]
     },
     'process-def': {
-      begin: '^\\s*(process)\\s+(\\w+|"[^"]+"|\'[^\']+\')\\s*',
+      begin: '^\\s*(process)\\s+(\\w+)\\s*{',
       beginCaptures: {
         1: {name: 'keyword.nextflow'},
-        2: {name: 'function.nextflow'}
+        2: {name: 'entity.name.function.nextflow'}
       },
       end: '}',
       name: 'process.nextflow',
       patterns: [{include: '#process-body'}]
+    },
+    'record-def': {
+      begin: '^\\s*(record)\\s+(\\w+)\\s*{',
+      beginCaptures: {
+        1: {name: 'keyword.nextflow'},
+        2: {name: 'storage.type.groovy'}
+      },
+      end: '}',
+      name: 'record.nextflow',
+      patterns: [{include: 'source.nextflow-groovy#groovy'}]
+    },
+    'workflow-body': {
+      patterns: [
+        {match: '(?:take|main|emit|publish):', name: 'constant.block.nextflow'},
+        {include: 'source.nextflow-groovy#groovy'}
+      ]
+    },
+    'workflow-def': {
+      begin: '^\\s*(workflow)(?:\\s+(\\w+))?\\s*{',
+      beginCaptures: {
+        1: {name: 'keyword.nextflow'},
+        2: {name: 'entity.name.function.nextflow'}
+      },
+      end: '}',
+      name: 'workflow.nextflow',
+      patterns: [{include: '#workflow-body'}]
     }
   },
   scopeName: 'source.nextflow'

@@ -18,7 +18,47 @@ const grammar = {
       beginCaptures: {0: {name: 'punctuation.section.array.begin.ron'}},
       end: '\\]',
       endCaptures: {0: {name: 'punctuation.section.array.end.ron'}},
-      patterns: [{include: '#value'}, {include: '#struct-name'}]
+      name: 'meta.structure.array.ron',
+      patterns: [
+        {include: '#value'},
+        {include: '#option'},
+        {include: '#struct-name'},
+        {include: '#enum-variant'},
+        {match: ',', name: 'punctuation.separator.array.ron'}
+      ]
+    },
+    attribute: {
+      begin: '(#)\\s*(!)\\s*(\\[)',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.attribute.ron'},
+        2: {name: 'punctuation.definition.attribute.ron'},
+        3: {name: 'punctuation.definition.attribute.begin.ron'}
+      },
+      end: '\\]',
+      endCaptures: {0: {name: 'punctuation.definition.attribute.end.ron'}},
+      name: 'meta.attribute.ron',
+      patterns: [
+        {include: '#block_comment'},
+        {include: '#line_comment'},
+        {
+          begin: '\\b(enable)\\s*(\\()',
+          beginCaptures: {
+            1: {name: 'keyword.other.attribute.ron'},
+            2: {name: 'punctuation.section.parens.begin.ron'}
+          },
+          end: '\\)',
+          endCaptures: {0: {name: 'punctuation.section.parens.end.ron'}},
+          patterns: [
+            {include: '#block_comment'},
+            {include: '#line_comment'},
+            {
+              match: '[A-Za-z_][A-Za-z_0-9]*',
+              name: 'support.constant.extension.ron'
+            },
+            {match: ',', name: 'punctuation.separator.attribute.ron'}
+          ]
+        }
+      ]
     },
     block_comment: {
       begin: '/\\*',
@@ -27,10 +67,15 @@ const grammar = {
       patterns: [{include: '#block_comment'}]
     },
     character: {
-      begin: "'",
+      begin: "(?<!\\w)(b?)(')",
+      beginCaptures: {
+        1: {name: 'storage.type.string.ron'},
+        2: {name: 'punctuation.definition.string.begin.ron'}
+      },
       contentName: 'constant.character.ron',
       end: "'",
-      name: 'string.quoted.single',
+      endCaptures: {0: {name: 'punctuation.definition.string.end.ron'}},
+      name: 'string.quoted.single.ron',
       patterns: [{include: '#escapes'}]
     },
     constant: {match: '\\b(true|false)\\b', name: 'constant.language.ron'},
@@ -41,6 +86,7 @@ const grammar = {
       endCaptures: {0: {name: 'punctuation.section.dictionary.end.ron'}},
       patterns: [
         {include: '#value'},
+        {include: '#option'},
         {include: '#struct-name'},
         {include: '#object'},
         {include: '#enum-variant'},
@@ -57,20 +103,22 @@ const grammar = {
         4: {name: 'constant.character.escape.unicode.punctuation.ron'},
         5: {name: 'constant.character.escape.unicode.punctuation.ron'}
       },
-      match:
-        '(\\\\)(?:(?:(x[0-7][0-7a-fA-F])|(u(\\{)[\\da-fA-F]{4,6}(\\}))|.))',
+      match: '(\\\\)(?:(x[0-9a-fA-F]{2})|(u(\\{)[0-9a-fA-F]{1,6}(\\}))|.)',
       name: 'constant.character.escape.ron'
     },
     expression: {
       patterns: [
+        {include: '#attribute'},
         {include: '#array'},
         {include: '#block_comment'},
         {include: '#constant'},
         {include: '#dictionary'},
         {include: '#line_comment'},
         {include: '#number'},
+        {include: '#range'},
         {include: '#raw_string'},
         {include: '#struct-field'},
+        {include: '#option'},
         {include: '#struct-name'},
         {include: '#object'},
         {include: '#string'},
@@ -85,12 +133,32 @@ const grammar = {
     },
     number: {
       patterns: [
-        {match: '-?\\b0x[0-9a-fA-F_]+\\b', name: 'constant.numeric.hex.ron'},
-        {match: '-?\\b0b[01_]+\\b', name: 'constant.numeric.binary.ron'},
-        {match: '-?\\b0o[0-7_]+\\b', name: 'constant.numeric.octal.ron'},
         {
+          captures: {1: {name: 'storage.type.numeric.ron'}},
+          match: '(?<!\\w)[+-]?\\b(?:inf|NaN)(f32|f64)?\\b(?!\\s*:)',
+          name: 'constant.language.float.ron'
+        },
+        {
+          captures: {1: {name: 'storage.type.numeric.ron'}},
           match:
-            '-?\\b[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9_]+)?\\b',
+            '(?<!\\w)[+-]?\\b0x[0-9a-fA-F][0-9a-fA-F_]*((?:[iu](?:8|16|32|64|128)))?\\b',
+          name: 'constant.numeric.hex.ron'
+        },
+        {
+          captures: {1: {name: 'storage.type.numeric.ron'}},
+          match: '(?<!\\w)[+-]?\\b0b[01][01_]*((?:[iu](?:8|16|32|64|128)))?\\b',
+          name: 'constant.numeric.binary.ron'
+        },
+        {
+          captures: {1: {name: 'storage.type.numeric.ron'}},
+          match:
+            '(?<!\\w)[+-]?\\b0o[0-7][0-7_]*((?:[iu](?:8|16|32|64|128)))?\\b',
+          name: 'constant.numeric.octal.ron'
+        },
+        {
+          captures: {1: {name: 'storage.type.numeric.ron'}},
+          match:
+            '(?<!\\w)[+-]?(?:\\b[0-9][0-9_]*(?:\\.(?!\\.)(?:[0-9][0-9_]*)?)?|(?<!\\.)\\.[0-9][0-9_]*)(?:[eE][+-]?[0-9_]*[0-9][0-9_]*)?((?:[iu](?:8|16|32|64|128))|f(?:32|64))?(?!\\w)',
           name: 'constant.numeric.ron'
         }
       ]
@@ -104,25 +172,38 @@ const grammar = {
         {include: '#value'},
         {include: '#dictionary'},
         {include: '#struct-field'},
+        {include: '#option'},
         {include: '#struct-name'},
         {include: '#enum-variant'},
-        {include: '#object'}
+        {include: '#object'},
+        {match: ',', name: 'punctuation.separator.parens.ron'}
       ]
     },
+    option: {match: '\\b(?:Some|None)\\b', name: 'entity.name.type.option.ron'},
+    range: {match: '\\.\\.=?', name: 'keyword.operator.range.ron'},
     raw_string: {
-      patterns: [
-        {begin: 'r#{5}"', end: '"#{5}', name: 'string.quoted.other.raw.ron'},
-        {begin: 'r#{4}"', end: '"#{4}', name: 'string.quoted.other.raw.ron'},
-        {begin: 'r#{3}"', end: '"#{3}', name: 'string.quoted.other.raw.ron'},
-        {begin: 'r#{2}"', end: '"#{2}', name: 'string.quoted.other.raw.ron'},
-        {begin: 'r#"', end: '"#', name: 'string.quoted.other.raw.ron'},
-        {begin: 'r"', end: '"', name: 'string.quoted.other.raw.ron'}
-      ]
+      begin: '\\b(b?r)(#*)(\\")',
+      beginCaptures: {
+        1: {name: 'storage.type.string.ron'},
+        2: {name: 'punctuation.definition.string.begin.ron'},
+        3: {name: 'punctuation.definition.string.begin.ron'}
+      },
+      end: '(\\")(\\2)',
+      endCaptures: {
+        1: {name: 'punctuation.definition.string.end.ron'},
+        2: {name: 'punctuation.definition.string.end.ron'}
+      },
+      name: 'string.quoted.other.raw.ron'
     },
     string: {
-      begin: '(b?)(")',
+      begin: '(?<!\\w)(b?)(\\")',
+      beginCaptures: {
+        1: {name: 'storage.type.string.ron'},
+        2: {name: 'punctuation.definition.string.begin.ron'}
+      },
       end: '"',
-      name: 'string.quoted.double',
+      endCaptures: {0: {name: 'punctuation.definition.string.end.ron'}},
+      name: 'string.quoted.double.ron',
       patterns: [{include: '#escapes'}]
     },
     'struct-field': {
@@ -141,6 +222,7 @@ const grammar = {
         {include: '#dictionary'},
         {include: '#line_comment'},
         {include: '#number'},
+        {include: '#range'},
         {include: '#object'},
         {include: '#raw_string'},
         {include: '#string'},

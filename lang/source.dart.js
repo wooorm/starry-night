@@ -167,29 +167,29 @@ const grammar = {
           match: '(\\[.*?\\])'
         },
         {
-          begin: '^\\s*///\\s*(```)',
-          end: '^\\s*///\\s*(```)|^(?!\\s*///)',
+          begin: '^\\s*///\\s*(`{3,})',
+          end: '^\\s*///\\s*(?=\\1)`*|^(?!\\s*///)',
           patterns: [{include: '#dartdoc-codeblock-triple'}]
         },
         {
-          begin: '^\\s*\\*\\s*(```)',
-          end: '^\\s*\\*\\s*(```)|^(?=\\s*\\*/)',
+          begin: '^\\s*\\*\\s*(`{3,})',
+          end: '^\\s*\\*\\s*(?=\\1)`*|^(?=\\s*\\*/)',
           patterns: [{include: '#dartdoc-codeblock-block'}]
         },
         {match: '`[^`\n]+`', name: 'variable.other.source.dart'},
         {
           captures: {1: {name: 'variable.other.source.dart'}},
-          match: '(?:\\*|\\/\\/)\\s{4,}(.*?)(?=($|\\*\\/))'
+          match: '(?:\\*|\\/\\/)\\s{5,}(.*?)(?=($|\\*\\/))'
         }
       ]
     },
     'dartdoc-codeblock-block': {
-      begin: '^\\s*\\*\\s*(?!(\\s*```|/))',
+      begin: '^\\s*\\*\\s*',
       contentName: 'variable.other.source.dart',
       end: '$'
     },
     'dartdoc-codeblock-triple': {
-      begin: '^\\s*///\\s*(?!\\s*```)',
+      begin: '^\\s*///\\s*',
       contentName: 'variable.other.source.dart',
       end: '$'
     },

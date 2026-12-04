@@ -124,7 +124,7 @@ const grammar = {
             {include: '#fixedcomment'},
             {
               match:
-                '(?i)(?:(?<=^.{5}H)|\\b)(VALIDATE|USRPRF|TRUNCNBR|TIMFMT|THREAD|TEXT|STGMDL|SRTSEQ|REQPREXP|PRFDTA|PGMINFO|OPTION|OPTIMIZE|OPENOPT|NOMAIN|MAIN|LANGID|INTPREC|INDENT|GENLVL|FTRANS|FORMSALIGN|FLTDIV|FIXNBR|EXTBININT|EXPROPTS|ENBPFRCOL|DFTNAME|DFTACTGRP|DECPREC|DECEDIT|DEBUG|DCLOPT|DATFMT|DATEYY|DATEDIT|CVTOPT|CURSYM|COPYRIGHT|COPYNEST|CHARCOUNT|CCSIDCVT|CCSID|BNDDIR|AUT|ASSERT|ALWNULL|ALTSEQ|ALLOC|ACTGRP)\\b',
+                '(?i)(?:(?<=^.{5}H)|\\b)(VALIDATE|USRPRF|TRUNCNBR|TIMFMT|THREAD|TEXT|STGMDL|SRTSEQ|REQPREXP|PRFDTA|PGMINFO|OPTION|OPTIMIZE|OPENOPT|NOMAIN|MAIN|LANGID|INTPREC|INDENT|GENLVL|FTRANS|FORMSALIGN|FLTDIV|FIXNBR|EXTBININT|EXPROPTS|ENBPFRCOL|DFTNAME|DFTACTGRP|DECPREC|DECEDIT|DEBUG|DCLOPT|DATFMT|DATEYY|DATEDIT|CVTOPT|CURSYM|COPYRIGHT|COPYNEST|CHARCOUNT|CCSIDCVT|CCSID|BNDDIR|AUT|ASSERT|ALWUPD|ALWNULL|ALTSEQ|ALLOC|ACTGRP)\\b',
               name: 'entity.name.function.rpgle.fixed.h.keywords'
             },
             {include: '#rpglecommon'}
@@ -606,7 +606,7 @@ const grammar = {
             },
             {
               match:
-                '(?i)\\b(VALIDATE|USRPRF|TRUNCNBR|TIMFMT|THREAD|TEXT|STGMDL|SRTSEQ|REQPREXP|PRFDTA|PGMINFO|OPTION|OPTIMIZE|OPENOPT|NOMAIN|MAIN|LANGID|INTPREC|INDENT|GENLVL|FTRANS|FORMSALIGN|FLTDIV|FIXNBR|EXTBININT|EXPROPTS|ENBPFRCOL|DFTNAME|DFTACTGRP|DECPREC|DECEDIT|DEBUG|DATFMT|DATEYY|DATEDIT|DCLOPT|CVTOPT|CURSYM|COPYRIGHT|COPYNEST|CHARCOUNTTYPES|CHARCOUNT|CCSIDCVT|CCSID|BNDDIR|ASSERT|AUT|ALWNULL|ALTSEQ|ACTGRP|ALLOC)\\b',
+                '(?i)\\b(VALIDATE|USRPRF|TRUNCNBR|TIMFMT|THREAD|TEXT|STGMDL|SRTSEQ|REQPREXP|PRFDTA|PGMINFO|OPTION|OPTIMIZE|OPENOPT|NOMAIN|MAIN|LANGID|INTPREC|INDENT|GENLVL|FTRANS|FORMSALIGN|FLTDIV|FIXNBR|EXTBININT|EXPROPTS|ENBPFRCOL|DFTNAME|DFTACTGRP|DECPREC|DECEDIT|DEBUG|DATFMT|DATEYY|DATEDIT|DCLOPT|CVTOPT|CURSYM|COPYRIGHT|COPYNEST|CHARCOUNTTYPES|CHARCOUNT|CCSIDCVT|CCSID|BNDDIR|ASSERT|AUT|ALWUPD|ALWNULL|ALTSEQ|ACTGRP|ALLOC)\\b',
               name: 'entity.name.function.rpgle.free.control.keywords'
             }
           ]
@@ -640,6 +640,22 @@ const grammar = {
           patterns: [
             {
               match: '(?i)\\b(DCL\\-)(S|C|PARM|SUBF)\\b',
+              name: 'storage.type.rpgle.free.definition.simple'
+            },
+            {include: '#freedefkeywords'},
+            {include: '#rpglecommon'},
+            {include: '#fixedfreeidentifiers'},
+            {match: '(//).*', name: 'comment.line.rpgle.free'}
+          ]
+        },
+        {
+          begin:
+            '(?i)(?=\\bDCL\\-DS\\b(?=(?:(?!;)[\\s\\S])*\\b(LIKEDS|LIKEREC)\\b)(?!(?:(?!;)[\\s\\S])*\\bEND\\-DS\\b))',
+          end: '\n',
+          name: 'rpgle.free.definition.simple',
+          patterns: [
+            {
+              match: '(?i)\\bDCL\\-DS\\b',
               name: 'storage.type.rpgle.free.definition.simple'
             },
             {include: '#freedefkeywords'},
@@ -924,7 +940,7 @@ const grammar = {
             },
             {
               match:
-                '(?i)\\b(VALIDATE|USRPRF|TRUNCNBR|TIMFMT|THREAD|TEXT|STGMDL|SRTSEQ|REQPREXP|PRFDTA|PGMINFO|OPTION|OPTIMIZE|OPENOPT|NOMAIN|MAIN|LANGID|INTPREC|INDENT|GENLVL|FTRANS|FORMSALIGN|FLTDIV|FIXNBR|EXTBININT|EXPROPTS|ENBPFRCOL|DFTNAME|DFTACTGRP|DECPREC|DECEDIT|DEBUG|DATFMT|DATEYY|DATEDIT|DCLOPT|CVTOPT|CURSYM|COPYRIGHT|COPYNEST|CHARCOUNTTYPES|CHARCOUNT|CCSIDCVT|CCSID|BNDDIR|ASSERT|AUT|ALWNULL|ALTSEQ|ACTGRP|ALLOC)\\b',
+                '(?i)\\b(VALIDATE|USRPRF|TRUNCNBR|TIMFMT|THREAD|TEXT|STGMDL|SRTSEQ|REQPREXP|PRFDTA|PGMINFO|OPTION|OPTIMIZE|OPENOPT|NOMAIN|MAIN|LANGID|INTPREC|INDENT|GENLVL|FTRANS|FORMSALIGN|FLTDIV|FIXNBR|EXTBININT|EXPROPTS|ENBPFRCOL|DFTNAME|DFTACTGRP|DECPREC|DECEDIT|DEBUG|DATFMT|DATEYY|DATEDIT|DCLOPT|CVTOPT|CURSYM|COPYRIGHT|COPYNEST|CHARCOUNTTYPES|CHARCOUNT|CCSIDCVT|CCSID|BNDDIR|ASSERT|AUT|ALWUPD|ALWNULL|ALTSEQ|ACTGRP|ALLOC)\\b',
               name: 'entity.name.function.rpgle.free.control.keywords'
             },
             {include: '#freerpglecommon'}
@@ -959,6 +975,22 @@ const grammar = {
           patterns: [
             {
               match: '(?i)\\b(DCL\\-)(S|C|PARM|SUBF)\\b',
+              name: 'storage.type.rpgle.free.definition.simple'
+            },
+            {include: '#freedefkeywords'},
+            {include: '#freerpglecommon'},
+            {include: '#freeidentifiers'},
+            {match: '(//).*', name: 'comment.line.rpgle.free'}
+          ]
+        },
+        {
+          begin:
+            '(?i)(?=\\bDCL\\-DS\\b(?=(?:(?!;)[\\s\\S])*\\b(LIKEDS|LIKEREC)\\b)(?!(?:(?!;)[\\s\\S])*\\bEND\\-DS\\b))',
+          end: '\n',
+          name: 'rpgle.free.definition.simple',
+          patterns: [
+            {
+              match: '(?i)\\bDCL\\-DS\\b',
               name: 'storage.type.rpgle.free.definition.simple'
             },
             {include: '#freedefkeywords'},
@@ -1193,7 +1225,7 @@ const grammar = {
         },
         {
           match:
-            '[%](?i)(YEARS|XML|XLATE|XFOOT|UPPER|UNSH|UNS|UCS2|TRIMR|TRIML|TRIM|TLOOKUPNE|TLOOKUPLT|TLOOKUPLE|TLOOKUPGT|TLOOKUPGE|TLOOKUP|TIMESTAMP|TIME|THIS|TARGET|SUBST|SUBDT|SUBARR|STR|STATUS|SQRT|SPLIT|SIZE|SHTDN|SECONDS|SCANRPL|SCANR|SCAN|RIGHT|REPLACE|REM|REALLOC|RANGE|PROC|PASSED|PARSER|PARMNUM|PARMS|PADDR|OPEN|OMITTED|OCCUR|NULLIND|MSG|MSECONDS|MONTHS|MINUTES|MINARR|MIN|MAXARR|MAX|LOWER|LOVAL|LOOKUPNE|LOOKUPLT|LOOKUPLE|LOOKUPGT|LOOKUPGE|LOOKUP|LIST|LEN|LEFT|KDS|INTH|INT|HOURS|HIVAL|HANDLER|GRAPH|GEN|FOUND|FLOAT|FIELDS|ERROR|EQUAL|EOF|ELEM|EDITW|EDITFLT|EDITC|DIV|DIFF|DECPOS|DECH|DEC|DAYS|DATE|DATA|CONCATARR|CONCAT|CHECKR|CHECK|CHARCOUNT|CHAR|BITXOR|BITOR|BITNOT|BITAND|ALLOC|ADDR|ABS)',
+            '[%](?i)(YEARS|XML|XLATE|XFOOT|UPPER|UNSH|UNS|UCS2|TRIMR|TRIML|TRIM|TLOOKUPNE|TLOOKUPLT|TLOOKUPLE|TLOOKUPGT|TLOOKUPGE|TLOOKUP|TIMESTAMP|TIME|THIS|TARGET|SUBST|SUBDT|SUBARR|STR|STATUS|SQRT|SPLIT|SIZE|SHTDN|SECONDS|SCANRPL|SCANR|SCAN|RIGHT|REPLACE|REM|REALLOC|RANGE|PROC|PASSED|PARSER|PARMNUM|PARMS|PADDR|OPEN|OMITTED|OCCUR|NULLIND|MSG|MSECONDS|MONTHS|MINUTES|MINARR|MIN|MAXARR|MAX|LOWER|LOVAL|LOOKUPNE|LOOKUPLT|LOOKUPLE|LOOKUPGT|LOOKUPGE|LOOKUP|LIST|LEN|LEFT|KDS|INTH|INT|INFO|HOURS|HIVAL|HANDLER|GRAPH|GEN|FOUND|FLOAT|FIELDS|ERROR|EQUAL|EOF|ELEM|EDITW|EDITFLT|EDITC|DIV|DIFF|DECPOS|DECH|DEC|DAYS|DATE|DATA|CONCATARR|CONCAT|CHECKR|CHECK|CHARCOUNT|CHAR|BITXOR|BITOR|BITNOT|BITAND|ALLOC|ADDR|ABS)',
           name: 'support.function.rpgle.bif'
         }
       ]
@@ -1267,27 +1299,19 @@ const grammar = {
       patterns: [
         {
           begin: "(?i)x'",
-          end: "'|[^-+\\s]\\s*$|[^-+\\s]\\s*(?<=^.{80})",
+          end: "'|[^-+\\s]\\s*$",
           name: 'string.other.rpgle.hex',
           patterns: [
             {match: '[-+](?=\\s*$)', name: 'keyword.other.rpgle.continuation'},
-            {
-              captures: {1: {name: 'keyword.other.rpgle.continuation'}},
-              match: '([-+])\\s*(?<=^.{80})'
-            },
             {match: '^\\s*//.*', name: 'comment.line.rpgle.free'}
           ]
         },
         {
           begin: "'",
-          end: "'|[^-+\\s]\\s*$|[^-+\\s]\\s*(?<=^.{80})",
+          end: "'|[^-+\\s]\\s*$",
           name: 'string.quoted.single.rpgle',
           patterns: [
             {match: '[-+](?=\\s*$)', name: 'keyword.other.rpgle.continuation'},
-            {
-              captures: {1: {name: 'keyword.other.rpgle.continuation'}},
-              match: '([-+])\\s*(?<=^.{80})'
-            },
             {match: '^\\s*//.*', name: 'comment.line.rpgle.free'}
           ]
         }

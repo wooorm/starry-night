@@ -9,7 +9,7 @@
 const grammar = {
   dependencies: ['source.fortran'],
   extensions: ['.f90', '.f03', '.f08', '.f95'],
-  names: ['fortran-free-form'],
+  names: ['fortran-free-form', 'f90'],
   patterns: [
     {include: 'source.fortran'},
     {

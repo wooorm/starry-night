@@ -1,5 +1,7 @@
 // This is a TextMate grammar distributed by `starry-night`.
-// This grammar is licensed `mit`.
+// This grammar is developed at
+// <https://github.com/waveclaw/language-rpm-spec>
+// and licensed `mit`.
 // See <https://github.com/wooorm/starry-night> for more info.
 /**
  * @import {Grammar} from '@wooorm/starry-night'
@@ -37,7 +39,7 @@ const grammar = {
           name: 'constant.language.rpm-spec'
         },
         {
-          match: '\\b(?:ppc64p7|ppc64le|ppc64|ppc|aarch64)\\b',
+          match: '\\b(?:ppc64p7|ppc64le|ppc64|ppc|aarch64|riscv64)\\b',
           name: 'constant.language.rpm-spec'
         },
         {
@@ -145,7 +147,8 @@ const grammar = {
     conditionals: {
       patterns: [
         {
-          match: '%(?:ifarch|ifnarch|ifnos|ifos|if|else|endif)',
+          match:
+            '%(?:ifarch|ifnarch|ifnos|ifos|if|else|endif|elifarch|elifos|elif)\\b',
           name: 'keyword.control.rpm-spec'
         }
       ]
@@ -440,14 +443,23 @@ const grammar = {
           match: '^(?:Icon|ExclusiveOs|ExcludeOs|NoSource|NoPatch):',
           name: 'keyword.rpm-spec'
         },
-        {match: '^(?:Conflicts|Obsoletes|Provides):', name: 'keyword.rpm-spec'},
         {
-          match: '^(?:Requires\\((?:preun|postun|pre|post)\\)|Requires):',
+          match:
+            '^(?:Conflicts|Obsoletes|Provides|BuildRequires|BuildConflicts|BuildPreReq|PreReq):',
           name: 'keyword.rpm-spec'
         },
         {
           match:
-            '^(Enhances|Suggests|BuildConflicts|BuildRequires|Recommends):',
+            '^(?:Requires|Recommends|Suggests|Supplements|Enhances|OrderWithRequires)(?:\\([^)]*\\))?:',
+          name: 'keyword.rpm-spec'
+        },
+        {
+          match: '^(?:BuildSystem|BuildOption(?:\\([^)]*\\))?):',
+          name: 'keyword.rpm-spec'
+        },
+        {
+          match:
+            '^(Enhances|Suggests|BuildConflicts|BuildRequires|Recommends|OrderWithRequires):',
           name: 'keyword.rpm-spec'
         },
         {
@@ -464,7 +476,11 @@ const grammar = {
             '^(Vendor|Packager|Group|Source\\d*|Patch\\d*|BuildRoot|Prefix):',
           name: 'keyword.rpm-spec'
         },
-        {match: '^(Name|Version|Release|Url|URL):', name: 'keyword.rpm-spec'},
+        {
+          match:
+            '^(Name|Version|Release|Url|URL|BugURL|VCS|ModularityLabel|DistTag):',
+          name: 'keyword.rpm-spec'
+        },
         {match: '^(Source|Patch)[0-9]*:', name: 'keyword.rpm-spec'},
         {
           begin:
@@ -474,7 +490,7 @@ const grammar = {
           patterns: [{include: '#architectures'}]
         },
         {
-          begin: '^(License:)[ \\t]*',
+          begin: '^((?:Source)?License:)[ \\t]*',
           beginCaptures: {1: {name: 'keyword.rpm-spec'}},
           end: '$',
           patterns: [{include: '#licenses'}]
@@ -532,7 +548,8 @@ const grammar = {
           patterns: [{include: '#std_section'}]
         },
         {
-          begin: '^(%(?:build|check|clean|install|verifyscript))$',
+          begin:
+            '^(%(?:build|check|clean|conf|generate_buildrequires|install|verifyscript))(?:[ \\t]+-[ap])?[ \\t]*$',
           beginCaptures: {1: {name: 'entity.name.section.rpm-spec'}},
           end: '^$|Z',
           patterns: [{include: '#std_section'}]

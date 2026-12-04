@@ -52,26 +52,32 @@ const grammar = {
       name: 'constant.numeric.integer.decimal.pl'
     },
     'else-statement': {
-      captures: {1: {name: 'keyword.control.else.pl'}},
+      captures: {1: {name: 'keyword.control.pl'}},
       match: '\\b(else)\\b',
-      name: 'keyword.control.else.pl'
+      name: 'keyword.control.pl'
     },
     'enum-definition': {
-      begin: '(enum)\\s+([a-zA-Z0-9_]+)\\s*((\\:)\\s*([a-zA-Z0-9_]+))\\s*(\\{)',
+      begin:
+        '(enum)\\s+([a-zA-Z0-9_]+)\\s*((\\:)\\s*([a-zA-Z_][a-zA-Z0-9_:]*))\\s*(\\{)?',
       beginCaptures: {
-        1: {name: 'keyword.control.enum.pl'},
+        1: {name: 'storage.type.pl'},
         2: {name: 'entity.name.type.enum.pl'},
-        5: {name: 'entity.name.type.base.pl'},
+        5: {patterns: [{include: '#type-usage'}]},
         6: {name: 'punctuation.bracket.curly.open.pl'}
       },
       contentName: 'meta.enum.pl',
       end: '(\\})\\s*',
       endCaptures: {1: {name: 'punctuation.bracket.curly.close.pl'}},
-      patterns: [{include: '#enum-member'}]
+      patterns: [
+        {match: '\\{', name: 'punctuation.bracket.curly.open.pl'},
+        {include: '#comment'},
+        {include: '#line-comment'},
+        {include: '#enum-member'}
+      ]
     },
     'enum-member': {
       captures: {
-        1: {name: 'variable.other.enum-member.pl'},
+        1: {name: 'entity.name.variable.enum-member.pl'},
         3: {name: 'keyword.operator.assignment.pl'},
         4: {patterns: [{include: '#literal'}]},
         6: {patterns: [{include: '#literal'}]},
@@ -87,7 +93,7 @@ const grammar = {
     'for-statement': {
       begin: '\\b(for)\\s*(\\()',
       beginCaptures: {
-        1: {name: 'keyword.control.for.pl'},
+        1: {name: 'keyword.control.pl'},
         2: {name: 'punctuation.bracket.round.open.pl'}
       },
       end: '(\\))',
@@ -97,16 +103,41 @@ const grammar = {
       },
       name: 'meta.for.pl',
       patterns: [
-        {include: '#type-usage'},
+        {include: '#variable-definition'},
+        {include: '#parenthesized-expression'},
         {include: '#literal'},
         {include: '#identifier'},
         {include: '#operators'}
       ]
     },
+    'function-call': {
+      patterns: [
+        {
+          captures: {
+            1: {
+              patterns: [
+                {
+                  match: '[a-zA-Z_][a-zA-Z0-9_]*',
+                  name: 'entity.name.namespace.pl'
+                },
+                {match: '::', name: 'punctuation.accessor.double-colon.pl'}
+              ]
+            },
+            2: {name: 'entity.name.function.call.pl'}
+          },
+          match:
+            '\\b((?:[a-zA-Z_][a-zA-Z0-9_]*::)+)([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\()'
+        },
+        {
+          match: '\\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\()',
+          name: 'entity.name.function.call.pl'
+        }
+      ]
+    },
     'function-definition': {
       begin: '\\b(fn)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\()',
       beginCaptures: {
-        1: {name: 'keyword.control.function.pl'},
+        1: {name: 'storage.type.pl'},
         2: {name: 'entity.name.function.pl'},
         3: {name: 'punctuation.bracket.round.open.pl'}
       },
@@ -123,13 +154,18 @@ const grammar = {
       name: 'constant.numeric.integer.hexadecimal.pl'
     },
     identifier: {
-      match: '\\b([a-zA-Z_][a-zA-Z0-9_]*)\\b',
-      name: 'variable.other.identifier.pl'
+      patterns: [
+        {include: '#function-call'},
+        {
+          match: '\\b([a-zA-Z_][a-zA-Z0-9_]*)\\b',
+          name: 'variable.other.identifier.pl'
+        }
+      ]
     },
     'if-statement': {
       begin: '\\b(if)\\s*(\\()',
       beginCaptures: {
-        1: {name: 'keyword.control.if.pl'},
+        1: {name: 'keyword.control.pl'},
         2: {name: 'punctuation.bracket.round.open.pl'}
       },
       end: '(\\))',
@@ -139,6 +175,7 @@ const grammar = {
       },
       name: 'meta.if.pl',
       patterns: [
+        {include: '#parenthesized-expression'},
         {include: '#literal'},
         {include: '#identifier'},
         {include: '#operators'}
@@ -146,11 +183,11 @@ const grammar = {
     },
     'import-statement': {
       captures: {
-        1: {name: 'keyword.control.import.pl'},
+        1: {name: 'keyword.control.pl'},
         2: {name: 'variable.other.import.pl'},
-        4: {name: 'keyword.control.from.pl'},
+        4: {name: 'keyword.control.pl'},
         5: {name: 'variable.other.import.pl'},
-        7: {name: 'keyword.control.as.pl'},
+        7: {name: 'keyword.control.pl'},
         8: {name: 'variable.other.import.pl'}
       },
       match:
@@ -184,7 +221,7 @@ const grammar = {
     'match-statement': {
       begin: '\\b(match)\\s*(\\()',
       beginCaptures: {
-        1: {name: 'keyword.control.match.pl'},
+        1: {name: 'keyword.control.pl'},
         2: {name: 'punctuation.bracket.round.open.pl'}
       },
       end: '(\\))',
@@ -194,7 +231,7 @@ const grammar = {
       },
       name: 'meta.match.pl',
       patterns: [
-        {include: '#type-usage'},
+        {include: '#parenthesized-expression'},
         {include: '#literal'},
         {include: '#identifier'},
         {include: '#operators'}
@@ -204,7 +241,7 @@ const grammar = {
       begin:
         '\\b(namespace)\\s+((auto)\\s+)?(([a-zA-Z_][a-zA-Z0-9_:]*))+\\s*(\\{)',
       beginCaptures: {
-        1: {name: 'keyword.control.namespace.pl'},
+        1: {name: 'keyword.control.pl'},
         3: {name: 'storage.type.builtin.pl'},
         5: {name: 'entity.name.namespace.pl'},
         6: {name: 'punctuation.bracket.curly.open.pl'}
@@ -220,11 +257,16 @@ const grammar = {
     },
     operators: {
       patterns: [
+        {
+          match: '<<=|>>=|\\+=|-=|\\*=|/=|%=|&=|\\^=|\\|=|=(?!=)',
+          name: 'keyword.operator.assignment.pl'
+        },
         {match: '\\+', name: 'keyword.operator.arithmetic.addition.pl'},
         {match: '-', name: 'keyword.operator.arithmetic.subtraction.pl'},
         {match: '\\*', name: 'keyword.operator.arithmetic.multiplication.pl'},
         {match: '\\/', name: 'keyword.operator.arithmetic.division.pl'},
         {match: '%', name: 'keyword.operator.arithmetic.modulus.pl'},
+        {match: '<<|>>', name: 'keyword.operator.bitwise.shift.pl'},
         {
           match: '<=|>=|<|>|==|!=|&&|\\|\\||!',
           name: 'keyword.operator.comparison.pl'
@@ -238,18 +280,28 @@ const grammar = {
         {match: ',', name: 'punctuation.separator.comma.pl'},
         {match: ';', name: 'punctuation.terminator.semicolon.pl'},
         {match: '\\?', name: 'keyword.operator.ternary.question.pl'},
+        {match: '::', name: 'punctuation.accessor.double-colon.pl'},
         {match: ':', name: 'keyword.operator.ternary.colon.pl'},
         {
           match: 'sizeof|addressof|typenameof',
           name: 'keyword.operator.function.pl'
-        },
-        {
-          match: '\\+=|-=|\\*=|/=|%=|&=|\\^=|\\|=',
-          name: 'keyword.operator.assignment.pl'
         }
       ]
     },
     'padding-definition': {match: 'padding', name: 'keyword.other.padding.pl'},
+    'parenthesized-expression': {
+      begin: '(\\()',
+      beginCaptures: {1: {name: 'punctuation.bracket.round.open.pl'}},
+      end: '(\\))',
+      endCaptures: {1: {name: 'punctuation.bracket.round.close.pl'}},
+      name: 'meta.group.pl',
+      patterns: [
+        {include: '#parenthesized-expression'},
+        {include: '#literal'},
+        {include: '#identifier'},
+        {include: '#operators'}
+      ]
+    },
     'preprocessor-directive': {
       captures: {
         1: {name: 'keyword.control.import.preprocessor.pl.'},
@@ -268,6 +320,8 @@ const grammar = {
     statements: {
       patterns: [
         {include: '#attributes'},
+        {include: '#template-type-usage'},
+        {include: '#template-variable-definition'},
         {include: '#variable-definition'},
         {include: '#padding-definition'},
         {include: '#comment'},
@@ -279,6 +333,7 @@ const grammar = {
         {include: '#while-statement'},
         {include: '#match-statement'},
         {include: '#try-catch-statement'},
+        {include: '#keywords'},
         {include: '#operators'},
         {include: '#identifier'},
         {include: '#scope'},
@@ -293,23 +348,49 @@ const grammar = {
     },
     'struct-definition': {
       begin:
-        '(struct|union|bitfield)\\s+([a-zA-Z0-9_]+)(\\s*<([^\\>]*)>)?\\s*((\\:)\\s*([a-zA-Z0-9_]+))?\\s*(\\{)',
+        '(struct|union|bitfield)\\s+([a-zA-Z0-9_]+)(\\s*(<)([^\\>]*)(>))?\\s*((\\:)\\s*([a-zA-Z_][a-zA-Z0-9_:]*))?\\s*(\\{)',
       beginCaptures: {
-        1: {name: 'keyword.control.struct.pl'},
+        1: {name: 'storage.type.pl'},
+        10: {name: 'punctuation.bracket.curly.open.pl'},
         2: {name: 'entity.name.type.struct.pl'},
-        4: {
+        4: {name: 'punctuation.definition.typeparameters.begin.pl'},
+        5: {
           patterns: [
             {include: '#type-usage'},
             {include: '#variable-definition'}
           ]
         },
-        7: {name: 'entity.name.type.base.pl'},
-        8: {name: 'punctuation.bracket.curly.open.pl'}
+        6: {name: 'punctuation.definition.typeparameters.end.pl'},
+        9: {patterns: [{include: '#type-usage'}]}
       },
       contentName: 'meta.struct.pl',
       end: '(\\})\\s*',
       endCaptures: {1: {name: 'punctuation.bracket.curly.close.pl'}},
       patterns: [{include: '#statements'}]
+    },
+    'template-type-usage': {
+      begin: '\\b([A-Za-z_][A-Za-z0-9_:]*)(<)',
+      beginCaptures: {
+        1: {patterns: [{include: '#type-name'}]},
+        2: {name: 'punctuation.definition.typeparameters.begin.pl'}
+      },
+      end: '(>)',
+      endCaptures: {1: {name: 'punctuation.definition.typeparameters.end.pl'}},
+      name: 'meta.type.template.pl',
+      patterns: [
+        {include: '#comment'},
+        {include: '#line-comment'},
+        {include: '#template-type-usage'},
+        {include: '#type-usage'},
+        {match: ',', name: 'punctuation.separator.comma.pl'}
+      ]
+    },
+    'template-variable-definition': {
+      captures: {
+        1: {name: 'variable.other.definition.pl'},
+        3: {name: 'keyword.other.inout.pl'}
+      },
+      match: '(?<=>)\\s+([A-Za-z_][A-Za-z0-9_]*)(\\s+(in|out))?'
     },
     'toplevel-statements': {
       patterns: [
@@ -325,28 +406,40 @@ const grammar = {
     },
     'try-catch-statement': {
       captures: {
-        2: {name: 'keyword.control.try.pl'},
-        3: {name: 'keyword.control.catch.pl'}
+        2: {name: 'keyword.control.pl'},
+        3: {name: 'keyword.control.pl'}
       },
       match: '\\b((try)|(catch))\\b',
-      name: 'keyword.control.try-catch.pl'
+      name: 'keyword.control.pl'
+    },
+    'type-name': {
+      patterns: [
+        {
+          match: '\\b[A-Za-z_][A-Za-z0-9_]*(?=::)',
+          name: 'entity.name.namespace.pl'
+        },
+        {match: '::', name: 'punctuation.accessor.double-colon.pl'},
+        {match: '\\b[A-Za-z_][A-Za-z0-9_]*\\b', name: 'entity.name.type.pl'}
+      ]
     },
     'type-usage': {
       captures: {
         1: {name: 'keyword.other.ref.pl'},
         2: {name: 'storage.type.builtin.pl'},
-        5: {name: 'storage.type.builtin.pl'}
+        5: {name: 'storage.type.builtin.pl'},
+        6: {patterns: [{include: '#type-name'}]}
       },
       match:
-        '\\b(const|ref|be|le\\s+)?((u|s)(8|16|24|32|48|64|96|128)|(float|double|str|auto|bool|char|char16|unsigned|signed)|([A-Za-z_][A-Za-z0-9_]*))\\b'
+        '\\b(const|ref|be|le\\s+)?((u|s)(8|16|24|32|48|64|96|128)|(float|double|str|auto|bool|char|char16|unsigned|signed)|([A-Za-z_][A-Za-z0-9_:]*))\\b'
     },
     'using-declaration': {
       captures: {
-        1: {name: 'keyword.control.using.pl'},
-        2: {name: 'variable.other.using.pl'},
+        1: {name: 'keyword.control.pl'},
+        2: {name: 'entity.name.type.alias.pl'},
         5: {patterns: [{include: '#type-usage'}]}
       },
-      match: '\\b(using)\\s+([a-zA-Z0-9_]+)\\s*((=)\\s*([a-zA-Z0-9_]+))?'
+      match:
+        '\\b(using)\\s+([a-zA-Z0-9_]+)\\s*((=)\\s*([a-zA-Z_][a-zA-Z0-9_:]*))?'
     },
     'variable-definition': {
       captures: {
@@ -356,12 +449,12 @@ const grammar = {
         5: {name: 'keyword.other.inout.pl'}
       },
       match:
-        '\\s*(ref\\s+)?((?!else)\\b[a-zA-Z_][a-zA-Z0-9_]*)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(\\s+(in|out))?'
+        '\\s*(ref\\s+)?((?!else)\\b[a-zA-Z_][a-zA-Z0-9_:]*)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(\\s+(in|out))?'
     },
     'while-statement': {
       begin: '\\b(while)\\s*(\\()',
       beginCaptures: {
-        1: {name: 'keyword.control.while.pl'},
+        1: {name: 'keyword.control.pl'},
         2: {name: 'punctuation.bracket.round.open.pl'}
       },
       end: '(\\))',
@@ -371,7 +464,7 @@ const grammar = {
       },
       name: 'meta.while.pl',
       patterns: [
-        {include: '#type-usage'},
+        {include: '#parenthesized-expression'},
         {include: '#literal'},
         {include: '#identifier'},
         {include: '#operators'}

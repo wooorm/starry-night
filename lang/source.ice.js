@@ -1,6 +1,6 @@
 // This is a TextMate grammar distributed by `starry-night`.
 // This grammar is developed at
-// <https://github.com/zeroc-ice/vscode-slice>
+// <https://github.com/zeroc-ice/slice-tools>
 // and licensed `bsd-3-clause`.
 // See <https://github.com/wooorm/starry-night> for more info.
 /**
@@ -126,7 +126,7 @@ const grammar = {
       name: 'string.quoted.double.ice',
       patterns: [{match: '\\\\.'}, {include: '#line.continuation'}]
     },
-    invalid: {match: '\\S', name: 'invalid.illegal'},
+    invalid: {match: '\\S', name: 'invalid.illegal.ice'},
     'line.continuation': {
       begin: '(\\\\)\\s*$',
       beginCaptures: {
@@ -241,26 +241,15 @@ const grammar = {
               beginCaptures: {
                 0: {patterns: [{include: '#preprocessor.identifier'}]}
               },
-              end: '(?=\\))|(,)|($)',
+              end: '(?=\\))|(,)(?=\\s*\\))|(,)|($)',
               endCaptures: {
-                1: {name: 'punctuation.separator.parameter.preprocessor.ice'},
-                2: {name: 'invalid.mismatched.parenthesis.ice'}
-              },
-              patterns: [{include: '#standardP'}]
-            },
-            {
-              begin: '\\b\\w+\\b',
-              beginCaptures: {
-                0: {name: 'punctuation.variable.parameter.preprocessor.ice'}
-              },
-              end: '(?=\\))|((,))|($)',
-              endCaptures: {
-                1: {name: 'punctuation.separator.parameter.preprocessor.ice'},
-                2: {name: 'invalid.trailing-comma.ice'},
+                1: {name: 'invalid.illegal.separator.comma.ice'},
+                2: {name: 'punctuation.separator.parameter.preprocessor.ice'},
                 3: {name: 'invalid.mismatched.parenthesis.ice'}
               },
               patterns: [{include: '#standardP'}]
             },
+            {match: ',', name: 'invalid.illegal.separator.comma.ice'},
             {
               begin: '(\\))',
               beginCaptures: {
@@ -305,7 +294,7 @@ const grammar = {
         1: {name: 'punctuation.definition.preprocessor.ice'}
       },
       end: '$',
-      name: 'meta.preprocessor.endif.ice',
+      name: 'meta.preprocessor.else.ice',
       patterns: [{include: '#standardP'}]
     },
     'preprocessor.endif': {
@@ -331,7 +320,7 @@ const grammar = {
     'preprocessor.identifier': {
       patterns: [
         {
-          match: '\\b[a-zA-Z_][a-zA-Z0-9_]*\\b',
+          match: '\\b[a-zA-Z_]\\w*\\b',
           name: 'entity.identifier.preprocessor.ice'
         },
         {include: '#invalid'}
@@ -536,7 +525,7 @@ const grammar = {
       patterns: [
         {include: '#storage.modifier'},
         {
-          begin: '\\\\?\\bbool\\b',
+          begin: '\\bbool\\b(?![:\\\\])',
           beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -560,7 +549,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\\\?\\bbyte\\b',
+          begin: '\\bbyte\\b(?![:\\\\])',
           beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -584,7 +573,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\\\?\\bshort\\b',
+          begin: '\\bshort\\b(?![:\\\\])',
           beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -608,7 +597,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\\\?\\bint\\b',
+          begin: '\\bint\\b(?![:\\\\])',
           beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -632,7 +621,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\\\?\\blong\\b',
+          begin: '\\blong\\b(?![:\\\\])',
           beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -656,7 +645,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\\\?\\bfloat\\b',
+          begin: '\\bfloat\\b(?![:\\\\])',
           beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -680,7 +669,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\\\?\\bdouble\\b',
+          begin: '\\bdouble\\b(?![:\\\\])',
           beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -704,7 +693,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\\\?\\bstring\\b',
+          begin: '\\bstring\\b(?![:\\\\])',
           beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -728,7 +717,79 @@ const grammar = {
           ]
         },
         {
-          begin: '\\\\?\\b[:\\w]+\\b',
+          begin: '\\bObject\\b(?![:\\\\])',
+          beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
+          end: '(;)|((?=}))',
+          endCaptures: {
+            1: {name: 'punctuation.terminator.semicolon.ice'},
+            2: {name: 'invalid.illegal.missing.semicolon.ice'}
+          },
+          name: 'meta.object.ice',
+          patterns: [
+            {include: '#standard'},
+            {
+              begin: '\\\\?\\b\\w+\\b',
+              beginCaptures: {
+                0: {
+                  name: 'entity.name.object.ice',
+                  patterns: [{include: '#storage.identifier'}]
+                }
+              },
+              end: '(?=;|})',
+              patterns: [{include: '#storage.basic.assignment'}]
+            }
+          ]
+        },
+        {
+          begin: '\\bLocalObject\\b(?![:\\\\])',
+          beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
+          end: '(;)|((?=}))',
+          endCaptures: {
+            1: {name: 'punctuation.terminator.semicolon.ice'},
+            2: {name: 'invalid.illegal.missing.semicolon.ice'}
+          },
+          name: 'meta.localobject.ice',
+          patterns: [
+            {include: '#standard'},
+            {
+              begin: '\\\\?\\b\\w+\\b',
+              beginCaptures: {
+                0: {
+                  name: 'entity.name.localobject.ice',
+                  patterns: [{include: '#storage.identifier'}]
+                }
+              },
+              end: '(?=;|})',
+              patterns: [{include: '#storage.basic.assignment'}]
+            }
+          ]
+        },
+        {
+          begin: '\\bValue\\b(?![:\\\\])',
+          beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
+          end: '(;)|((?=}))',
+          endCaptures: {
+            1: {name: 'punctuation.terminator.semicolon.ice'},
+            2: {name: 'invalid.illegal.missing.semicolon.ice'}
+          },
+          name: 'meta.value.ice',
+          patterns: [
+            {include: '#standard'},
+            {
+              begin: '\\\\?\\b\\w+\\b',
+              beginCaptures: {
+                0: {
+                  name: 'entity.name.value.ice',
+                  patterns: [{include: '#storage.identifier'}]
+                }
+              },
+              end: '(?=;|})',
+              patterns: [{include: '#storage.basic.assignment'}]
+            }
+          ]
+        },
+        {
+          begin: '[:\\w\\\\]+',
           beginCaptures: {0: {patterns: [{include: '#storage.types.custom'}]}},
           end: '(;)|((?=}))',
           endCaptures: {
@@ -790,14 +851,17 @@ const grammar = {
               patterns: [
                 {include: '#standard'},
                 {
-                  begin: '(?<!\\\\)\\bextends\\b',
-                  beginCaptures: {0: {name: 'storage.modifier.extends.ice'}},
+                  begin: '(?<!\\\\)(?:(\\bextends\\b)|(:))',
+                  beginCaptures: {
+                    1: {name: 'storage.modifier.extends.ice'},
+                    2: {name: 'punctuation.separator.modifier.extends.ice'}
+                  },
                   end: '(?=})|((?=;))',
                   endCaptures: {1: {name: 'invalid.illegal.missing-brace.ice'}},
                   patterns: [
                     {include: '#standard'},
                     {
-                      begin: '\\\\?[:\\w]+',
+                      begin: '[:\\w\\\\]+',
                       beginCaptures: {
                         0: {patterns: [{include: '#storage.types'}]}
                       },
@@ -829,14 +893,14 @@ const grammar = {
     'storage.class.implements': {
       patterns: [
         {
-          begin: '(?<!\\\\)\\bimplements\\b',
-          beginCaptures: {0: {name: 'storage.modifier.implements.ice'}},
+          begin: '(?<!\\\\)(\\bimplements\\b)',
+          beginCaptures: {1: {name: 'storage.modifier.implements.ice'}},
           end: '(?=})|((?=;))',
           endCaptures: {1: {name: 'invalid.illegal.missing-brace.ice'}},
           patterns: [
             {include: '#standard'},
             {
-              begin: '\\\\?[:\\w]+',
+              begin: '[:\\w\\\\]+',
               beginCaptures: {0: {patterns: [{include: '#storage.types'}]}},
               end: '(?={|}|;)|(,)',
               endCaptures: {
@@ -875,7 +939,7 @@ const grammar = {
                 {include: '#standard'},
                 {include: '#storage.modifier'},
                 {
-                  begin: '(\\\\?[:\\w]+)|(?=\\>)',
+                  begin: '([:\\w\\\\]+)|(?=\\>)',
                   beginCaptures: {
                     1: {
                       name: 'meta.generic.dictionary.ice',
@@ -898,7 +962,7 @@ const grammar = {
                         {include: '#standard'},
                         {include: '#storage.modifier'},
                         {
-                          begin: '(\\\\?[:\\w]+)|(?=\\>)',
+                          begin: '([:\\w\\\\]+)|(?=\\>)',
                           beginCaptures: {
                             1: {
                               name: 'meta.generic.dictionary.ice',
@@ -989,7 +1053,7 @@ const grammar = {
                       beginCaptures: {
                         0: {
                           name: 'constant.other.enum.ice',
-                          patterns: [{include: '#identifier'}]
+                          patterns: [{include: '#storage.identifier'}]
                         }
                       },
                       end: '(?=})|(,)',
@@ -1042,13 +1106,16 @@ const grammar = {
               patterns: [
                 {include: '#standard'},
                 {
-                  begin: '(?<!\\\\)\\bextends\\b',
-                  beginCaptures: {0: {name: 'storage.modifier.extends.ice'}},
+                  begin: '(?<!\\\\)(?:(\\bextends\\b)|(:))',
+                  beginCaptures: {
+                    1: {name: 'storage.modifier.extends.ice'},
+                    2: {name: 'punctuation.separator.modifier.extends.ice'}
+                  },
                   end: '(?=})',
                   patterns: [
                     {include: '#standard'},
                     {
-                      begin: '\\\\?[:\\w]+',
+                      begin: '[:\\w\\\\]+',
                       beginCaptures: {
                         0: {patterns: [{include: '#storage.types'}]}
                       },
@@ -1090,7 +1157,7 @@ const grammar = {
               ]
             }
           },
-          match: '(\\\\)?\\b([a-zA-Z_][a-zA-Z0-9_]*)\\b'
+          match: '(\\\\)?\\b([a-zA-Z_]\\w*)\\b'
         },
         {match: '.', name: 'invalid.illegal.identifier.ice'}
       ]
@@ -1121,14 +1188,17 @@ const grammar = {
               patterns: [
                 {include: '#standard'},
                 {
-                  begin: '(?<!\\\\)\\bextends\\b',
-                  beginCaptures: {0: {name: 'storage.modifier.extends.ice'}},
+                  begin: '(?<!\\\\)(?:(\\bextends\\b)|(:))',
+                  beginCaptures: {
+                    1: {name: 'storage.modifier.extends.ice'},
+                    2: {name: 'punctuation.separator.modifier.extends.ice'}
+                  },
                   end: '(?=})|((?=;))',
                   endCaptures: {1: {name: 'invalid.illegal.missing-brace.ice'}},
                   patterns: [
                     {include: '#standard'},
                     {
-                      begin: '\\\\?[:\\w]+',
+                      begin: '[:\\w\\\\]+',
                       beginCaptures: {
                         0: {patterns: [{include: '#storage.types'}]}
                       },
@@ -1183,13 +1253,13 @@ const grammar = {
                     },
                     4: {name: 'punctuation.section.group.optional.end.ice'}
                   },
-                  match: '(optional)(\\()([-a-zA-Z0-9_:]*)(\\))'
+                  match: '(optional)\\s*(\\()\\s*([-\\w:\\\\]*)\\s*(\\))'
                 }
               ]
             }
           },
           match:
-            '(?<!\\\\)\\b(?:(local)|(const)|(idempotent)|(out)|(optional\\([-a-zA-Z0-9_:]*\\)))(?:\\b|(?<=\\)))'
+            '(?<!\\\\)\\b(?:(local)|(const)|(idempotent)|(out)|(optional\\s*\\(\\s*[-\\w:\\\\]*\\s*\\)))(?:\\b|(?<=\\)))'
         }
       ]
     },
@@ -1233,7 +1303,7 @@ const grammar = {
       patterns: [
         {include: '#storage.modifier'},
         {
-          begin: '\\\\?[:\\w]+',
+          begin: '[:\\w\\\\]+',
           beginCaptures: {
             0: {
               patterns: [
@@ -1290,7 +1360,7 @@ const grammar = {
                           patterns: [
                             {include: '#standard'},
                             {
-                              begin: '\\\\?[:\\w]+',
+                              begin: '[:\\w\\\\]+',
                               beginCaptures: {
                                 0: {patterns: [{include: '#storage.types'}]}
                               },
@@ -1308,7 +1378,7 @@ const grammar = {
                     },
                     {include: '#storage.modifier'},
                     {
-                      begin: '\\\\?[:\\w]+',
+                      begin: '[:\\w\\\\]+',
                       beginCaptures: {
                         0: {patterns: [{include: '#storage.types'}]}
                       },
@@ -1318,7 +1388,7 @@ const grammar = {
                           begin: '\\\\?\\b\\w+\\b',
                           beginCaptures: {
                             0: {
-                              name: 'entity.name.operation.parameter',
+                              name: 'entity.name.operation.parameter.ice',
                               patterns: [{include: '#storage.identifier'}]
                             }
                           },
@@ -1364,7 +1434,7 @@ const grammar = {
                 {include: '#standard'},
                 {include: '#storage.modifier'},
                 {
-                  begin: '(\\\\?[:\\w]+)|(?=\\>)',
+                  begin: '([:\\w\\\\]+)|(?=\\>)',
                   beginCaptures: {
                     1: {
                       name: 'meta.generic.sequence.ice',
@@ -1447,21 +1517,20 @@ const grammar = {
       patterns: [
         {
           captures: {
-            1: {name: 'punctuation.escape.backslash.ice'},
-            10: {name: 'storage.type.object.ice'},
-            11: {name: 'storage.type.localobject.ice'},
-            12: {name: 'storage.type.value.ice'},
-            2: {name: 'storage.type.bool.ice'},
-            3: {name: 'storage.type.byte.ice'},
-            4: {name: 'storage.type.short.ice'},
-            5: {name: 'storage.type.int.ice'},
-            6: {name: 'storage.type.long.ice'},
-            7: {name: 'storage.type.float.ice'},
-            8: {name: 'storage.type.double.ice'},
-            9: {name: 'storage.type.string.ice'}
+            1: {name: 'storage.type.bool.ice'},
+            10: {name: 'storage.type.localobject.ice'},
+            11: {name: 'storage.type.value.ice'},
+            2: {name: 'storage.type.byte.ice'},
+            3: {name: 'storage.type.short.ice'},
+            4: {name: 'storage.type.int.ice'},
+            5: {name: 'storage.type.long.ice'},
+            6: {name: 'storage.type.float.ice'},
+            7: {name: 'storage.type.double.ice'},
+            8: {name: 'storage.type.string.ice'},
+            9: {name: 'storage.type.object.ice'}
           },
           match:
-            '(\\\\)?\\b(?:(bool)|(byte)|(short)|(int)|(long)|(float)|(double)|(string)|(Object)|(LocalObject)|(Value))\\b'
+            '\\b(?:(bool)|(byte)|(short)|(int)|(long)|(float)|(double)|(string)|(Object)|(LocalObject)|(Value))\\b(?![:\\\\])'
         },
         {include: '#storage.types.custom'}
       ]
@@ -1470,23 +1539,22 @@ const grammar = {
       patterns: [
         {
           captures: {
-            1: {name: 'punctuation.escape.backslash.ice'},
-            2: {
-              patterns: [
-                {match: '\\w+', name: 'variable.type.ice'},
-                {match: '::', name: 'punctuation.accessor.ice'},
-                {match: ':', name: 'invalid.illegal.accessor.ice'}
-              ]
+            1: {name: 'punctuation.accessor.ice'},
+            2: {name: 'punctuation.escape.backslash.ice'},
+            3: {
+              name: 'variable.type.ice',
+              patterns: [{match: '\\\\', name: 'invalid.illegal.escape.ice'}]
             }
           },
-          match: '(\\\\)?([:\\w]+)'
+          match: '(::)?(\\\\)?([\\w\\\\]+)'
         },
+        {match: ':', name: 'invalid.illegal.accessor.ice'},
+        {match: '\\\\', name: 'invalid.illegal.escape.ice'},
         {include: '#invalid'}
       ]
     },
     'storage.types.void': {
-      captures: {1: {name: 'punctuation.escape.backslash.ice'}},
-      match: '(\\\\)?\\bvoid\\b',
+      match: '\\bvoid\\b(?![:\\\\])',
       name: 'storage.type.void.ice'
     }
   },

@@ -721,6 +721,7 @@ const grammar = {
               end: '(?=[,;\\)])',
               patterns: [{include: '$self'}]
             },
+            {include: '#pragmas'},
             {include: '#comments'}
           ]
         }

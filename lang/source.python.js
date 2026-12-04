@@ -15,6 +15,7 @@ const grammar = {
     '.gyp',
     '.gypi',
     '.lmi',
+    '.module.bazel',
     '.py',
     '.py3',
     '.pyde',
@@ -29,6 +30,7 @@ const grammar = {
     '.snakefile',
     '.spec',
     '.tac',
+    '.vpy',
     '.wsgi',
     '.xpy',
     '.xsh'

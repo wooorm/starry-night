@@ -17,17 +17,21 @@ const grammar = {
       patterns: [
         {
           begin:
-            '(?x)\\b(?:(cl|sv|na)\\s+)?(can|with|def|impl|sem)\\b(?=\\s*[[:alpha:]_]\\w*|\\s*({|;|\\(||\\n))',
+            '(?x)\\b(?:(cl|sv|na)\\s+)?(?:(async)\\s+)?(can|with|def|impl|sem)\\b(?=\\s*[[:alpha:]_]\\w*|\\s*({|;|\\(||\\n))',
           beginCaptures: {
             1: {name: 'storage.modifier.declaration.jac'},
-            2: {name: 'storage.type.function.jac'}
+            2: {name: 'storage.type.function.async.jac'},
+            3: {name: 'storage.type.function.jac'}
           },
           end: '(?=\\)|{)|;',
           endCaptures: {1: {name: 'punctuation.section.function.begin.jac'}},
           name: 'meta.function.jac',
           patterns: [
+            {include: '#access-tag'},
+            {include: '#where-clause'},
             {include: '#comments'},
             {match: ',', name: 'punctuation.separator.jac'},
+            {include: '#type-parameters'},
             {include: '#parameters'},
             {include: '#builtin-types'},
             {include: '#statement-keyword'},
@@ -43,6 +47,14 @@ const grammar = {
           ]
         }
       ]
+    },
+    'access-tag': {
+      captures: {
+        1: {name: 'punctuation.separator.access.jac'},
+        2: {name: 'storage.modifier.declaration.jac'}
+      },
+      match:
+        '(?<=\\bglob|\\bhas|\\bdef|\\bcan|\\btype|\\bimpl)(:)(pub|priv|protect|prot)\\b'
     },
     accessor: {
       patterns: [
@@ -72,6 +84,7 @@ const grammar = {
       end: '(,)|(?=\\))',
       endCaptures: {1: {name: 'punctuation.separator.parameters.jac'}},
       patterns: [
+        {include: '#ownership-modifiers'},
         {include: '#expression'},
         {match: '=(?!=)', name: 'keyword.operator.assignment.jac'}
       ]
@@ -80,7 +93,7 @@ const grammar = {
       patterns: [
         {
           begin:
-            '(?x)\\s*(enum|obj|class|node|edge|walker|test)\\s*(?=\\s*[[:alpha:]_]\\w*|:(pub|priv|protect)?\\s+[[:alpha:]_]\\w*|\\s*({|;|\\n))',
+            '(?x)\\s*(enum|obj|class|node|edge|walker|test)\\b(?!\\s+(?:static\\s+|async\\s+)*(?:def|can)\\b)\\s*(?=\\s*[[:alpha:]_]\\w*|:(pub|priv|protect|prot)?\\s+[[:alpha:]_]\\w*|\\s*({|;|\\n))',
           beginCaptures: {1: {name: 'storage.type.class.jac'}},
           end: '({|;)',
           endCaptures: {1: {name: 'punctuation.section.class.begin.jac'}},
@@ -88,7 +101,7 @@ const grammar = {
           patterns: [
             {
               captures: {1: {name: 'storage.modifier.declaration.jac'}},
-              match: ':(pub|priv|protect)?'
+              match: ':(pub|priv|protect|prot)?'
             },
             {include: '#class-name'},
             {include: '#class-inheritance'}
@@ -120,7 +133,7 @@ const grammar = {
       patterns: [
         {
           begin:
-            '(?x)\\b(enum|obj|class|node|edge|walker|test)\\b(?=\\s+[[:alpha:]_]\\w*|:(pub|priv|protect)?\\s+[[:alpha:]_]\\w*|\\s*({|;|\\n))',
+            '(?x)\\b(enum|obj|class|node|edge|walker|test)\\b(?!\\s+(?:static\\s+|async\\s+)*(?:def|can)\\b)(?=\\s+[[:alpha:]_]\\w*|:(pub|priv|protect|prot)?\\s+[[:alpha:]_]\\w*|\\s*({|;|\\n))',
           beginCaptures: {1: {name: 'storage.type.class.jac'}},
           end: '(?={)|;',
           endCaptures: {1: {name: 'punctuation.section.class.begin.jac'}},
@@ -128,8 +141,9 @@ const grammar = {
           patterns: [
             {
               captures: {1: {name: 'storage.modifier.declaration.jac'}},
-              match: ':(pub|priv|protect)?'
+              match: ':(pub|priv|protect|prot)?'
             },
+            {include: '#type-parameters'},
             {include: '#class-name'},
             {include: '#class-inheritance'}
           ]
@@ -152,6 +166,115 @@ const grammar = {
             }
           ]
         }
+      ]
+    },
+    archwire: {
+      patterns: [
+        {
+          begin:
+            '\\b(graph)\\s+(spaces|layers)\\b(?:\\s+([[:alpha:]_]\\w*))?\\s*(\\{)',
+          beginCaptures: {
+            1: {name: 'keyword.control.flow.jac'},
+            2: {name: 'keyword.control.flow.jac'},
+            3: {name: 'entity.name.type.class.jac'},
+            4: {name: 'punctuation.section.block.begin.jac'}
+          },
+          end: '\\}',
+          endCaptures: {0: {name: 'punctuation.section.block.end.jac'}},
+          name: 'meta.archwire.jac',
+          patterns: [{include: '#archwire-decls'}]
+        },
+        {
+          begin:
+            '\\b(graph)\\s+(import)\\b(?:\\s+([[:alpha:]_][\\w.]*))?\\s*(\\{)',
+          beginCaptures: {
+            1: {name: 'keyword.control.flow.jac'},
+            2: {name: 'keyword.control.import.jac'},
+            3: {name: 'entity.name.namespace.jac'},
+            4: {name: 'punctuation.section.block.begin.jac'}
+          },
+          end: '\\}',
+          endCaptures: {0: {name: 'punctuation.section.block.end.jac'}},
+          name: 'meta.archwire.jac',
+          patterns: [
+            {include: '#comments'},
+            {include: '#string'},
+            {
+              captures: {
+                1: {name: 'storage.type.class.jac'},
+                2: {name: 'entity.name.type.class.jac'},
+                3: {name: 'punctuation.separator.jac'}
+              },
+              match: '\\b(edge)\\s+([[:alpha:]_]\\w*)\\s*(:)'
+            },
+            {
+              match: '\\b(comptime|include|type)\\b',
+              name: 'storage.modifier.declaration.jac'
+            },
+            {match: '\\bas\\b', name: 'keyword.control.import.jac'},
+            {include: '#jac-graph-operator'},
+            {
+              begin: '(?<=[\\w*])\\s*(\\{)',
+              beginCaptures: {1: {name: 'punctuation.section.block.begin.jac'}},
+              end: '\\}',
+              endCaptures: {0: {name: 'punctuation.section.block.end.jac'}},
+              patterns: [
+                {include: '#comments'},
+                {match: '\\bas\\b', name: 'keyword.control.import.jac'},
+                {match: '\\*', name: 'keyword.operator.wildcard.jac'},
+                {match: ',', name: 'punctuation.separator.jac'}
+              ]
+            },
+            {begin: '\\[', end: '\\]', patterns: [{include: '$self'}]},
+            {match: '\\*', name: 'keyword.operator.wildcard.jac'},
+            {match: '\\|', name: 'punctuation.separator.jac'},
+            {match: '\\b[[:alpha:]_]\\w*\\b', name: 'entity.name.namespace.jac'}
+          ]
+        }
+      ]
+    },
+    'archwire-decls': {
+      patterns: [
+        {include: '#comments'},
+        {include: '#string'},
+        {
+          captures: {
+            1: {name: 'storage.type.class.jac'},
+            2: {name: 'entity.name.type.class.jac'},
+            3: {name: 'punctuation.separator.jac'},
+            4: {name: 'support.type.jac'}
+          },
+          match: '\\b(space)\\s+([[:alpha:]_]\\w*)\\s*(:)\\s*([[:alpha:]_]\\w*)'
+        },
+        {
+          captures: {
+            1: {name: 'storage.type.class.jac'},
+            2: {name: 'entity.name.type.class.jac'}
+          },
+          match: '\\b(app|package|layer)\\s+([[:alpha:]_]\\w*)'
+        },
+        {
+          match: '\\b(entry|run|serve|ship)\\b',
+          name: 'keyword.control.flow.jac'
+        },
+        {
+          captures: {
+            1: {name: 'entity.name.type.class.jac'},
+            2: {name: 'storage.type.has.jac'}
+          },
+          match: '\\b([[:alpha:]_]\\w*)\\s+(has)\\b'
+        },
+        {
+          begin: '\\{',
+          beginCaptures: {0: {name: 'punctuation.section.block.begin.jac'}},
+          end: '\\}',
+          endCaptures: {0: {name: 'punctuation.section.block.end.jac'}},
+          patterns: [{include: '#archwire-decls'}]
+        },
+        {match: '\\*', name: 'keyword.operator.wildcard.jac'},
+        {match: '\\|', name: 'punctuation.separator.jac'},
+        {match: '[,;.]', name: 'punctuation.separator.jac'},
+        {match: '\\b[[:alpha:]_]\\w*\\b', name: 'entity.name.namespace.jac'}
       ]
     },
     'assignment-operator': {
@@ -192,7 +315,7 @@ const grammar = {
     },
     'builtin-types': {
       match:
-        '(?x)(?<!\\.) \\b(str|int|float|list|tuple|set|dict|bool|bytes|any|type)\\b\n',
+        '(?x)(?<!\\.) \\b(str|int|float|list|tuple|set|dict|bool|bytes|any|type|i8|u8|i16|u16|i32|u32|i64|u64|i128|u128|f16|bf16|f32|f64|f8e4m3fn|f8e5m2|f4e2m1fn)\\b\n',
       name: 'support.type.jac'
     },
     c_style_block_comment: {
@@ -793,14 +916,18 @@ const grammar = {
     },
     elements: {
       patterns: [
+        {include: '#archwire'},
         {include: '#decorator'},
         {include: '#import'},
         {include: '#global'},
         {include: '#sem'},
+        {include: '#struct-union'},
+        {include: '#type-alias'},
         {include: '#archetype'},
         {include: '#archetype_refdef'},
         {include: '#has'},
         {include: '#accessor'},
+        {include: '#for-counting'},
         {include: '#ability'},
         {include: '#general'}
       ]
@@ -830,6 +957,7 @@ const grammar = {
     'expression-bare': {
       patterns: [
         {include: '#jsx'},
+        {include: '#jac-operator'},
         {include: '#jac-graph-operator'},
         {include: '#illegal-anno'},
         {include: '#literal'},
@@ -838,6 +966,7 @@ const grammar = {
         {include: '#lambda'},
         {include: '#generator'},
         {include: '#illegal-operator'},
+        {include: '#ownership-modifiers'},
         {include: '#operator'},
         {include: '#curly-braces'},
         {include: '#item-access'},
@@ -869,6 +998,16 @@ const grammar = {
         {include: '#expression-bare'},
         {include: '#member-access'},
         {match: '(?x) \\b ([[:alpha:]_]\\w*) \\b'}
+      ]
+    },
+    'for-counting': {
+      begin: '\\b(?<!\\.)(for)\\b(?=[^{;]*\\bwhile\\b[^{;]*\\bwith\\b)',
+      beginCaptures: {1: {name: 'keyword.control.flow.jac'}},
+      end: '(?=\\{)',
+      name: 'meta.for.counting.jac',
+      patterns: [
+        {match: '\\b(while|with)\\b', name: 'keyword.control.flow.jac'},
+        {include: '#general'}
       ]
     },
     'fregexp-base-expression': {
@@ -1288,6 +1427,7 @@ const grammar = {
         {include: '#statement-keyword'},
         {include: '#function-call'},
         {include: '#jsx'},
+        {include: '#jac-operator'},
         {include: '#jac-graph-operator'},
         {include: '#literal'},
         {include: '#operator'},
@@ -1306,12 +1446,14 @@ const grammar = {
     global: {
       patterns: [
         {
-          begin: '(?x)\\b(glob|let)\\b(?=\\s*[[:alpha:]_]\\w*|\\s*\\n)',
+          begin:
+            '(?x)\\b(glob)\\b(?=\\s*[[:alpha:]_]\\w*|\\s*\\n|:(?:pub|priv|protect|prot)\\b)',
           beginCaptures: {1: {name: 'storage.type.variable.jac'}},
           end: ';',
           endCaptures: {1: {name: 'punctuation.section.class.begin.jac'}},
           name: 'meta.property.jac',
           patterns: [
+            {include: '#access-tag'},
             {include: '#comments'},
             {match: ',', name: 'punctuation.separator.jac'},
             {include: '#general'},
@@ -1326,12 +1468,14 @@ const grammar = {
     has: {
       patterns: [
         {
-          begin: '(?x)\\b(has)\\b(?=\\s*[[:alpha:]_]\\w*|\\s*({|;|\\(||\\n))',
+          begin:
+            '(?x)\\b(has)\\b(?=\\s*[[:alpha:]_]\\w*|:(?:pub|priv|protect|prot)\\b|\\s*({|;|\\(||\\n))',
           beginCaptures: {1: {name: 'storage.type.function.jac'}},
           end: '(?=\\)|{)|;',
           endCaptures: {1: {name: 'punctuation.section.function.begin.jac'}},
           name: 'meta.property.jac',
           patterns: [
+            {include: '#access-tag'},
             {include: '#comments'},
             {match: ',', name: 'punctuation.separator.jac'},
             {
@@ -1381,8 +1525,12 @@ const grammar = {
     import: {
       patterns: [
         {
-          begin: '\\b(?<!\\.)(import|include)\\b',
-          beginCaptures: {1: {name: 'keyword.control.import.jac'}},
+          begin:
+            '\\b(?<!\\.)(import|include)\\b(?:\\s+(type)\\b(?=\\s+[[:alpha:]_"]))?',
+          beginCaptures: {
+            1: {name: 'keyword.control.import.jac'},
+            2: {name: 'keyword.control.import.jac'}
+          },
           end: ';|}',
           patterns: [
             {include: '#comments'},
@@ -1391,10 +1539,6 @@ const grammar = {
               name: 'keyword.control.import.jac'
             },
             {match: ',|:', name: 'punctuation.separator.jac'},
-            {
-              match: '\\b(?<!\\.)(py|jac)\\b',
-              name: 'variable.language.special.self.jac'
-            },
             {
               match: '\\b(?<!:)([[:alpha:]_]\\w*)\\b',
               name: 'entity.name.namespace.jac'
@@ -1449,8 +1593,23 @@ const grammar = {
       ]
     },
     'jac-graph-operator': {
-      match: '\\+\\+>|<\\+\\+|-->|<--|->|<-|\\+>|<\\+',
+      match: '<\\+\\+>|<-->|\\+\\+>|<\\+\\+|-->|<--|->|<-|\\+>|<\\+',
       name: 'keyword.operator.graph.jac'
+    },
+    'jac-operator': {
+      patterns: [
+        {
+          match: '(?:\\+|-|\\*)(?:%|\\|)=',
+          name: 'keyword.operator.assignment.jac'
+        },
+        {
+          match: '(?:\\+|-|\\*)(?:%|\\|)(?![>=])',
+          name: 'keyword.operator.arithmetic.jac'
+        },
+        {match: '\\?\\?', name: 'keyword.operator.logical.jac'},
+        {match: '\\|>|<\\||:>|<:(?![-+])', name: 'keyword.operator.pipe.jac'},
+        {match: '\\?\\.(?!\\d)', name: 'punctuation.accessor.optional.jac'}
+      ]
     },
     js_style_comment: {
       begin: '(\\/\\/)',
@@ -1868,7 +2027,27 @@ const grammar = {
         6: {name: 'keyword.operator.assignment.jac'}
       },
       match:
-        '(?x)\\b(?<!\\.)(?:(and | or | not | in | is) (?# 1)|( \\? | for | if | else | await | (?:yield(?:\\s+from)?)) (?# 2))(?!\\s*:)\\b| (<< | >> | & | \\| | \\^ | ~) (?# 3)| (\\*\\* | \\* | \\+ | - | % | // | / | @) (?# 4)| (!= | == | >= | <= | < | >) (?# 5)| (:=) (?# 6)'
+        '(?x)\\b(?<!\\.)(?:(and | or | not | in | is) (?# 1)|( \\? | for | if | else | await | flow | wait | (?:yield(?:\\s+from)?)) (?# 2))(?!\\s*:)\\b| (<< | >> | & | \\| | \\^ | ~) (?# 3)| (\\*\\* | \\* | \\+ | - | % | // | / | @) (?# 4)| (!= | == | >= | <= | < | >) (?# 5)| (:=) (?# 6)'
+    },
+    'ownership-modifiers': {
+      patterns: [
+        {
+          match: '(?x)\\b(?<!\\.)(own|mut|imm|lin|abst)\\b',
+          name: 'storage.modifier.declaration.jac'
+        },
+        {
+          match: '\\b(?<!\\.)(dyn|comptime)\\b(?=\\s+[[:alpha:]_])',
+          name: 'storage.modifier.declaration.jac'
+        },
+        {
+          captures: {1: {name: 'storage.modifier.declaration.jac'}},
+          match: '(?:(?<=[:=(,\\[])|(?<=[:=(,\\[]\\s))(&)(?=\\s*[[:alpha:]_])'
+        },
+        {
+          captures: {1: {name: 'storage.modifier.declaration.jac'}},
+          match: '(&)\\s*(?=mut\\b)'
+        }
+      ]
     },
     'parameter-special': {
       captures: {
@@ -1886,6 +2065,7 @@ const grammar = {
       endCaptures: {1: {name: 'punctuation.definition.parameters.end.jac'}},
       name: 'meta.function.parameters.jac',
       patterns: [
+        {include: '#ownership-modifiers'},
         {match: '/', name: 'keyword.operator.positional.parameter.jac'},
         {
           match: '(\\*\\*|\\*)',
@@ -2078,7 +2258,11 @@ const grammar = {
       begin: '(->)',
       beginCaptures: {1: {name: 'punctuation.separator.annotation.result.jac'}},
       end: '(?=:|{|;)',
-      patterns: [{include: '#expression'}]
+      patterns: [
+        {include: '#where-clause'},
+        {include: '#ownership-modifiers'},
+        {include: '#expression'}
+      ]
     },
     'round-braces': {
       begin: '\\(',
@@ -2092,7 +2276,7 @@ const grammar = {
         {
           begin: '(?x)\\b(sem)\\b(?=\\s*[[:alpha:]_]\\w*|\\s*\\n)',
           beginCaptures: {1: {name: 'storage.type.semstring.jac'}},
-          end: ';|(?=^\\s*(?:cl|sv|na|def|impl|with|sem|import|glob|let|enum|obj|class|node|edge|walker|test)\\b)',
+          end: ';|(?=^\\s*(?:cl|sv|na|def|impl|with|sem|import|glob|enum|obj|class|node|edge|walker|test)\\b)',
           endCaptures: {1: {name: 'punctuation.terminator.statement.jac'}},
           name: 'meta.semstring.jac',
           patterns: [
@@ -2510,7 +2694,7 @@ const grammar = {
         1: {name: 'variable.language.special.self.jac'},
         2: {name: 'variable.language.special.cls.jac'}
       },
-      match: '(?x)\\b(here|visitor|self|init|postinit|super|root)\\b'
+      match: '(?x)\\b(here|visitor|self|props|init|postinit|super|root)\\b'
     },
     statement: {
       patterns: [
@@ -2530,6 +2714,23 @@ const grammar = {
     'statement-keyword': {
       patterns: [
         {
+          match:
+            '\\b(?<!\\.)class\\b(?=\\s+(?:static\\s+|async\\s+)*(?:def|can)\\b)',
+          name: 'storage.modifier.declaration.jac'
+        },
+        {
+          captures: {1: {name: 'keyword.control.flow.jac'}},
+          match: '\\b(?<!\\.)(defer)\\b(?=\\s*\\{)'
+        },
+        {
+          captures: {1: {name: 'keyword.control.flow.jac'}},
+          match: '(?<=\\breturn)\\s+(tail)\\b(?=\\s+[[:alpha:]_])'
+        },
+        {
+          captures: {1: {name: 'keyword.control.flow.jac'}},
+          match: '^\\s*(in)\\b(?=\\s+[^;{]+\\{)'
+        },
+        {
           match: '\\b((async\\s+)?(can|impl|sem|def))\\b',
           name: 'storage.type.function.jac'
         },
@@ -2540,12 +2741,13 @@ const grammar = {
         {match: '\\b(?<!\\.)as\\b', name: 'keyword.control.import.jac'},
         {
           match:
-            '(?x)\n  \\b(?<!\\.)(\n    async | await | awaiting | continue | entry | exit | del | assert | break | finally | for\n    | from | elif | else | if | except | pass | raise\n    | return | report | try | while | with | to | by | spawn | ignore | visit | disengage | skip | lambda\n  )\\b\n',
+            '(?x)\n  \\b(?<!\\.)(\n    async | await | awaiting | continue | entry | exit | del | assert | break | finally | for\n    | from | elif | else | if | except | raise | forever | flow | wait\n    | return | report | try | while | with | by | spawn | graph | visit | disengage | skip | lambda\n  )\\b\n',
           name: 'keyword.control.flow.jac'
         },
+        {include: '#ownership-modifiers'},
         {
           match:
-            '(?x)\n  \\b(?<!\\.)(\n    priv|protect|pub|static|override|let|abs|glob|global|nonlocal|cl|sv|na\n  )\\b\n',
+            '(?x)\n  \\b(?<!\\.)(\n    priv|protect|prot|pub|static|override|comptime|glob|cl|sv|na\n  )\\b\n',
           name: 'storage.modifier.declaration.jac'
         },
         {
@@ -2837,6 +3039,64 @@ const grammar = {
         {include: '#string-entity'},
         {include: '#string-brace-formatting'}
       ]
+    },
+    'struct-union': {
+      begin:
+        '(?x)\\b(?<!\\.)(struct|union)\\b(?=(?::(?:pub|priv|protect|prot))?\\s+[[:alpha:]_]\\w*\\s*[\\[({;:]|(?::(?:pub|priv|protect|prot))?\\s+[[:alpha:]_]\\w*\\s*$)',
+      beginCaptures: {1: {name: 'storage.type.class.jac'}},
+      end: '(?={)|;',
+      name: 'meta.class.jac',
+      patterns: [
+        {
+          captures: {1: {name: 'storage.modifier.declaration.jac'}},
+          match: ':(pub|priv|protect|prot)'
+        },
+        {include: '#type-parameters'},
+        {include: '#class-name'},
+        {include: '#class-inheritance'}
+      ]
+    },
+    'type-alias': {
+      begin:
+        '(?x)^\\s*(type)(?:(:)(pub|priv|protect|prot))?\\s+([[:alpha:]_]\\w*)(?=\\s*(?:\\[|=|:=))',
+      beginCaptures: {
+        1: {name: 'storage.type.alias.jac'},
+        2: {name: 'punctuation.separator.access.jac'},
+        3: {name: 'storage.modifier.declaration.jac'},
+        4: {name: 'entity.name.type.alias.jac'}
+      },
+      end: '(?=\\s*:?=)',
+      name: 'meta.type-alias.jac',
+      patterns: [{include: '#type-parameters'}]
+    },
+    'type-parameters': {
+      begin: '(?<=[[:alnum:]_])(\\[)',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.type-parameters.begin.jac'}
+      },
+      end: '(\\])',
+      endCaptures: {
+        1: {name: 'punctuation.definition.type-parameters.end.jac'}
+      },
+      name: 'meta.type-parameters.jac',
+      patterns: [
+        {include: '#comments'},
+        {
+          captures: {
+            1: {name: 'storage.modifier.declaration.jac'},
+            2: {name: 'keyword.operator.unpacking.parameter.jac'},
+            3: {name: 'entity.name.type.parameter.jac'}
+          },
+          match:
+            '(?:(?<=\\[)|(?<=,))\\s*(?:(comptime)\\s+)?(?:(\\*)\\s*)?([[:alpha:]_]\\w*)\\b'
+        },
+        {match: ',', name: 'punctuation.separator.jac'},
+        {include: '#expression'}
+      ]
+    },
+    'where-clause': {
+      captures: {1: {name: 'keyword.control.flow.jac'}},
+      match: '(?<=[\\w)\\]])\\s+(where)\\b(?=\\s+[^\\s{;(\\-])'
     }
   },
   scopeName: 'source.jac'

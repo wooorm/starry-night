@@ -12,8 +12,15 @@ const grammar = {
   dependencies: ['text.html.basic'],
   extensions: ['.antlers.html', '.antlers.php', '.antlers.xml'],
   injections: {
-    'text.html.statamic': {
-      patterns: [{include: '#statamic-comments'}, {include: '#antlers-tags'}]
+    'L:(text.html.statamic meta.tag - (meta.embedded.block.statamic | meta.embedded.line.statamic | comment.block.statamic | comment.block.html))':
+      {patterns: [{include: '#alpine-attribute'}]},
+    'L:text.html.statamic': {
+      patterns: [
+        {include: '#antlers-directives'},
+        {include: '#antlers-components'},
+        {include: '#statamic-comments'},
+        {include: '#antlers-tags'}
+      ]
     },
     'text.html.statamic - (meta.embedded | meta.tag | comment.block.html | comment.block.statamic), L:(text.html.statamic meta.tag - (comment.block.statamic | meta.embedded.statamic | comment.block.html))':
       {patterns: [{include: 'text.html.basic'}]},
@@ -23,11 +30,73 @@ const grammar = {
   names: ['antlers'],
   patterns: [
     {include: '#php-tag'},
+    {include: '#antlers-directives'},
+    {include: '#antlers-components'},
     {include: '#statamic-comments'},
     {include: '#frontMatter'},
+    {include: '#dynamic-html-tag'},
     {include: '#antlers-tags'}
   ],
   repository: {
+    'alpine-attribute': {
+      begin:
+        '(?:\\b(x-)|(:|@|#))([a-zA-Z0-9\\-_]+)(?:\\:([a-zA-Z\\-_]+))?(?:\\.([a-zA-Z0-9\\-_]+))*\\s*(=)',
+      captures: {
+        1: {name: 'entity.other.attribute-name.html'},
+        2: {name: 'punctuation.separator.key-value.html'},
+        3: {name: 'entity.other.attribute-name.html'},
+        4: {name: 'entity.other.attribute-name.html'},
+        5: {name: 'entity.other.attribute-name.html'},
+        6: {name: 'punctuation.separator.key-value.html'}
+      },
+      end: '(?<=[\'"`])|(?=[\\s<>])',
+      name: 'meta.attribute.alpine',
+      patterns: [
+        {
+          begin: '`',
+          beginCaptures: {
+            0: {name: 'punctuation.definition.string.begin.html'}
+          },
+          contentName: 'meta.embedded.inline.alpinejs',
+          end: '`',
+          endCaptures: {0: {name: 'punctuation.definition.string.end.html'}},
+          patterns: [{include: 'source.js#expression'}]
+        },
+        {
+          begin: '"',
+          beginCaptures: {
+            0: {name: 'punctuation.definition.string.begin.html'}
+          },
+          contentName: 'meta.embedded.inline.alpinejs',
+          end: '"',
+          endCaptures: {0: {name: 'punctuation.definition.string.end.html'}},
+          patterns: [{include: 'source.js#expression'}]
+        },
+        {
+          begin: "'",
+          beginCaptures: {
+            0: {name: 'punctuation.definition.string.begin.html'}
+          },
+          contentName: 'meta.embedded.inline.alpinejs',
+          end: "'",
+          endCaptures: {0: {name: 'punctuation.definition.string.end.html'}},
+          patterns: [{include: 'source.js#expression'}]
+        }
+      ]
+    },
+    'antlers-components': {
+      begin: '(<\\/?)(?:(s|statamic)([-:]))([a-zA-Z_][\\w:-]*)',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.tag.begin.html'},
+        2: {name: 'support.class.component.statamic'},
+        3: {name: 'punctuation.separator.component.statamic'},
+        4: {name: 'entity.name.tag.statamic'}
+      },
+      end: '(/?>)',
+      endCaptures: {1: {name: 'punctuation.definition.tag.end.html'}},
+      name: 'meta.tag.statamic.component',
+      patterns: [{include: 'text.html.basic#attribute'}]
+    },
     'antlers-conditionals': {
       match:
         '(?<!:)(/?else|/?elseif|/?if|/?unless|endif|endunless|unlesselse|stop)',
@@ -36,6 +105,31 @@ const grammar = {
     'antlers-constants': {
       captures: {2: {name: 'constant.language.statamic'}},
       match: '(\\G|\\s|\\b)(true|TRUE|false|FALSE|yes|YES|no|NO|null|as)\\s'
+    },
+    'antlers-directives': {
+      patterns: [
+        {
+          begin: '(?<!@)(@)(props|aware|cascade)(\\s*)(\\()',
+          beginCaptures: {
+            1: {name: 'punctuation.definition.directive.statamic'},
+            2: {name: 'support.function.directive.statamic'},
+            4: {name: 'punctuation.section.group.begin.statamic'}
+          },
+          contentName: 'source.php',
+          end: '(\\))',
+          endCaptures: {1: {name: 'punctuation.section.group.end.statamic'}},
+          name: 'meta.directive.statamic',
+          patterns: [{include: 'text.html.php'}]
+        },
+        {
+          captures: {
+            1: {name: 'punctuation.definition.directive.statamic'},
+            2: {name: 'support.function.directive.statamic'}
+          },
+          match: '(?<!@)(@)(cascade)\\b(?!\\s*\\()',
+          name: 'meta.directive.statamic'
+        }
+      ]
     },
     'antlers-expression': {
       patterns: [
@@ -57,7 +151,7 @@ const grammar = {
         },
         {
           match:
-            '(?<!-)\\b(?i)(!|\\?\\?|\\?=|\\?|&&|&|\\|\\|)|\\b(and|or|xor)\\b',
+            '(?<!-)(!|\\?\\?|\\?=|\\?|&&|&|\\|\\|)|(?i:\\b(and|or|xor)\\b)',
           name: 'keyword.operator.logical.statamic'
         },
         {
@@ -174,7 +268,7 @@ const grammar = {
           ]
         }
       },
-      match: '(:?([\\S:]+?)(=)(\'|")([^\\4]*?)(\\4))'
+      match: '(?<!\\S)(:?([\\S:]+?)(=)(\'|")([^\\4]*?)(\\4))'
     },
     'antlers-tags': {
       begin: '(?<!@){{(?!\\$)(\\s?)',
@@ -218,9 +312,20 @@ const grammar = {
       patterns: [
         {
           match:
-            '(?i)\\b(taxonomy|cookie|user_groups|user_roles|get_site|collection|asset|nocache|vite|mount_url|form|assets|cache|can|dd|ddd|dump|get_content|get_error|get_errors|get_files|glide|in|increment|installed|is|iterate|foreach|link|locales|markdown|member|mix|nav|not_found|404|obfuscate|parent|partial|path|query|range|loop|redirect|relate|rotate|route|scope|section|session|set|structure|svg|theme|trans|trans_choice|user|users|widont|yields|yield|slot|once|noparse|view|stack|push)\\b',
+            '(?i)\\b(taxonomy|cookie|user_groups|user_roles|get_site|collection|asset|nocache|vite|mount_url|form|assets|cache|can|children|dictionary|dd|ddd|dump|get_content|get_error|get_errors|get_files|glide|in|increment|installed|is|iterate|foreach|link|locales|markdown|member|mix|nav|not_found|404|oauth|obfuscate|parent|partial|path|protect|query|range|loop|redirect|relate|rotate|route|scope|search|section|session|set|structure|svg|theme|trans|trans_choice|user|users|widont|yields|yield|slot|once|noparse|view|stack|push)\\b',
           name: 'entity.name.tag.statamic'
         }
+      ]
+    },
+    'dynamic-html-tag': {
+      begin: '(</?)(?={{)',
+      beginCaptures: {1: {name: 'punctuation.definition.tag.begin.html'}},
+      end: '(/?>)',
+      endCaptures: {1: {name: 'punctuation.definition.tag.end.html'}},
+      name: 'meta.tag.other.dynamic.html',
+      patterns: [
+        {include: '#antlers-tags'},
+        {include: 'text.html.basic#attribute'}
       ]
     },
     frontMatter: {

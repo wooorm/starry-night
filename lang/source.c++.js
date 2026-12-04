@@ -70,15 +70,19 @@ const grammar = {
       match: '(::)\\s*(template)\\b'
     },
     {
-      match: '\\[\\[=[A-Za-z_]\\w*\\]\\]',
-      name: 'storage.modifier.annotation.c++'
+      begin:
+        '(\\[\\[=)(?!\\])\\s*((?:[A-Za-z_]\\w*\\s*::\\s*)*+[A-Za-z_]\\w*)?',
+      beginCaptures: {1: {name: 'punctuation.definition.annotation.begin.c++'}},
+      end: '\\]\\]',
+      endCaptures: {0: {name: 'punctuation.definition.annotation.end.c++'}},
+      name: 'constant.other.annotation.c++',
+      patterns: [{include: '$base'}]
     },
     {include: 'source.c'},
     {match: '\\b(friend|explicit|virtual)\\b', name: 'storage.modifier.$1.c++'},
     {match: '\\b(private|protected|public):', name: 'storage.modifier.$1.c++'},
     {
-      match:
-        '\\b(atomic_cancel|atomic_commit|atomic_noexcept|catch|contract_assert|operator|pre|post|synchronized|transaction_safe|transaction_safe_dynamic|try|throw|using)\\b',
+      match: '\\b(catch|contract_assert|operator|pre|post|try|throw|using)\\b',
       name: 'keyword.control.c++'
     },
     {
@@ -104,7 +108,7 @@ const grammar = {
     {match: '\\b(class)\\b', name: 'storage.type.c++'},
     {
       match:
-        '\\b(alignas|alignof|consteval|constinit|decltype|final|mutable|noexcept|override|reflexpr|requires|typename)\\b',
+        '\\b(alignas|alignof|consteval|constinit|decltype|final|mutable|noexcept|override|requires|typename)\\b',
       name: 'storage.modifier.c++'
     },
     {match: '\\b(import|export|module)\\b', name: 'keyword.module.c++'},

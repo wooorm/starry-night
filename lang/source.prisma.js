@@ -20,6 +20,7 @@ const grammar = {
     {include: '#model_block_definition'},
     {include: '#config_block_definition'},
     {include: '#enum_block_definition'},
+    {include: '#generic_mixin_block_definition'},
     {include: '#type_definition'}
   ],
   repository: {
@@ -29,7 +30,7 @@ const grammar = {
       end: '\\]',
       endCaptures: {1: {name: 'punctuation.definition.tag.prisma'}},
       name: 'source.prisma.array',
-      patterns: [{include: '#value'}]
+      patterns: [{include: '#double_comment_inline'}, {include: '#value'}]
     },
     assignment: {
       patterns: [
@@ -58,7 +59,23 @@ const grammar = {
       end: '\\)',
       endCaptures: {0: {name: 'punctuation.definition.tag.prisma'}},
       name: 'source.prisma.attribute.with_arguments',
-      patterns: [{include: '#named_argument'}, {include: '#value'}]
+      patterns: [
+        {include: '#double_comment_inline'},
+        {include: '#named_argument'},
+        {include: '#value'}
+      ]
+    },
+    backtick_escape: {
+      match: '\\\\[`\\\\]',
+      name: 'constant.character.escape.prisma'
+    },
+    backtick_string: {
+      begin: '`',
+      beginCaptures: {0: {name: 'string.quoted.backtick.start.prisma'}},
+      end: '`',
+      endCaptures: {0: {name: 'string.quoted.backtick.end.prisma'}},
+      name: 'string.quoted.backtick.prisma',
+      patterns: [{include: '#backtick_escape'}]
     },
     boolean: {
       match: '\\b(true|false)\\b',
@@ -78,6 +95,7 @@ const grammar = {
         {include: '#triple_comment'},
         {include: '#double_comment'},
         {include: '#multi_line_comment'},
+        {include: '#mixin_inclusion'},
         {include: '#assignment'}
       ]
     },
@@ -86,23 +104,25 @@ const grammar = {
     double_quoted_string: {
       begin: '"',
       beginCaptures: {0: {name: 'string.quoted.double.start.prisma'}},
-      end: '"',
+      end: '"|$',
       endCaptures: {0: {name: 'string.quoted.double.end.prisma'}},
       name: 'unnamed',
       patterns: [
         {include: '#string_interpolation'},
+        {match: '\\\\.', name: 'constant.character.escape.prisma'},
         {
-          match: '([\\w\\-\\/\\._\\\\%@:\\?=]+)',
+          match: '([\\w\\-\\/\\._%@:\\?=]+)',
           name: 'string.quoted.double.prisma'
         }
       ]
     },
     enum_block_definition: {
-      begin: '^\\s*(enum)\\s+([A-Za-z][\\w]*)\\s+({)',
+      begin: '^\\s*(enum)\\s+(?:(mixin)\\s+)?([A-Za-z][\\w]*)\\s*({)',
       beginCaptures: {
         1: {name: 'storage.type.enum.prisma'},
-        2: {name: 'entity.name.type.enum.prisma'},
-        3: {name: 'punctuation.definition.tag.prisma'}
+        2: {name: 'storage.modifier.mixin.prisma'},
+        3: {name: 'entity.name.type.enum.prisma'},
+        4: {name: 'punctuation.definition.tag.prisma'}
       },
       end: '\\s*\\}',
       endCaptures: {0: {name: 'punctuation.definition.tag.prisma'}},
@@ -111,6 +131,7 @@ const grammar = {
         {include: '#triple_comment'},
         {include: '#double_comment'},
         {include: '#multi_line_comment'},
+        {include: '#mixin_inclusion'},
         {include: '#enum_value_definition'}
       ]
     },
@@ -153,7 +174,29 @@ const grammar = {
       end: '\\)',
       endCaptures: {0: {name: 'punctuation.definition.tag.prisma'}},
       name: 'source.prisma.functional',
-      patterns: [{include: '#value'}]
+      patterns: [{include: '#double_comment_inline'}, {include: '#value'}]
+    },
+    generic_mixin_block_definition: {
+      begin:
+        '^\\s*((?!namespace\\b|types\\b)[A-Za-z_]\\w*)\\s+(mixin)\\s+([A-Za-z_]\\w*)\\s*({)',
+      beginCaptures: {
+        1: {name: 'storage.type.config.prisma'},
+        2: {name: 'storage.modifier.mixin.prisma'},
+        3: {name: 'entity.name.type.mixin.prisma'},
+        4: {name: 'punctuation.definition.tag.prisma'}
+      },
+      end: '\\s*\\}',
+      endCaptures: {0: {name: 'punctuation.definition.tag.prisma'}},
+      name: 'source.prisma.embedded.source',
+      patterns: [
+        {include: '#triple_comment'},
+        {include: '#double_comment'},
+        {include: '#multi_line_comment'},
+        {include: '#mixin_inclusion'},
+        {include: '#assignment'},
+        {include: '#attribute_with_arguments'},
+        {include: '#attribute'}
+      ]
     },
     identifier: {
       patterns: [
@@ -166,6 +209,8 @@ const grammar = {
         {include: '#boolean'},
         {include: '#number'},
         {include: '#double_quoted_string'},
+        {include: '#single_quoted_string'},
+        {include: '#backtick_string'},
         {include: '#identifier'}
       ]
     },
@@ -181,12 +226,21 @@ const grammar = {
         }
       ]
     },
+    mixin_inclusion: {
+      captures: {
+        1: {name: 'keyword.operator.mixin.prisma'},
+        2: {name: 'entity.name.type.mixin.prisma'}
+      },
+      match: '(\\+)[ \\t]*([A-Za-z_]\\w*(?:[ \\t]*\\.[ \\t]*[A-Za-z_]\\w*)*)'
+    },
     model_block_definition: {
-      begin: '^\\s*(model|type|view)\\s+([A-Za-z][\\w]*)\\s*({)',
+      begin:
+        '^\\s*(model|type|view)\\s+(?:(mixin)\\s+)?([A-Za-z][\\w]*)\\s*({)',
       beginCaptures: {
         1: {name: 'storage.type.model.prisma'},
-        2: {name: 'entity.name.type.model.prisma'},
-        3: {name: 'punctuation.definition.tag.prisma'}
+        2: {name: 'storage.modifier.mixin.prisma'},
+        3: {name: 'entity.name.type.model.prisma'},
+        4: {name: 'punctuation.definition.tag.prisma'}
       },
       end: '\\s*\\}',
       endCaptures: {0: {name: 'punctuation.definition.tag.prisma'}},
@@ -195,6 +249,7 @@ const grammar = {
         {include: '#triple_comment'},
         {include: '#double_comment'},
         {include: '#multi_line_comment'},
+        {include: '#mixin_inclusion'},
         {include: '#field_definition'}
       ]
     },
@@ -219,6 +274,7 @@ const grammar = {
         {include: '#multi_line_comment'},
         {include: '#model_block_definition'},
         {include: '#enum_block_definition'},
+        {include: '#generic_mixin_block_definition'},
         {include: '#type_definition'}
       ]
     },
@@ -226,6 +282,14 @@ const grammar = {
       match:
         '((0(x|X)[0-9a-fA-F]*)|(\\+|-)?\\b(([0-9]+\\.?[0-9]*)|(\\.[0-9]+))((e|E)(\\+|-)?[0-9]+)?)([LlFfUuDdg]|UL|ul)?\\b',
       name: 'constant.numeric.prisma'
+    },
+    single_quoted_string: {
+      begin: "'",
+      beginCaptures: {0: {name: 'string.quoted.single.start.prisma'}},
+      end: "'|$",
+      endCaptures: {0: {name: 'string.quoted.single.end.prisma'}},
+      name: 'string.quoted.single.prisma',
+      patterns: [{match: '\\\\.', name: 'constant.character.escape.prisma'}]
     },
     string_interpolation: {
       patterns: [
@@ -240,6 +304,90 @@ const grammar = {
           patterns: [{include: '#value'}]
         }
       ]
+    },
+    tagged_literal: {
+      patterns: [
+        {include: '#tagged_literal_sql_backtick'},
+        {include: '#tagged_literal_json_backtick'},
+        {include: '#tagged_literal_sql_quoted'},
+        {include: '#tagged_literal_json_single_quoted'},
+        {include: '#tagged_literal_other'}
+      ]
+    },
+    tagged_literal_json_backtick: {
+      begin: '\\b((?:[A-Za-z_]\\w*\\.)?(?:jsonb|json))\\b([ \\t]*)(`)',
+      beginCaptures: {
+        1: {name: 'entity.name.function.tagged-template.prisma'},
+        3: {name: 'punctuation.definition.string.begin.prisma'}
+      },
+      contentName: 'meta.embedded.block.json',
+      end: '`',
+      endCaptures: {0: {name: 'punctuation.definition.string.end.prisma'}},
+      patterns: [{include: '#backtick_escape'}, {include: 'source.json'}]
+    },
+    tagged_literal_json_single_quoted: {
+      captures: {
+        1: {name: 'entity.name.function.tagged-template.prisma'},
+        3: {name: 'punctuation.definition.string.begin.prisma'},
+        4: {
+          name: 'meta.embedded.block.json',
+          patterns: [
+            {match: '\\\\.', name: 'constant.character.escape.prisma'},
+            {include: 'source.json'}
+          ]
+        },
+        5: {name: 'punctuation.definition.string.end.prisma'}
+      },
+      match:
+        "\\b((?:[A-Za-z_]\\w*\\.)?(?:jsonb|json))\\b([ \\t]*)(')((?:\\\\.|[^'])*)(')"
+    },
+    tagged_literal_other: {
+      captures: {1: {name: 'entity.name.function.tagged-template.prisma'}},
+      match: '\\b([A-Za-z_]\\w*(?:\\.[A-Za-z_]\\w*)?)\\b(?=[ \\t]*[`\'"])'
+    },
+    tagged_literal_sql_backtick: {
+      begin: '\\b((?:[A-Za-z_]\\w*\\.)?sql)\\b([ \\t]*)(`)',
+      beginCaptures: {
+        1: {name: 'entity.name.function.tagged-template.prisma'},
+        3: {name: 'punctuation.definition.string.begin.prisma'}
+      },
+      contentName: 'meta.embedded.block.sql',
+      end: '`',
+      endCaptures: {0: {name: 'punctuation.definition.string.end.prisma'}},
+      patterns: [
+        {include: '#backtick_escape'},
+        {
+          captures: {1: {name: 'punctuation.definition.comment.sql'}},
+          match: '(--)(?:\\\\.|[^`\\\\])*',
+          name: 'comment.line.double-dash.sql'
+        },
+        {
+          begin: '\\$(\\w*)\\$',
+          end: '\\$\\1\\$',
+          name: 'string.quoted.other.sql'
+        },
+        {
+          match: "[Ee]'(?:\\\\.|''|[^'\\\\])*'",
+          name: 'string.quoted.single.sql'
+        },
+        {include: 'source.sql'}
+      ]
+    },
+    tagged_literal_sql_quoted: {
+      captures: {
+        1: {name: 'entity.name.function.tagged-template.prisma'},
+        3: {name: 'punctuation.definition.string.begin.prisma'},
+        4: {
+          name: 'meta.embedded.block.sql',
+          patterns: [
+            {match: '\\\\.', name: 'constant.character.escape.prisma'},
+            {include: 'source.sql'}
+          ]
+        },
+        5: {name: 'punctuation.definition.string.end.prisma'}
+      },
+      match:
+        '\\b((?:[A-Za-z_]\\w*\\.)?sql)\\b([ \\t]*)([\'"])((?:\\\\.|(?!\\3).)*)(\\3)'
     },
     triple_comment: {begin: '///', end: '$\\n?', name: 'comment.prisma'},
     type_alias_definition: {
@@ -289,6 +437,7 @@ const grammar = {
     value: {
       name: 'source.prisma.value',
       patterns: [
+        {include: '#tagged_literal'},
         {include: '#array'},
         {include: '#functional'},
         {include: '#literal'}

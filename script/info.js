@@ -142,6 +142,11 @@ export const info = {
     homepage: 'https://github.com/mathworks/MATLAB-Language-grammar',
     license: 'bsd-2-clause'
   },
+  'text.html.pfm': {
+    dependencies: ['source.css', 'source.ts'],
+    homepage: 'https://github.com/pngwn/MDsveX',
+    license: 'mit'
+  },
   'source.mql5': {
     license: 'mit'
   },
@@ -376,6 +381,10 @@ export const info = {
     homepage: 'https://github.com/ModiLogist/VSC-BBCode',
     license: 'mit'
   },
+  'source.maple': {
+    homepage: 'https://github.com/yu961549745/VSCodeHighlightForMaple',
+    license: 'apache-2.0'
+  },
   'source.vala': {
     homepage: 'https://github.com/technosophos/Vala-TMBundle',
     license: 'mit'
@@ -434,6 +443,7 @@ export const info = {
     license: 'apache-2.0'
   },
   'source.ampl': {
+    homepage: 'https://github.com/ampl/ampl-plugin-official',
     license: 'mit'
   },
   'source.bp': {
@@ -459,6 +469,11 @@ export const info = {
     license: 'mit'
   },
   'source.applescript': {},
+  'source.ets': {
+    dependencies: ['source.ts'],
+    homepage: 'https://github.com/ohosvscode/arkTS',
+    license: 'mit'
+  },
   'text.html.asciidoc': {
     dependencies: ['text.html.basic'],
     homepage: 'https://github.com/zuckschwerdt/asciidoc.tmbundle',
@@ -512,13 +527,6 @@ export const info = {
     homepage: 'https://github.com/JuliaEditorSupport/atom-language-julia',
     license: 'mit'
   },
-  'source.nextflow': {
-    dependencies: ['source.nextflow-groovy'],
-    license: 'mit'
-  },
-  'source.nextflow-groovy': {
-    license: 'mit'
-  },
   'source.p4': {
     license: 'mit'
   },
@@ -546,7 +554,16 @@ export const info = {
     homepage: 'https://github.com/saltstack-contrib/atom-salt',
     license: 'mit'
   },
+  'text.html.ss': {
+    dependencies: ['text.html.basic'],
+    homepage: 'https://github.com/gorriecoe/atom-silverstripe',
+    license: 'bsd-3-clause'
+  },
   'source.ats': {
+    license: 'mit'
+  },
+  'source.avisynth': {
+    homepage: 'https://github.com/Purfview/avisynth-textmate',
     license: 'mit'
   },
   'source.avro': {
@@ -563,6 +580,10 @@ export const info = {
   'source.ballerina': {
     homepage: 'https://github.com/ballerina-platform/ballerina-grammar',
     license: 'apache-2.0'
+  },
+  'source.bend': {
+    homepage: 'https://github.com/gouveags/bend-grammar',
+    license: 'mit'
   },
   'source.berry': {
     homepage: 'https://github.com/berry-lang/berry-grammar',
@@ -628,6 +649,10 @@ export const info = {
     homepage: 'https://github.com/SAP/cds-textmate-grammar',
     license: 'apache-2.0'
   },
+  'source.cedar': {
+    homepage: 'https://github.com/dekopon-agents/cedar-tm-grammar',
+    license: 'apache-2.0'
+  },
   'source.ceylon': {
     license: 'apache-2.0'
   },
@@ -651,6 +676,10 @@ export const info = {
   'source.commonlisp': {
     homepage: 'https://github.com/qingpeng9802/common-lisp-tmlanguage',
     license: 'mit'
+  },
+  'source.compact': {
+    homepage: 'https://github.com/LFDT-Minokawa/compact',
+    license: 'apache-2.0'
   },
   'text.conllu': {
     license: 'apache-2.0'
@@ -700,11 +729,19 @@ export const info = {
     homepage: 'https://github.com/mulesoft-labs/data-weave-tmLanguage',
     license: 'mit'
   },
+  'source.dax': {
+    homepage: 'https://github.com/andrjohns/dax-grammar',
+    license: 'mit'
+  },
   'source.denizenscript': {
     homepage: 'https://github.com/DenizenScript/denizenscript-grammar',
     license: 'mit'
   },
   'source.desktop': {},
+  'source.dml': {
+    homepage: 'https://github.com/intel/device-modeling-language',
+    license: 'mpl-2.0'
+  },
   'source.diff': {},
   'source.dm': {
     homepage: 'https://github.com/spacestation13/dm-syntax',
@@ -714,6 +751,10 @@ export const info = {
   'source.earthfile': {
     homepage: 'https://github.com/earthly/earthfile-grammar',
     license: 'mpl-2.0'
+  },
+  'source.easycrypt': {
+    homepage: 'https://github.com/nirapod-labs/easycrypt-vscode',
+    license: 'mit'
   },
   'source.c.ec': {
     dependencies: ['source.c'],
@@ -814,6 +855,10 @@ export const info = {
   'source.gdshader': {
     homepage: 'https://github.com/godotengine/godot-vscode-plugin',
     license: 'mit'
+  },
+  'source.goose': {
+    homepage: 'https://github.com/aardappel/goose',
+    license: 'apache-2.0'
   },
   'source.grace': {
     license: 'mit'
@@ -1074,6 +1119,11 @@ export const info = {
     homepage: 'https://github.com/Alhadis/language-etc',
     license: 'isc'
   },
+  'source.astylerc': {
+    dependencies: ['etc'],
+    homepage: 'https://github.com/Alhadis/language-etc',
+    license: 'isc'
+  },
   'source.c.nwscript': {
     dependencies: ['source.c'],
     homepage: 'https://github.com/Alhadis/language-etc',
@@ -1115,6 +1165,11 @@ export const info = {
   },
   'source.hosts': {
     dependencies: ['etc'],
+    homepage: 'https://github.com/Alhadis/language-etc',
+    license: 'isc'
+  },
+  'source.indent-profile': {
+    dependencies: ['source.c'],
     homepage: 'https://github.com/Alhadis/language-etc',
     license: 'isc'
   },
@@ -1592,10 +1647,6 @@ export const info = {
   'source.qasm': {
     license: 'mit'
   },
-  'source.reason': {
-    homepage: 'https://github.com/reasonml-editor/language-reason',
-    license: 'mit'
-  },
   'source.reg': {
     license: 'mit'
   },
@@ -1633,6 +1684,12 @@ export const info = {
     license: 'mit'
   },
   'source.ring': {
+    license: 'mit'
+  },
+  'source.armasm': {
+    license: 'mit'
+  },
+  'source.bbcbasic': {
     license: 'mit'
   },
   'source.ditroff': {
@@ -1674,10 +1731,12 @@ export const info = {
     license: 'isc'
   },
   'source.changelogs.rpm-spec': {
+    homepage: 'https://github.com/waveclaw/language-rpm-spec',
     license: 'mit'
   },
   'source.rpm-spec': {
     dependencies: ['source.changelogs.rpm-spec', 'source.shell'],
+    homepage: 'https://github.com/waveclaw/language-rpm-spec',
     license: 'mit'
   },
   'text.rtf': {
@@ -1753,6 +1812,10 @@ export const info = {
   'source.tl': {
     license: 'mit'
   },
+  'source.vim9': {
+    homepage: 'https://github.com/DanBradbury/language-vim9',
+    license: 'mit'
+  },
   'source.vim-snippet': {
     homepage: 'https://github.com/Alhadis/language-viml',
     license: 'mit'
@@ -1822,6 +1885,10 @@ export const info = {
     homepage: 'https://github.com/sharktide/livescript-vscode',
     license: 'apache-2.0'
   },
+  'source.tablegen': {
+    homepage: 'https://github.com/nos1dot618/llvm-tablegen-grammar',
+    license: 'apache-2.0'
+  },
   'source.llvm': {
     homepage: 'https://github.com/whitequark/llvm.tmbundle',
     license: 'mit'
@@ -1836,8 +1903,16 @@ export const info = {
     license: 'mit'
   },
   'source.logtalk': {},
+  'source.lsf': {
+    homepage: 'https://github.com/lsfusion/lsfusion-grammar',
+    license: 'apache-2.0'
+  },
   'source.lua': {
     homepage: 'https://github.com/LuaLS/lua.tmbundle',
+    license: 'mit'
+  },
+  'source.lumscript': {
+    homepage: 'https://github.com/ErwenL/lumerical-script-language',
     license: 'mit'
   },
   'source.modula-3': {
@@ -1850,6 +1925,7 @@ export const info = {
   },
   'text.html.mako': {
     dependencies: ['text.html.basic'],
+    homepage: 'https://github.com/marconi/mako-tmbundle',
     license: 'mit'
   },
   'source.mdx': {
@@ -1875,6 +1951,15 @@ export const info = {
   },
   'text.html.mediawiki': {},
   'source.mercury': {
+    license: 'mit'
+  },
+  'source.metafont': {
+    dependencies: ['source.metapost'],
+    homepage: 'https://github.com/sigilante/metapost-plugin',
+    license: 'mit'
+  },
+  'source.metapost': {
+    homepage: 'https://github.com/sigilante/metapost-plugin',
     license: 'mit'
   },
   'source.metta': {
@@ -1934,12 +2019,6 @@ export const info = {
     dependencies: ['source.c++', 'source.objc']
   },
   'source.objc.platform': {},
-  'source.camlp4.ocaml': {
-    dependencies: ['source.ocaml']
-  },
-  'source.ocaml': {
-    dependencies: ['source.camlp4.ocaml']
-  },
   'source.msg': {
     homepage: 'https://github.com/omnetpp/omnetpp-textmate-msg',
     license: 'mit'
@@ -2071,10 +2150,11 @@ export const info = {
     homepage: 'https://github.com/textmate/rez.tmbundle'
   },
   'text.html.riot': {
+    homepage: 'https://github.com/riot/syntax-highlight',
     license: 'mit'
   },
   'source.roc': {
-    homepage: 'https://github.com/ivan-demchenko/roc-vscode-unofficial',
+    homepage: 'https://github.com/roc-lang/roc-vscode',
     license: 'mit'
   },
   'source.rosmsg': {
@@ -2114,9 +2194,17 @@ export const info = {
   'source.shaderlab': {
     license: 'mit'
   },
+  'source.skript': {
+    homepage: 'https://github.com/SkriptLang/skript-grammar',
+    license: 'mit'
+  },
   'source.slang': {
     homepage: 'https://github.com/shader-slang/slang-vscode-extension',
     license: 'apache-2.0'
+  },
+  'source.ice': {
+    homepage: 'https://github.com/zeroc-ice/slice-tools',
+    license: 'bsd-3-clause'
   },
   'source.slint': {
     homepage: 'https://github.com/slint-ui/slint-tmLanguage',
@@ -2323,6 +2411,14 @@ export const info = {
     homepage: 'https://github.com/MinecraftCommands/syntax-mcfunction',
     license: 'mit'
   },
+  'source.kerml': {
+    homepage: 'https://github.com/Open-MBEE/sysml-v2-textmate',
+    license: 'apache-2.0'
+  },
+  'source.sysml': {
+    homepage: 'https://github.com/Open-MBEE/sysml-v2-textmate',
+    license: 'apache-2.0'
+  },
   'source.tact': {
     homepage: 'https://github.com/tact-lang/tact-sublime',
     license: 'mit'
@@ -2360,6 +2456,10 @@ export const info = {
     homepage: 'https://github.com/ton-blockchain/ton-language-server',
     license: 'mit'
   },
+  'source.tsrx': {
+    homepage: 'https://github.com/tsrx-org/tsrx',
+    license: 'mit'
+  },
   'source.sparql': {
     dependencies: ['source.turtle'],
     homepage: 'https://github.com/peta/turtle.tmbundle',
@@ -2381,10 +2481,22 @@ export const info = {
     homepage: 'https://github.com/NoahBPeterson/ucode-lsp',
     license: 'mit'
   },
+  'source.uiua': {
+    homepage: 'https://github.com/uiua-lang/uiua-vscode',
+    license: 'mit'
+  },
+  'source.env-spec': {
+    homepage: 'https://github.com/dmno-dev/varlock',
+    license: 'mit'
+  },
   'source.verilog': {},
   'source.verse': {
-    homepage: 'https://github.com/simnjs/verse-grammar',
+    homepage: 'https://github.com/simnJS/verse-grammar',
     license: 'mit'
+  },
+  'source.veryl': {
+    homepage: 'https://github.com/veryl-lang/veryl',
+    license: 'apache-2.0'
   },
   'source.vespaSchema': {
     homepage: 'https://github.com/vespa-engine/vespa',
@@ -2474,8 +2586,8 @@ export const info = {
     homepage: 'https://github.com/fwcd/vscode-curry',
     license: 'mit'
   },
-  'source.dune': {
-    homepage: 'https://github.com/maelvls/vscode-dune',
+  'source.dataflex': {
+    homepage: 'https://github.com/sonnyfalk/vscode-dataflex',
     license: 'mit'
   },
   'source.euphoria': {
@@ -2531,9 +2643,17 @@ export const info = {
     homepage: 'https://github.com/tshakalekholoane/vscode-hy',
     license: 'mit'
   },
+  'source.cl': {
+    homepage: 'https://github.com/barrettotte/vscode-ibmi-languages',
+    license: 'mit'
+  },
   'source.rpgle': {
     dependencies: ['source.sql'],
     homepage: 'https://github.com/barrettotte/vscode-ibmi-languages',
+    license: 'mit'
+  },
+  'source.ifc': {
+    homepage: 'https://github.com/NepomukWolf/vscode-ifc',
     license: 'mit'
   },
   'source.janet': {
@@ -2563,6 +2683,15 @@ export const info = {
   'source.ash': {
     homepage: 'https://github.com/midgleyc/vscode-kolmafia-ash',
     license: 'bsd-2-clause'
+  },
+  'source.nextflow': {
+    dependencies: ['source.nextflow-groovy'],
+    homepage: 'https://github.com/nextflow-io/vscode-language-nextflow',
+    license: 'mit'
+  },
+  'source.nextflow-groovy': {
+    homepage: 'https://github.com/nextflow-io/vscode-language-nextflow',
+    license: 'mit'
   },
   'source.lean': {
     homepage: 'https://github.com/leanprover/vscode-lean',
@@ -2607,6 +2736,24 @@ export const info = {
   'source.nr': {
     homepage: 'https://github.com/noir-lang/vscode-noir',
     license: 'apache-2.0'
+  },
+  'source.dune': {
+    homepage: 'https://github.com/ocamllabs/vscode-ocaml-platform',
+    license: 'isc'
+  },
+  'source.ocaml': {
+    dependencies: ['source.ocaml.interface'],
+    homepage: 'https://github.com/ocamllabs/vscode-ocaml-platform',
+    license: 'isc'
+  },
+  'source.ocaml.interface': {
+    dependencies: ['source.ocaml'],
+    homepage: 'https://github.com/ocamllabs/vscode-ocaml-platform',
+    license: 'isc'
+  },
+  'source.reason': {
+    homepage: 'https://github.com/ocamllabs/vscode-ocaml-platform',
+    license: 'isc'
   },
   'source.rego': {
     homepage: 'https://github.com/open-policy-agent/vscode-opa',
@@ -2662,9 +2809,9 @@ export const info = {
     homepage: 'https://github.com/onnovalkering/vscode-singularity',
     license: 'mit'
   },
-  'source.ice': {
-    homepage: 'https://github.com/zeroc-ice/vscode-slice',
-    license: 'bsd-3-clause'
+  'source.skip': {
+    homepage: 'https://github.com/SkipLabs/vscode-skip',
+    license: 'mit'
   },
   'source.teal': {
     homepage: 'https://github.com/teal-language/vscode-teal',
@@ -2674,8 +2821,8 @@ export const info = {
     homepage: 'https://github.com/microsoft/vscode-tmdl',
     license: 'mit'
   },
-  'source.scm': {
-    homepage: 'https://github.com/jrieken/vscode-tree-sitter-query',
+  'source.tsq': {
+    homepage: 'https://github.com/mkatychev/vscode-tree-sitter-query',
     license: 'mit'
   },
   'source.vb6': {
@@ -2722,8 +2869,21 @@ export const info = {
     homepage: 'https://github.com/spgennard/vscode_cobol',
     license: 'mit'
   },
+  'source.hlasm': {
+    homepage: 'https://github.com/spgennard/vscode_cobol',
+    license: 'mit'
+  },
   'source.jcl': {
     homepage: 'https://github.com/spgennard/vscode_cobol',
+    license: 'mit'
+  },
+  'source.pli': {
+    homepage: 'https://github.com/spgennard/vscode_cobol',
+    license: 'mit'
+  },
+  'source.wesl': {
+    dependencies: ['source.wgsl'],
+    homepage: 'https://github.com/wgsl-analyzer/wgsl-analyzer',
     license: 'mit'
   },
   'source.wgsl': {

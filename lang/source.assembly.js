@@ -9,7 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
-  extensions: ['.asm', '.a51', '.i', '.nas', '.nasm', '.s'],
+  extensions: ['.asm', '.a51', '.i', '.nas', '.nasm'],
   extensionsWithDot: ['.inc'],
   names: ['assembly', 'asm', 'nasm'],
   patterns: [

@@ -17,8 +17,7 @@ const grammar = {
     '.nb',
     '.nbp',
     '.wl',
-    '.wls',
-    '.wlt'
+    '.wls'
   ],
   names: [
     'wolfram-language',

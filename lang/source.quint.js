@@ -84,7 +84,7 @@ const grammar = {
       patterns: [
         {
           match:
-            '\\b(type|assume|const|var|val|nondet|def|pure|action|temporal|run)\\b',
+            '\\b(type|assume|const|var|val|nondet|def|pure|action|temporal|run|invariant|observation)\\b',
           name: 'storage.modifier.quint'
         },
         {match: '\\b(Set|List|int|str|bool)\\b', name: 'storage.type.quint'},

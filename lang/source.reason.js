@@ -1,7 +1,7 @@
 // This is a TextMate grammar distributed by `starry-night`.
 // This grammar is developed at
-// <https://github.com/reasonml-editor/language-reason>
-// and licensed `mit`.
+// <https://github.com/ocamllabs/vscode-ocaml-platform>
+// and licensed `isc`.
 // See <https://github.com/wooorm/starry-night> for more info.
 /**
  * @import {Grammar} from '@wooorm/starry-night'
@@ -93,6 +93,7 @@ const grammar = {
       patterns: [{include: '#module-item-let-value-bind-name-params-type-body'}]
     },
     comment: {
+      name: 'comment',
       patterns: [
         {include: '#comment-line'},
         {include: '#comment-block-doc'},
@@ -101,26 +102,20 @@ const grammar = {
     },
     'comment-block': {
       begin: '/\\*',
-      beginCaptures: {0: {name: 'punctuation.definition.comment.begin'}},
       end: '\\*/',
-      endCaptures: {0: {name: 'punctuation.definition.comment.end'}},
-      name: 'comment.block'
+      name: 'comment.block',
+      patterns: [{include: '#comment-block-doc'}, {include: '#comment-block'}]
     },
     'comment-block-doc': {
       begin: '/\\*\\*(?!/)',
-      beginCaptures: {0: {name: 'punctuation.definition.comment.begin'}},
       end: '\\*/',
-      endCaptures: {0: {name: 'punctuation.definition.comment.end'}},
-      name: 'comment.block.documentation'
+      name: 'comment.block.documentation',
+      patterns: [{include: '#comment-block-doc'}, {include: '#comment-block'}]
     },
     'comment-line': {
-      begin: '(^[ \\t]+)?(//)',
-      beginCaptures: {
-        1: {name: 'punctuation.whitespace.leading'},
-        2: {name: 'punctuation.definition.comment'}
-      },
-      end: '$',
-      name: 'comment.line.double-slash'
+      begin: '(^[ \\t]+)?((//))',
+      end: '(?=^)',
+      name: 'comment.line'
     },
     'condition-lhs': {
       begin:
@@ -144,7 +139,7 @@ const grammar = {
         {
           begin: '\\[(%{1,3})',
           beginCaptures: {1: {name: 'keyword.control.less'}},
-          end: "(?=[^_\\.'[:word:]])",
+          end: "(?=[^_\\.'[:word:]])\\:?",
           patterns: [{include: '#attribute-identifier'}]
         },
         {include: '#attribute-payload'}
@@ -323,8 +318,12 @@ const grammar = {
       patterns: [{include: '#signature-expression'}]
     },
     'module-item-let': {
-      begin: '\\b(let)\\b',
-      beginCaptures: {1: {name: 'storage.type'}},
+      begin: '\\b(let)((%)([[:word:]\\.]+))?\\b',
+      beginCaptures: {
+        1: {name: 'storage.type'},
+        3: {name: 'keyword.control.less'},
+        4: {name: 'entity.name.class'}
+      },
       end: '(;)|(?=}|\\b(class|constraint|exception|external|include|inherit|let|method|nonrec|open|private|type|val|with)\\b)',
       endCaptures: {
         1: {
@@ -363,7 +362,10 @@ const grammar = {
       begin: '(=>?)',
       beginCaptures: {1: {name: 'keyword.control.less'}},
       end: '(?=[;}]|\\b(and|class|constraint|exception|external|include|inherit|let|method|module|nonrec|open|private|rec|type|val|with)\\b)',
-      patterns: [{include: '#structure-expression'}]
+      patterns: [
+        {include: '#structure-expression'},
+        {include: '#extension-node'}
+      ]
     },
     'module-item-let-module-bind-name-params': {
       begin: '\\b([[:upper:]][[:word:]]*)\\b',
@@ -443,8 +445,6 @@ const grammar = {
       patterns: [{include: '#value-expression'}]
     },
     'module-item-let-value-bind-name-or-pattern': {
-      begin:
-        '(?<=[^[:word:]]and|^and|[^[:word:]]external|^external|[^[:word:]]let|^let|[^[:word:]]method|^method|[^[:word:]]rec|^rec)[[:space:]]*',
       end: '(?<=[^[:space:]])|(?=[[:space:]]|[;:}=]|\\b(and|as|class|constraint|exception|external|for|include|inherit|let|method|module|nonrec|open|private|rec|switch|try|type|val|while|with)\\b)',
       patterns: [
         {include: '#comment'},
@@ -457,27 +457,8 @@ const grammar = {
       ]
     },
     'module-item-let-value-bind-name-params-type-body': {
-      begin:
-        '(?<=[^[:word:]]and|^and|[^[:word:]]external|^external|[^[:word:]]let|^let|[^[:word:]]method|^method|[^[:word:]]rec|^rec)',
       end: '(?=[;}]|\\b(and|class|constraint|exception|external|include|inherit|let|method|module|nonrec|open|private|rec|type|val|with)\\b)',
       patterns: [
-        {
-          begin: '(::)',
-          beginCaptures: {1: {name: 'keyword.control'}},
-          end: '(?<=[[:space:]])',
-          patterns: [
-            {include: '#pattern'},
-            {
-              begin: '(=)',
-              beginCaptures: {
-                1: {name: 'markup.inserted keyword.control.less message.error'}
-              },
-              end: '(\\?)|(?<=[^[:space:]=][[:space:]])(?=[[:space:]]*+[^\\.])',
-              endCaptures: {1: {name: 'storage.type'}},
-              patterns: [{include: '#value-expression-atomic-with-paths'}]
-            }
-          ]
-        },
         {include: '#module-item-let-value-bind-name-or-pattern'},
         {include: '#module-item-let-value-bind-params-type'},
         {include: '#module-item-let-value-bind-type'},
@@ -623,7 +604,7 @@ const grammar = {
     'module-item-module': {
       begin: '\\b(module)\\b[[:space:]]*(?!\\b(type)\\b|$)',
       beginCaptures: {1: {name: 'storage.type message.error'}},
-      end: '(;)|(?=}|\\b(and|class|constraint|exception|external|include|inherit|let|method|module|nonrec|open|private|rec|type|val|with)\\b)',
+      end: '(;)|(?=}|\\b(class|constraint|exception|external|include|inherit|let|method|module|nonrec|open|private|type|val|with)\\b)',
       endCaptures: {
         1: {
           name: 'variable.other.class.js variable.interpolation keyword.operator keyword.control message.error'

@@ -50,9 +50,7 @@ const graph = parseYaml(
 
 const ghKey = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
 
-if (!ghKey) {
-  console.log('`GH_TOKEN` missing in env, not generating')
-} else if ('fetch' in globalThis) {
+if ('fetch' in globalThis) {
   list()
 } else {
   console.log('`fetch` missing in global scope, not generating')
@@ -257,14 +255,25 @@ async function readOrFetch(localUrl, remoteUrl) {
     }
   }
 
-  try {
-    const response = await fetch(remoteUrl, {
-      headers: {Authorization: 'bearer ' + ghKey}
-    })
-    const responseText = await response.text()
-    await fs.writeFile(localUrl, responseText)
-    return responseText
-  } catch (error) {
-    console.error('Could not fetch `%s`', remoteUrl, error)
+  const response = await fetch(
+    remoteUrl,
+    ghKey ? {headers: {Authorization: 'bearer ' + ghKey}} : undefined
+  )
+
+  if (response.status === 404) {
+    console.error(
+      'Could not find `%s`' + (ghKey ? ', is `GH_TOKEN` valid?' : ''),
+      remoteUrl
+    )
+    return
   }
+
+  assert.ok(
+    response.ok,
+    'Could not fetch `' + remoteUrl + '`: ' + response.status
+  )
+
+  const responseText = await response.text()
+  await fs.writeFile(localUrl, responseText)
+  return responseText
 }

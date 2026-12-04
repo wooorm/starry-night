@@ -14,7 +14,8 @@ const grammar = {
   patterns: [
     {include: '#comment'},
     {
-      begin: '^(\\$)([A-Za-z_][A-Za-z0-9_]*)(:)\\s*',
+      begin:
+        '^(\\$)("(?:[^"\\\\]|\\\\.)*"|[A-Za-z_][A-Za-z0-9_]*)[ \\t]*(:)[ \\t]*',
       beginCaptures: {
         1: {name: 'keyword.statement.control.smithy'},
         2: {name: 'support.type.property-name.smithy'},
@@ -24,7 +25,7 @@ const grammar = {
       name: 'meta.keyword.statement.control.smithy',
       patterns: [
         {include: '#value'},
-        {match: '[^\\n]', name: 'invalid.illegal.control.smithy'}
+        {match: '[^\\s,]', name: 'invalid.illegal.control.smithy'}
       ]
     },
     {
@@ -50,7 +51,7 @@ const grammar = {
           name: 'entity.name.type.smithy'
         },
         {include: '#comment'},
-        {match: '[^\\n]', name: 'invalid.illegal.namespace.smithy'}
+        {match: '[^\\s,]', name: 'invalid.illegal.namespace.smithy'}
       ]
     },
     {
@@ -65,76 +66,100 @@ const grammar = {
           name: 'entity.name.type.smithy'
         },
         {include: '#comment'},
-        {match: '[^\\n]', name: 'invalid.illegal.use.smithy'}
+        {match: '[^\\s,]', name: 'invalid.illegal.use.smithy'}
       ]
     },
     {include: '#trait'},
     {
       begin:
-        '^(byte|short|integer|long|float|double|bigInteger|bigDecimal|boolean|blob|string|timestamp|document|list|set|map|union|service|operation|resource|enum|intEnum)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+(with)\\s+(\\[)',
+        '(?:^|(?<=[\\s)]))(byte|short|integer|long|float|double|bigInteger|bigDecimal|boolean|blob|string|timestamp|document)\\s+([A-Za-z_][A-Za-z0-9_]*)',
       beginCaptures: {
-        1: {name: 'keyword.statement.smithy'},
-        2: {name: 'entity.name.type.smithy'},
-        3: {name: 'keyword.statement.with.smithy'},
-        4: {name: 'punctuation.definition.array.begin.smithy'}
-      },
-      end: '\\]',
-      endCaptures: {0: {name: 'punctuation.definition.array.end.smithy'}},
-      name: 'meta.keyword.statement.shape.smithy',
-      patterns: [
-        {include: '#shapeid', name: 'entity.name.type.smithy'},
-        {include: '#comment'},
-        {match: ',', name: 'punctuation.separator.array.smithy'}
-      ]
-    },
-    {
-      captures: {
         1: {name: 'keyword.statement.smithy'},
         2: {name: 'entity.name.type.smithy'}
       },
-      match:
-        '^(byte|short|integer|long|float|double|bigInteger|bigDecimal|boolean|blob|string|timestamp|document|list|set|map|union|service|operation|resource|enum|intEnum)\\s+([A-Za-z_][A-Za-z0-9_]*)',
-      name: 'meta.keyword.statement.shape.smithy'
+      end: '(?<=\\])|(?=^[ \\t]*(?!with\\b|\\[|$)\\S)',
+      name: 'meta.keyword.statement.shape.smithy',
+      patterns: [{include: '#shape_header'}]
     },
     {
       begin:
-        '^(structure)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+(for)\\s+([0-9a-zA-Z_\\.#]+))?\\s+(with)\\s+(\\[)',
+        '(?:^|(?<=[\\s)]))(list|set|map|structure|union)\\s+([A-Za-z_][A-Za-z0-9_]*)',
       beginCaptures: {
         1: {name: 'keyword.statement.smithy'},
-        2: {name: 'entity.name.type.smithy'},
-        3: {name: 'keyword.statement.for-resource.smithy'},
-        4: {name: 'entity.name.type.smithy'},
-        5: {name: 'keyword.statement.with.smithy'},
-        6: {name: 'punctuation.definition.array.begin.smithy'}
+        2: {name: 'entity.name.type.smithy'}
       },
-      end: '\\]',
-      endCaptures: {0: {name: 'punctuation.definition.array.end.smithy'}},
+      end: '(?<=\\})|(?=^[ \\t]*(?!with\\b|//|\\{|$)\\S)',
       name: 'meta.keyword.statement.shape.smithy',
       patterns: [
-        {include: '#shapeid', name: 'entity.name.type.smithy'},
-        {include: '#comment'},
-        {match: ',', name: 'punctuation.separator.array.smithy'}
+        {include: '#shape_header'},
+        {
+          begin: '\\{',
+          beginCaptures: {
+            0: {name: 'punctuation.definition.dictionary.begin.smithy'}
+          },
+          end: '\\}|(?=^(?:apply|byte|short|integer|long|float|double|bigInteger|bigDecimal|boolean|blob|string|timestamp|document|list|set|map|structure|union|enum|intEnum|service|resource|operation)[ \\t]+[A-Za-z_])',
+          endCaptures: {
+            0: {name: 'punctuation.definition.dictionary.end.smithy'}
+          },
+          patterns: [{include: '#member_body'}]
+        }
       ]
     },
     {
-      captures: {
+      begin: '(?:^|(?<=[\\s)]))(enum|intEnum)\\s+([A-Za-z_][A-Za-z0-9_]*)',
+      beginCaptures: {
         1: {name: 'keyword.statement.smithy'},
-        2: {name: 'entity.name.type.smithy'},
-        3: {name: 'keyword.statement.for-resource.smithy'},
-        4: {name: 'entity.name.type.smithy'}
+        2: {name: 'entity.name.type.smithy'}
       },
-      match:
-        '^(structure)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s+(for)\\s+([0-9a-zA-Z_\\.#]+))?',
-      name: 'meta.keyword.statement.shape.smithy'
+      end: '(?<=\\})|(?=^[ \\t]*(?!with\\b|//|\\{|$)\\S)',
+      name: 'meta.keyword.statement.shape.smithy',
+      patterns: [
+        {include: '#shape_header'},
+        {
+          begin: '\\{',
+          beginCaptures: {
+            0: {name: 'punctuation.definition.dictionary.begin.smithy'}
+          },
+          end: '\\}|(?=^(?:apply|byte|short|integer|long|float|double|bigInteger|bigDecimal|boolean|blob|string|timestamp|document|list|set|map|structure|union|enum|intEnum|service|resource|operation)[ \\t]+[A-Za-z_])',
+          endCaptures: {
+            0: {name: 'punctuation.definition.dictionary.end.smithy'}
+          },
+          patterns: [{include: '#enum_body'}]
+        }
+      ]
+    },
+    {
+      begin:
+        '(?:^|(?<=[\\s)]))(service|resource|operation)\\s+([A-Za-z_][A-Za-z0-9_]*)',
+      beginCaptures: {
+        1: {name: 'keyword.statement.smithy'},
+        2: {name: 'entity.name.type.smithy'}
+      },
+      end: '(?<=\\})|(?=^[ \\t]*(?!with\\b|//|\\{|$)\\S)',
+      name: 'meta.keyword.statement.shape.smithy',
+      patterns: [
+        {include: '#shape_header'},
+        {
+          begin: '\\{',
+          beginCaptures: {
+            0: {name: 'punctuation.definition.dictionary.begin.smithy'}
+          },
+          end: '\\}|(?=^(?:apply|byte|short|integer|long|float|double|bigInteger|bigDecimal|boolean|blob|string|timestamp|document|list|set|map|structure|union|enum|intEnum|service|resource|operation)[ \\t]+[A-Za-z_])',
+          endCaptures: {
+            0: {name: 'punctuation.definition.dictionary.end.smithy'}
+          },
+          patterns: [{include: '#node_body'}]
+        }
+      ]
     },
     {
       begin: '\\{',
       beginCaptures: {
         0: {name: 'punctuation.definition.dictionary.begin.smithy'}
       },
-      end: '\\}',
+      end: '\\}|(?=^(?:apply|byte|short|integer|long|float|double|bigInteger|bigDecimal|boolean|blob|string|timestamp|document|list|set|map|structure|union|enum|intEnum|service|resource|operation)[ \\t]+[A-Za-z_])',
       endCaptures: {0: {name: 'punctuation.definition.dictionary.end.smithy'}},
-      patterns: [{include: '#shape_inner'}]
+      patterns: [{include: '#member_body'}]
     },
     {
       begin: '^(apply)\\s+([A-Za-z_][A-Za-z0-9_\\.#$]*)\\s*(\\{)',
@@ -157,18 +182,20 @@ const grammar = {
         {include: '#trait'},
         {include: '#shapeid'},
         {include: '#comment'},
-        {match: '[^\\n]', name: 'invalid.illegal.apply.smithy'}
+        {match: '[^\\s,]', name: 'invalid.illegal.apply.smithy'}
       ]
     },
     {
-      begin: '^([A-Za-z_][A-Za-z0-9_]*)(:)\\s*',
+      begin: '^(?:([1-9][0-9]*)(\\.)[ \\t]+)?([A-Za-z_][A-Za-z0-9_]*)(:)\\s*',
       beginCaptures: {
-        1: {name: 'support.type.property-name.smithy'},
-        2: {name: 'punctuation.separator.dictionary.pair.smithy'}
+        1: {name: 'constant.numeric.member-index.smithy'},
+        2: {name: 'punctuation.separator.member-index.smithy'},
+        3: {name: 'support.type.property-name.smithy'},
+        4: {name: 'punctuation.separator.dictionary.pair.smithy'}
       },
       end: '\\n',
       name: 'meta.keyword.statement.member.smithy',
-      patterns: [{include: '#shapeid'}, {include: '#comment'}]
+      patterns: [{include: '#member_target'}, {include: '#comment'}]
     }
   ],
   repository: {
@@ -194,7 +221,14 @@ const grammar = {
       end: '"',
       endCaptures: {0: {name: 'punctuation.definition.string.end.smithy'}},
       name: 'string.quoted.double.smithy',
-      patterns: [{match: '\\\\.', name: 'constant.character.escape.smithy'}]
+      patterns: [
+        {
+          match: '\\\\(?:["\\\\/bfnrt]|u[0-9A-Fa-f]{4})',
+          name: 'constant.character.escape.smithy'
+        },
+        {match: '\\\\$', name: 'constant.character.escape.smithy'},
+        {match: '\\\\.', name: 'invalid.illegal.escape.smithy'}
+      ]
     },
     dquote_key: {
       match: '"(?:[^"\\\\]|\\\\.)*"(?=\\s*:)',
@@ -207,19 +241,138 @@ const grammar = {
       },
       match: '(\\$)([A-Za-z0-9_\\.#$]+)'
     },
-    identifier: {
-      match: '[A-Za-z_][A-Za-z0-9_]*',
-      name: 'entity.name.type.smithy'
+    enum_body: {patterns: [{include: '#trait'}, {include: '#object_inner'}]},
+    for_resource: {
+      captures: {
+        1: {name: 'keyword.statement.for-resource.smithy'},
+        2: {name: 'entity.name.type.smithy'}
+      },
+      match:
+        '\\b(for)\\s+([A-Za-z_][A-Za-z0-9_]*(?:[.#][A-Za-z_][A-Za-z0-9_]*)*)'
     },
     identifier_key: {
-      match: '[A-Za-z0-9_\\.#$]+(?=\\s*:)',
+      match:
+        '(?<![A-Za-z0-9_.#$])[A-Za-z_][A-Za-z0-9_]*(?:[.#$][A-Za-z_][A-Za-z0-9_]*)*(?=\\s*:)',
       name: 'support.type.property-name.smithy'
+    },
+    inline_list_inner: {
+      patterns: [
+        {include: '#member_target'},
+        {match: ',', name: 'punctuation.separator.array.smithy'},
+        {match: '[^\\s\\]]', name: 'invalid.illegal.inline-list.smithy'}
+      ]
+    },
+    inline_list_member: {
+      begin: '([A-Za-z_][A-Za-z0-9_]*)[ \\t]*(:)[ \\t]*(\\[)',
+      beginCaptures: {
+        1: {name: 'support.type.property-name.smithy'},
+        2: {name: 'punctuation.separator.dictionary.key-value.smithy'},
+        3: {name: 'punctuation.definition.array.begin.smithy'}
+      },
+      end: '\\]|(?=^[^\\s])',
+      endCaptures: {0: {name: 'punctuation.definition.array.end.smithy'}},
+      name: 'meta.structure.inline-list.smithy',
+      patterns: [{include: '#inline_list_inner'}]
+    },
+    inline_list_target: {
+      begin: '\\[',
+      beginCaptures: {0: {name: 'punctuation.definition.array.begin.smithy'}},
+      end: '\\]|(?=^[^\\s])',
+      endCaptures: {0: {name: 'punctuation.definition.array.end.smithy'}},
+      name: 'meta.structure.inline-list.smithy',
+      patterns: [{include: '#inline_list_inner'}]
+    },
+    inline_map_inner: {
+      patterns: [
+        {match: ':', name: 'punctuation.separator.dictionary.key-value.smithy'},
+        {include: '#member_target'},
+        {match: ',', name: 'punctuation.separator.dictionary.pair.smithy'},
+        {match: '[^\\s\\}]', name: 'invalid.illegal.inline-map.smithy'}
+      ]
+    },
+    inline_map_member: {
+      begin: '([A-Za-z_][A-Za-z0-9_]*)[ \\t]*(:)[ \\t]*(\\{)',
+      beginCaptures: {
+        1: {name: 'support.type.property-name.smithy'},
+        2: {name: 'punctuation.separator.dictionary.key-value.smithy'},
+        3: {name: 'punctuation.definition.dictionary.begin.smithy'}
+      },
+      end: '\\}|(?=^[^\\s])',
+      endCaptures: {0: {name: 'punctuation.definition.dictionary.end.smithy'}},
+      name: 'meta.structure.inline-map.smithy',
+      patterns: [{include: '#inline_map_inner'}]
+    },
+    inline_map_target: {
+      begin: '\\{',
+      beginCaptures: {
+        0: {name: 'punctuation.definition.dictionary.begin.smithy'}
+      },
+      end: '\\}|(?=^[^\\s])',
+      endCaptures: {0: {name: 'punctuation.definition.dictionary.end.smithy'}},
+      name: 'meta.structure.inline-map.smithy',
+      patterns: [{include: '#inline_map_inner'}]
+    },
+    inline_structure: {
+      begin: '(:=)',
+      beginCaptures: {
+        1: {name: 'punctuation.separator.dictionary.inline-struct.smithy'}
+      },
+      end: '(?<=\\})|(?=^(?!\\s|\\{|//))',
+      patterns: [
+        {include: '#trait'},
+        {include: '#for_resource'},
+        {include: '#with_statement'},
+        {include: '#comment'},
+        {
+          begin: '\\{',
+          beginCaptures: {
+            0: {name: 'punctuation.definition.dictionary.begin.smithy'}
+          },
+          end: '\\}|(?=^(?:apply|byte|short|integer|long|float|double|bigInteger|bigDecimal|boolean|blob|string|timestamp|document|list|set|map|structure|union|enum|intEnum|service|resource|operation)[ \\t]+[A-Za-z_])',
+          endCaptures: {
+            0: {name: 'punctuation.definition.dictionary.end.smithy'}
+          },
+          patterns: [{include: '#member_body'}]
+        }
+      ]
     },
     keywords: {
       match: '\\b(?:true|false|null)\\b',
       name: 'constant.language.smithy'
     },
     line_comment: {match: '(//.*)', name: 'comment.line.double-slash.smithy'},
+    member_body: {
+      patterns: [
+        {include: '#trait'},
+        {include: '#member_index'},
+        {include: '#elided_target'},
+        {include: '#inline_list_member'},
+        {include: '#inline_map_member'},
+        {include: '#object_inner'}
+      ]
+    },
+    member_index: {
+      captures: {
+        1: {name: 'constant.numeric.member-index.smithy'},
+        2: {name: 'punctuation.separator.member-index.smithy'}
+      },
+      match: '(?<![-+0-9A-Za-z_.$#])([1-9][0-9]*)(\\.)(?=[ \\t])'
+    },
+    member_target: {
+      patterns: [
+        {include: '#inline_list_target'},
+        {include: '#inline_map_target'},
+        {include: '#comment'},
+        {include: '#shapeid'}
+      ]
+    },
+    node_body: {
+      patterns: [
+        {include: '#trait'},
+        {include: '#inline_structure'},
+        {include: '#object_inner'}
+      ]
+    },
     number: {
       match:
         '(?x:            # turn on extended mode\n                         -?         # an optional minus\n                         (?:\n                           0        # a zero\n                           |        # ...or...\n                           [1-9]    # a 1-9 character\n                           \\d*      # followed by zero or more digits\n                         )\n                         (?:\n                           (?:\n                             \\.     # a period\n                             \\d+    # followed by one or more digits\n                           )?\n                           (?:\n                             [eE]   # an e character\n                             [+-]?  # followed by an option +/-\n                             \\d+    # followed by one or more digits\n                           )?       # make exponent optional\n                         )?         # make decimal portion optional\n                       )',
@@ -245,16 +398,11 @@ const grammar = {
         {match: ',', name: 'punctuation.separator.dictionary.pair.smithy'}
       ]
     },
-    shape_inner: {
+    shape_header: {
       patterns: [
-        {include: '#trait'},
-        {
-          match: ':=',
-          name: 'punctuation.separator.dictionary.inline-struct.smithy'
-        },
+        {include: '#for_resource'},
         {include: '#with_statement'},
-        {include: '#elided_target'},
-        {include: '#object_inner'}
+        {include: '#comment'}
       ]
     },
     shapeid: {
@@ -263,6 +411,7 @@ const grammar = {
     },
     string: {
       patterns: [
+        {include: '#tagged_literal'},
         {include: '#textblock'},
         {include: '#dquote'},
         {include: '#shapeid'}
@@ -271,18 +420,60 @@ const grammar = {
     string_key: {
       patterns: [{include: '#identifier_key'}, {include: '#dquote_key'}]
     },
+    tagged_literal: {
+      patterns: [
+        {
+          begin: '(#)(timestamp|hex|re|b)(?![A-Za-z0-9_])[ \\t]*(""")',
+          beginCaptures: {
+            1: {name: 'punctuation.definition.tag.smithy'},
+            2: {name: 'storage.type.tag.smithy'},
+            3: {name: 'punctuation.definition.string.begin.smithy'}
+          },
+          end: '"""',
+          endCaptures: {0: {name: 'punctuation.definition.string.end.smithy'}},
+          name: 'string.quoted.double.raw.smithy',
+          patterns: [
+            {match: '\\\\"', name: 'constant.character.escape.smithy'},
+            {match: '\\\\.'}
+          ]
+        },
+        {
+          begin: '(#)(timestamp|hex|re|b)(?![A-Za-z0-9_])[ \\t]*(")',
+          beginCaptures: {
+            1: {name: 'punctuation.definition.tag.smithy'},
+            2: {name: 'storage.type.tag.smithy'},
+            3: {name: 'punctuation.definition.string.begin.smithy'}
+          },
+          end: '"',
+          endCaptures: {0: {name: 'punctuation.definition.string.end.smithy'}},
+          name: 'string.quoted.double.raw.smithy',
+          patterns: [
+            {match: '\\\\"', name: 'constant.character.escape.smithy'},
+            {match: '\\\\.'}
+          ]
+        }
+      ]
+    },
     textblock: {
       begin: '"""',
       beginCaptures: {0: {name: 'punctuation.definition.string.begin.smithy'}},
       end: '"""',
       endCaptures: {0: {name: 'punctuation.definition.string.end.smithy'}},
       name: 'string.quoted.double.smithy',
-      patterns: [{match: '\\\\.', name: 'constant.character.escape.smithy'}]
+      patterns: [
+        {
+          match: '\\\\(?:["\\\\/bfnrt]|u[0-9A-Fa-f]{4})',
+          name: 'constant.character.escape.smithy'
+        },
+        {match: '\\\\$', name: 'constant.character.escape.smithy'},
+        {match: '\\\\.', name: 'invalid.illegal.escape.smithy'}
+      ]
     },
     trait: {
       patterns: [
         {
-          begin: '(@)([0-9a-zA-Z_\\.#]+)(\\()',
+          begin:
+            '(@)([A-Za-z_][A-Za-z0-9_]*(?:[.#][A-Za-z_][A-Za-z0-9_]*)*)(\\()',
           beginCaptures: {
             1: {name: 'punctuation.definition.annotation.smithy'},
             2: {name: 'storage.type.annotation.smithy'},
@@ -300,7 +491,7 @@ const grammar = {
             1: {name: 'punctuation.definition.annotation.smithy'},
             2: {name: 'storage.type.annotation.smithy'}
           },
-          match: '(@)([0-9a-zA-Z_\\.#]+)',
+          match: '(@)([A-Za-z_][A-Za-z0-9_]*(?:[.#][A-Za-z_][A-Za-z0-9_]*)*)',
           name: 'meta.keyword.statement.trait.smithy'
         }
       ]
@@ -316,14 +507,12 @@ const grammar = {
       ]
     },
     with_statement: {
-      begin: '(with)\\s+(\\[)',
-      beginCaptures: {
-        1: {name: 'keyword.statement.with.smithy'},
-        2: {name: 'punctuation.definition.array.begin.smithy'}
-      },
-      end: '\\]',
+      begin: '\\b(with)\\b',
+      beginCaptures: {1: {name: 'keyword.statement.with.smithy'}},
+      end: '\\]|(?=^[^\\s])',
       endCaptures: {0: {name: 'punctuation.definition.array.end.smithy'}},
       patterns: [
+        {match: '\\[', name: 'punctuation.definition.array.begin.smithy'},
         {match: ',', name: 'punctuation.separator.array.smithy'},
         {include: '#shapeid'},
         {include: '#comment'}

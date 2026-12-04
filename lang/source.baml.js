@@ -14,6 +14,7 @@ const grammar = {
   patterns: [
     {include: '#comments'},
     {include: '#client'},
+    {include: '#client-value'},
     {include: '#retry-policy'},
     {include: '#generator'},
     {include: '#template-string'},
@@ -27,7 +28,10 @@ const grammar = {
     {include: '#testset'},
     {include: '#test'},
     {include: '#let-statement'},
-    {include: '#semicolon'}
+    {include: '#semicolon'},
+    {include: '#associated-type'},
+    {include: '#member-fragment'},
+    {include: '#type-fragment'}
   ],
   repository: {
     'accessor-dot': {match: '\\.', name: 'punctuation.accessor.baml'},
@@ -90,7 +94,7 @@ const grammar = {
     },
     'associated-type-extends': {
       match: '\\bextends\\b',
-      name: 'keyword.operator.extends.baml'
+      name: 'keyword.operator.expression.extends.baml'
     },
     'associated-type-projection': {
       begin: '\\((?=[^)\\r\\n]*\\bas\\b)',
@@ -166,7 +170,7 @@ const grammar = {
     },
     'await-expression': {
       match: '\\bawait\\b',
-      name: 'keyword.operator.await.baml'
+      name: 'keyword.operator.expression.await.baml'
     },
     'backtick-else': {
       captures: {
@@ -365,7 +369,7 @@ const grammar = {
       name: 'string.interpolated.baml',
       patterns: [
         {include: '#backtick-interpolation'},
-        {include: '#backtick-string-escape'}
+        {include: '#string-escape'}
       ]
     },
     'backtick-string-2': {
@@ -376,7 +380,7 @@ const grammar = {
       name: 'string.interpolated.baml',
       patterns: [
         {include: '#backtick-interpolation'},
-        {include: '#backtick-string-escape'}
+        {include: '#string-escape'}
       ]
     },
     'backtick-string-3': {
@@ -387,7 +391,7 @@ const grammar = {
       name: 'string.interpolated.baml',
       patterns: [
         {include: '#backtick-interpolation'},
-        {include: '#backtick-string-escape'}
+        {include: '#string-escape'}
       ]
     },
     'backtick-string-4': {
@@ -398,7 +402,7 @@ const grammar = {
       name: 'string.interpolated.baml',
       patterns: [
         {include: '#backtick-interpolation'},
-        {include: '#backtick-string-escape'}
+        {include: '#string-escape'}
       ]
     },
     'backtick-string-5': {
@@ -409,7 +413,7 @@ const grammar = {
       name: 'string.interpolated.baml',
       patterns: [
         {include: '#backtick-interpolation'},
-        {include: '#backtick-string-escape'}
+        {include: '#string-escape'}
       ]
     },
     'backtick-string-6': {
@@ -420,7 +424,7 @@ const grammar = {
       name: 'string.interpolated.baml',
       patterns: [
         {include: '#backtick-interpolation'},
-        {include: '#backtick-string-escape'}
+        {include: '#string-escape'}
       ]
     },
     'backtick-string-7': {
@@ -431,7 +435,7 @@ const grammar = {
       name: 'string.interpolated.baml',
       patterns: [
         {include: '#backtick-interpolation'},
-        {include: '#backtick-string-escape'}
+        {include: '#string-escape'}
       ]
     },
     'backtick-string-8': {
@@ -442,15 +446,7 @@ const grammar = {
       name: 'string.interpolated.baml',
       patterns: [
         {include: '#backtick-interpolation'},
-        {include: '#backtick-string-escape'}
-      ]
-    },
-    'backtick-string-escape': {
-      patterns: [
-        {include: '#string-escape-control'},
-        {include: '#string-escape-quoted-delimiter'},
-        {include: '#backtick-string-escape-delimiter'},
-        {include: '#string-escape-unknown'}
+        {include: '#string-escape'}
       ]
     },
     'backtick-string-escape-delimiter': {
@@ -511,6 +507,7 @@ const grammar = {
         {include: '#testset'},
         {include: '#test'},
         {include: '#watch-statement'},
+        {include: '#let-type-statement'},
         {include: '#let-statement'},
         {include: '#return-statement'},
         {include: '#break-statement'},
@@ -527,6 +524,18 @@ const grammar = {
       match: '\\b(?:true|false)\\b',
       name: 'constant.language.boolean.baml'
     },
+    'braced-expression': {
+      begin: '\\{',
+      beginCaptures: {0: {name: 'punctuation.definition.block.begin.baml'}},
+      end: '\\}',
+      endCaptures: {0: {name: 'punctuation.definition.block.end.baml'}},
+      name: 'meta.expression.braced.baml',
+      patterns: [
+        {include: '#block-contents'},
+        {include: '#colon-separator'},
+        {include: '#comma'}
+      ]
+    },
     'break-statement': {
       begin: '(?:^\\s*|\\G\\s*|(?<=[{;}])\\s*)(break)\\b',
       beginCaptures: {1: {name: 'keyword.control.flow.break.baml'}},
@@ -537,28 +546,21 @@ const grammar = {
     'byte-string-escape': {
       patterns: [
         {include: '#byte-string-escape-hex'},
-        {include: '#byte-string-escape-control'},
+        {include: '#string-escape-control'},
         {include: '#string-escape-quoted-delimiter'},
-        {include: '#byte-string-escape-invalid-hex'},
-        {include: '#byte-string-escape-invalid'}
+        {include: '#backtick-string-escape-delimiter'},
+        {include: '#byte-string-escape-invalid'},
+        {include: '#byte-string-non-ascii'}
       ]
-    },
-    'byte-string-escape-control': {
-      match: '\\\\[ntr0]',
-      name: 'constant.character.escape.control.baml'
     },
     'byte-string-escape-hex': {
       match: '\\\\x[0-9A-Fa-f]{2}',
       name: 'constant.character.escape.hex.baml'
     },
     'byte-string-escape-invalid': {
-      match: '\\\\.',
-      name: 'invalid.illegal.escape.baml'
-    },
-    'byte-string-escape-invalid-hex': {
       match:
-        '\\\\x(?:[0-9A-Fa-f]{0,1}(?=["\\\\]|$)|[0-9A-Fa-f]?[^0-9A-Fa-f"\\\\])',
-      name: 'invalid.illegal.escape.hex.baml'
+        '\\\\(?:x[0-9A-Fa-f]?|u(?:\\{[^}"\\\\]*\\}?|[0-9A-Fa-f]{0,4})|.|$)',
+      name: 'invalid.illegal.escape.baml'
     },
     'byte-string-literal': {
       begin: '\\b(b)(")',
@@ -570,6 +572,10 @@ const grammar = {
       endCaptures: {0: {name: 'punctuation.definition.string.end.baml'}},
       name: 'string.quoted.binary.double.baml',
       patterns: [{include: '#byte-string-escape'}]
+    },
+    'byte-string-non-ascii': {
+      match: '[^\\x00-\\x7F]+',
+      name: 'invalid.illegal.character.baml'
     },
     'call-arguments': {
       begin: '\\(',
@@ -649,7 +655,8 @@ const grammar = {
         {include: '#implements-block'},
         {include: '#function'},
         {include: '#field'},
-        {include: '#semicolon'}
+        {include: '#semicolon'},
+        {include: '#comma'}
       ]
     },
     'class-destructure-body': {
@@ -722,6 +729,18 @@ const grammar = {
       name: 'meta.client.baml',
       patterns: [{include: '#comments'}, {include: '#config-block'}]
     },
+    'client-value': {
+      begin:
+        '^\\s*(client)\\s+(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\s*(=)(?!=)',
+      beginCaptures: {
+        1: {name: 'keyword.declaration.client.baml'},
+        2: {name: 'entity.name.client.baml'},
+        3: {name: 'keyword.operator.assignment.baml'}
+      },
+      end: '(?=;|^\\s*(?:client|retry_policy|generator|template_string|class|enum|interface|implements|implement|function|testset|test|type)\\b|^\\s*(?:let|const)\\b)',
+      name: 'meta.client.baml',
+      patterns: [{include: '#comments'}, {include: '#expression'}]
+    },
     'code-block': {
       begin: '\\{',
       beginCaptures: {0: {name: 'punctuation.definition.block.begin.baml'}},
@@ -745,7 +764,7 @@ const grammar = {
         {include: '#match-expression'},
         {include: '#spawn-expression'},
         {include: '#map-expression'},
-        {include: '#code-block'},
+        {include: '#braced-expression'},
         {include: '#await-expression'},
         {include: '#throw-expression'},
         {include: '#catch-expression'},
@@ -757,6 +776,7 @@ const grammar = {
         {include: '#upcast-expression'},
         {include: '#postfix-method-call-expression'},
         {include: '#field-access-expression'},
+        {include: '#tuple-field-access-expression'},
         {include: '#expression-operator'},
         {include: '#function-call-expression'},
         {include: '#dotted-expression'}
@@ -764,7 +784,7 @@ const grammar = {
     },
     'condition-is-pattern-expression': {
       begin: '\\b(is)\\b',
-      beginCaptures: {1: {name: 'keyword.operator.is.baml'}},
+      beginCaptures: {1: {name: 'keyword.operator.expression.is.baml'}},
       end: '(?=\\s*(?:&&|\\|\\||=>|[,);\\]}{]|$))',
       name: 'meta.expression.is.baml',
       patterns: [{include: '#comments'}, {include: '#condition-pattern'}]
@@ -775,6 +795,7 @@ const grammar = {
         {include: '#wildcard-binding-pattern'},
         {include: '#typed-binding-pattern'},
         {include: '#array-destructure-pattern'},
+        {include: '#tuple-destructure-pattern'},
         {include: '#bare-binding-pattern'},
         {include: '#wildcard-pattern'},
         {include: '#type-expression'}
@@ -915,7 +936,7 @@ const grammar = {
     },
     'declaration-type-parameter-extends': {
       match: '\\bextends\\b',
-      name: 'keyword.operator.extends.baml'
+      name: 'keyword.operator.expression.extends.baml'
     },
     'declaration-type-parameter-intersection': {
       match: '&',
@@ -962,7 +983,7 @@ const grammar = {
         }
       },
       match:
-        '\\b(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)((?:\\s*\\.\\s*(?!as\\b\\s*<)\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)*)\\b',
+        '\\b(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)((?:\\s*\\.\\s*(?!upcast\\b\\s*<(?:[^(){};&+*/!%^~]|\\([^(){};]*\\))*>\\s*\\()\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)*)\\b',
       name: 'meta.dotted-expression.baml'
     },
     enum: {
@@ -1024,9 +1045,9 @@ const grammar = {
         {include: '#if-expression'},
         {include: '#match-expression'},
         {include: '#spawn-expression'},
-        {include: '#constructor-expression'},
         {include: '#map-expression'},
-        {include: '#code-block'},
+        {include: '#constructor-expression'},
+        {include: '#braced-expression'},
         {include: '#await-expression'},
         {include: '#throw-expression'},
         {include: '#catch-expression'},
@@ -1038,6 +1059,7 @@ const grammar = {
         {include: '#upcast-expression'},
         {include: '#postfix-method-call-expression'},
         {include: '#field-access-expression'},
+        {include: '#tuple-field-access-expression'},
         {include: '#expression-operator'},
         {include: '#function-call-expression'},
         {include: '#dotted-expression'}
@@ -1109,14 +1131,18 @@ const grammar = {
     },
     field: {
       begin:
-        '(?:^\\s*|(?<=\\{)\\s*)(?!@)(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\s*(:)?',
+        '(?:^\\s*|(?<=[{,])\\s*)(?!@)(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\s*(:)?',
       beginCaptures: {
         1: {name: 'variable.other.property.baml'},
         2: {name: 'punctuation.separator.colon.baml'}
       },
-      end: '(?=\\})|$',
+      end: '(?=[,}])|$',
       name: 'meta.field.baml',
-      patterns: [{include: '#comments'}, {include: '#type-expression'}]
+      patterns: [
+        {include: '#comments'},
+        {include: '#field-type-arguments'},
+        {include: '#type-expression'}
+      ]
     },
     'field-access-expression': {
       captures: {
@@ -1126,6 +1152,22 @@ const grammar = {
       match:
         '([.$])\\s*(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b',
       name: 'meta.field-access.baml'
+    },
+    'field-type-arguments': {
+      begin: '<',
+      beginCaptures: {
+        0: {name: 'punctuation.definition.type-arguments.begin.baml'}
+      },
+      end: '>',
+      endCaptures: {
+        0: {name: 'punctuation.definition.type-arguments.end.baml'}
+      },
+      name: 'meta.type-arguments.baml',
+      patterns: [
+        {include: '#comments'},
+        {include: '#field-type-arguments'},
+        {include: '#type-expression'}
+      ]
     },
     'float-literal': {
       match: '\\b[0-9]+(?:\\.[0-9]+[eE][+-]?[0-9]+|\\.[0-9]+|[eE][+-]?[0-9]+)',
@@ -1142,7 +1184,10 @@ const grammar = {
         {include: '#expression'}
       ]
     },
-    'for-in-keyword': {match: '\\bin\\b', name: 'keyword.operator.in.baml'},
+    'for-in-keyword': {
+      match: '\\bin\\b',
+      name: 'keyword.operator.expression.in.baml'
+    },
     'for-in-pattern': {
       begin: '(?=(?:let|const)\\b)',
       end: '(?=\\s+in\\b)',
@@ -1234,7 +1279,7 @@ const grammar = {
     },
     'function-call-expression': {
       begin:
-        '\\b(?:(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\s*(\\.)\\s*)?((?:\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*\\s*\\.\\s*)*)(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b(?=\\s*(?:<[^(){};]*>\\s*)?\\()',
+        '(?!\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*(?:\\s*\\.\\s*\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)*?\\s*\\.\\s*upcast\\b\\s*<(?:[^(){};&+*/!%^~]|\\([^(){};]*\\))*>\\s*\\()\\b(?:(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\s*(\\.)\\s*)?((?:\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*\\s*\\.\\s*)*)(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b(?=\\s*(?:<(?:[^(){};]|\\([^(){};]*\\))*>\\s*)?\\()',
       beginCaptures: {
         1: {
           patterns: [
@@ -1305,6 +1350,48 @@ const grammar = {
       end: '(?<=\\})',
       name: 'meta.generator.baml',
       patterns: [{include: '#comments'}, {include: '#config-block'}]
+    },
+    'guard-expression': {
+      patterns: [
+        {include: '#literal'},
+        {include: '#array-expression'},
+        {include: '#guard-lambda-expression'},
+        {include: '#parenthesized-expression'},
+        {include: '#if-expression'},
+        {include: '#match-expression'},
+        {include: '#spawn-expression'},
+        {include: '#map-expression'},
+        {include: '#constructor-expression'},
+        {include: '#braced-expression'},
+        {include: '#await-expression'},
+        {include: '#throw-expression'},
+        {include: '#catch-expression'},
+        {include: '#is-pattern-expression'},
+        {include: '#optional-call-expression'},
+        {include: '#optional-index-expression'},
+        {include: '#optional-method-call-expression'},
+        {include: '#optional-field-access-expression'},
+        {include: '#upcast-expression'},
+        {include: '#postfix-method-call-expression'},
+        {include: '#field-access-expression'},
+        {include: '#tuple-field-access-expression'},
+        {include: '#expression-operator'},
+        {include: '#function-call-expression'},
+        {include: '#dotted-expression'}
+      ]
+    },
+    'guard-lambda-expression': {
+      begin: '(?=\\((?:[^()]|\\([^()]*\\))*\\)\\s*->)',
+      end: '(?<=\\})',
+      name: 'meta.expression.lambda.baml',
+      patterns: [
+        {include: '#comments'},
+        {include: '#function-parameters'},
+        {include: '#lambda-arrow'},
+        {include: '#lambda-return-type'},
+        {include: '#lambda-throws-clause'},
+        {include: '#code-block'}
+      ]
     },
     'if-condition': {
       begin: '\\G(?!\\s*else\\b)\\s*',
@@ -1447,7 +1534,7 @@ const grammar = {
         '(?:^\\s*|(?<=\\{)\\s*)(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\s+(as)\\s+(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b',
       beginCaptures: {
         1: {name: 'variable.other.property.interface.baml'},
-        2: {name: 'keyword.operator.as.baml'},
+        2: {name: 'keyword.operator.expression.as.baml'},
         3: {name: 'variable.other.property.baml'}
       },
       end: '(?<=;)|(?=\\r?\\n|\\})',
@@ -1491,7 +1578,7 @@ const grammar = {
     },
     'is-pattern-expression': {
       begin: '\\b(is)\\b',
-      beginCaptures: {1: {name: 'keyword.operator.is.baml'}},
+      beginCaptures: {1: {name: 'keyword.operator.expression.is.baml'}},
       end: '(?=\\s*(?:&&|\\|\\||=>|[,);\\]}]|$))',
       name: 'meta.expression.is.baml',
       patterns: [{include: '#comments'}, {include: '#pattern'}]
@@ -1518,7 +1605,7 @@ const grammar = {
     },
     'lambda-throws-clause': {
       begin: '\\b(throws)\\b',
-      beginCaptures: {1: {name: 'keyword.operator.throws.baml'}},
+      beginCaptures: {1: {name: 'keyword.operator.expression.throws.baml'}},
       end: '(?=\\{)',
       name: 'meta.throws.lambda.baml',
       patterns: [{include: '#comments'}, {include: '#type-expression'}]
@@ -1548,9 +1635,46 @@ const grammar = {
       name: 'meta.pattern.statement.baml',
       patterns: [{include: '#comments'}, {include: '#pattern'}]
     },
+    'let-type-bound-intersection': {
+      match: '&',
+      name: 'keyword.operator.type.baml'
+    },
+    'let-type-bounds': {
+      begin: '\\b(extends)\\b',
+      beginCaptures: {1: {name: 'keyword.operator.expression.extends.baml'}},
+      end: '(?=\\s*=)',
+      name: 'meta.type-parameter.bounds.baml',
+      patterns: [
+        {include: '#comments'},
+        {include: '#let-type-bound-intersection'},
+        {include: '#type-expression'}
+      ]
+    },
+    'let-type-statement': {
+      begin:
+        '(?:^\\s*|\\G\\s*|(?<=[{;}])\\s*)(let)\\s+(type)\\s+(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b',
+      beginCaptures: {
+        1: {name: 'keyword.declaration.binding.baml'},
+        2: {name: 'keyword.declaration.type-binding.baml'},
+        3: {name: 'entity.name.type.parameter.baml'}
+      },
+      end: '(?=[;}]|$)',
+      name: 'meta.statement.let-type.baml',
+      patterns: [
+        {include: '#comments'},
+        {include: '#let-type-bounds'},
+        {include: '#assignment-operator'},
+        {include: '#let-else-clause'},
+        {include: '#expression'}
+      ]
+    },
     'line-comment': {match: '//.*$', name: 'comment.line.double-slash.baml'},
     literal: {
-      patterns: [{include: '#byte-string-literal'}, {include: '#type-literal'}]
+      patterns: [
+        {include: '#byte-string-literal'},
+        {include: '#raw-quoted-string-literal'},
+        {include: '#type-literal'}
+      ]
     },
     'llm-client-field': {
       begin: '^\\s*(client)\\b\\s*(:)?(?!\\s*\\.)',
@@ -1577,50 +1701,12 @@ const grammar = {
         {include: '#expression'}
       ]
     },
-    'map-entry': {
-      begin:
-        '\\s*(?=(?:"|#|\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*(?:\\s*\\.\\s*\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)*\\s*:))',
-      end: '(?=,|\\})',
-      name: 'meta.map.entry.baml',
-      patterns: [
-        {include: '#comments'},
-        {include: '#map-entry-key'},
-        {include: '#string-literal'},
-        {include: '#raw-string'},
-        {include: '#colon-separator'},
-        {include: '#expression'}
-      ]
-    },
-    'map-entry-key': {
-      captures: {
-        1: {name: 'variable.other.property.baml'},
-        2: {
-          patterns: [
-            {include: '#accessor-dot'},
-            {include: '#map-entry-key-segment'}
-          ]
-        }
-      },
-      match:
-        '\\b(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)((?:\\s*\\.\\s*\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)*)\\b(?=\\s*:)',
-      name: 'meta.map-entry-key.baml'
-    },
-    'map-entry-key-segment': {
-      match: '\\b\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*\\b',
-      name: 'variable.other.property.baml'
-    },
     'map-expression': {
-      begin:
-        '\\{(?=\\s*(?:\\}|["#]|\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*(?:\\s*\\.\\s*\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)*\\s*:))',
-      beginCaptures: {0: {name: 'punctuation.definition.map.begin.baml'}},
-      end: '\\}',
-      endCaptures: {0: {name: 'punctuation.definition.map.end.baml'}},
+      begin: '\\bmap\\b(?=\\s*\\{)',
+      beginCaptures: {0: {name: 'support.type.primitive.baml'}},
+      end: '(?<=\\})',
       name: 'meta.expression.map.baml',
-      patterns: [
-        {include: '#comments'},
-        {include: '#map-entry'},
-        {include: '#comma'}
-      ]
+      patterns: [{include: '#comments'}, {include: '#braced-expression'}]
     },
     'match-arm': {
       begin: '(?=\\S)(?![,}])',
@@ -1640,7 +1726,7 @@ const grammar = {
       beginCaptures: {1: {name: 'keyword.control.conditional.baml'}},
       end: '(?=\\s*=>)',
       name: 'meta.match.guard.baml',
-      patterns: [{include: '#comments'}, {include: '#expression'}]
+      patterns: [{include: '#comments'}, {include: '#guard-expression'}]
     },
     'match-arm-pattern': {
       begin: '\\G\\s*',
@@ -1684,10 +1770,18 @@ const grammar = {
         {include: '#await-expression'},
         {include: '#throw-expression'},
         {include: '#catch-expression'},
+        {include: '#tuple-field-access-expression'},
         {include: '#expression-operator'},
         {include: '#function-call-expression'},
         {include: '#dotted-expression'}
       ]
+    },
+    'match-scrutinee-ascription': {
+      begin: ':',
+      beginCaptures: {0: {name: 'punctuation.separator.colon.baml'}},
+      end: '(?=\\))',
+      name: 'meta.type.annotation.baml',
+      patterns: [{include: '#comments'}, {include: '#type-expression'}]
     },
     'match-scrutinee-group': {
       begin: '\\(',
@@ -1697,9 +1791,22 @@ const grammar = {
       name: 'meta.match.scrutinee.group.baml',
       patterns: [
         {include: '#comments'},
+        {include: '#match-scrutinee-ascription'},
         {include: '#expression'},
         {include: '#type-expression'}
       ]
+    },
+    'member-fragment': {
+      begin:
+        '^\\s*(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\s*(\\?)?\\s*(:)',
+      beginCaptures: {
+        1: {name: 'variable.other.property.baml'},
+        2: {name: 'keyword.operator.optional.baml'},
+        3: {name: 'punctuation.separator.colon.baml'}
+      },
+      end: '$',
+      name: 'meta.member-fragment.baml',
+      patterns: [{include: '#comments'}, {include: '#type-expression'}]
     },
     'namespace-root': {
       match: '\\b(?:root|baml)\\b',
@@ -1750,7 +1857,7 @@ const grammar = {
     },
     'optional-method-call-expression': {
       begin:
-        '(\\?\\.)\\s*(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b(?=\\s*(?:<[^(){};]*>\\s*)?\\()',
+        '(\\?\\.)\\s*(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b(?=\\s*(?:<(?:[^(){};]|\\([^(){};]*\\))*>\\s*)?\\()',
       beginCaptures: {
         1: {name: 'punctuation.accessor.baml'},
         2: {name: 'entity.name.function.baml'}
@@ -1835,6 +1942,7 @@ const grammar = {
         {include: '#typed-binding-pattern'},
         {include: '#class-destructure-pattern'},
         {include: '#array-destructure-pattern'},
+        {include: '#tuple-destructure-pattern'},
         {include: '#bare-binding-pattern'},
         {include: '#wildcard-pattern'},
         {include: '#type-expression'}
@@ -1842,7 +1950,7 @@ const grammar = {
     },
     'postfix-method-call-expression': {
       begin:
-        '([.$])\\s*(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b(?=\\s*(?:<[^(){};]*>\\s*)?\\()',
+        '([.$])\\s*(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\b(?=\\s*(?:<(?:[^(){};]|\\([^(){};]*\\))*>\\s*)?\\()',
       beginCaptures: {
         1: {name: 'punctuation.accessor.baml'},
         2: {name: 'entity.name.function.baml'}
@@ -1871,6 +1979,18 @@ const grammar = {
       match:
         '\\b(?:int|float|bigint|string|bool|image|audio|map|json|unknown|never|Self)\\b',
       name: 'support.type.primitive.baml'
+    },
+    'raw-quoted-string-escaped-char': {match: '\\\\.'},
+    'raw-quoted-string-literal': {
+      begin: '\\b(r)(")',
+      beginCaptures: {
+        1: {name: 'storage.type.string.baml'},
+        2: {name: 'punctuation.definition.string.begin.baml'}
+      },
+      end: '"',
+      endCaptures: {0: {name: 'punctuation.definition.string.end.baml'}},
+      name: 'string.quoted.raw.double.baml',
+      patterns: [{include: '#raw-quoted-string-escaped-char'}]
     },
     'raw-string': {
       patterns: [
@@ -1972,7 +2092,7 @@ const grammar = {
     semicolon: {match: ';', name: 'punctuation.terminator.statement.baml'},
     'spawn-expression': {
       begin: '\\b(spawn)\\b',
-      beginCaptures: {1: {name: 'keyword.operator.spawn.baml'}},
+      beginCaptures: {1: {name: 'keyword.operator.expression.spawn.baml'}},
       end: '(?<=\\})|(?=,|;|$)',
       name: 'meta.expression.spawn.baml',
       patterns: [
@@ -1999,9 +2119,9 @@ const grammar = {
     },
     'spawn-with-clause': {
       begin: '\\b(with)\\b',
-      beginCaptures: {1: {name: 'keyword.operator.with.baml'}},
+      beginCaptures: {1: {name: 'keyword.operator.expression.with.baml'}},
       end: '(?=\\{)',
-      name: 'meta.spawn.options.baml',
+      name: 'meta.spawn.modifiers.baml',
       patterns: [
         {include: '#comments'},
         {include: '#condition-expression'},
@@ -2012,20 +2132,32 @@ const grammar = {
       patterns: [
         {include: '#string-escape-control'},
         {include: '#string-escape-quoted-delimiter'},
-        {include: '#string-escape-unknown'}
+        {include: '#backtick-string-escape-delimiter'},
+        {include: '#string-escape-hex'},
+        {include: '#string-escape-unicode'},
+        {include: '#string-escape-invalid'}
       ]
     },
     'string-escape-control': {
-      match: '\\\\[ntr0bvf]',
+      match: '\\\\[ntr0bf]',
       name: 'constant.character.escape.control.baml'
     },
+    'string-escape-hex': {
+      match: '\\\\x[0-7][0-9A-Fa-f]',
+      name: 'constant.character.escape.hex.baml'
+    },
+    'string-escape-invalid': {
+      match:
+        '\\\\(?:x[0-9A-Fa-f]{0,2}|u(?:\\{[^}"\\\\]*\\}?|[0-9A-Fa-f]{0,3})|.|$)',
+      name: 'invalid.illegal.escape.baml'
+    },
     'string-escape-quoted-delimiter': {
-      match: '\\\\["\\\\]',
+      match: '\\\\["\\\\\'/]',
       name: 'constant.character.escape.delimiter.baml'
     },
-    'string-escape-unknown': {
-      match: '\\\\.',
-      name: 'constant.character.escape.unknown.baml'
+    'string-escape-unicode': {
+      match: '\\\\u(?:[0-9A-Fa-f]{4}|\\{[0-9A-Fa-f](?:_?[0-9A-Fa-f])*\\})',
+      name: 'constant.character.escape.unicode.baml'
     },
     'string-literal': {
       begin: '"',
@@ -2283,7 +2415,7 @@ const grammar = {
     },
     'test-with-keyword': {
       match: '\\bwith\\b',
-      name: 'keyword.operator.with.baml'
+      name: 'keyword.operator.expression.with.baml'
     },
     testset: {
       begin: '^\\s*(testset)\\b',
@@ -2308,6 +2440,30 @@ const grammar = {
       match: '\\bthrow\\b',
       name: 'keyword.control.flow.throw.baml'
     },
+    'tuple-destructure-pattern': {
+      begin:
+        '(?:\\b((?:let|const))\\b\\s*)?(\\()(?![^)"\'\\x60\\r\\n]*\\bas\\b[^)\\r\\n]*\\)\\s*\\.)(?!(?:[^()]|\\([^()]*\\))*\\)\\s*(?:->|[\\[?]))',
+      beginCaptures: {
+        1: {name: 'keyword.declaration.binding.baml'},
+        2: {name: 'punctuation.definition.group.begin.baml'}
+      },
+      end: '\\)',
+      endCaptures: {0: {name: 'punctuation.definition.group.end.baml'}},
+      name: 'meta.pattern.destructure.tuple.baml',
+      patterns: [
+        {include: '#comments'},
+        {include: '#pattern'},
+        {include: '#comma'}
+      ]
+    },
+    'tuple-field-access-expression': {
+      captures: {
+        1: {name: 'punctuation.accessor.baml'},
+        2: {name: 'variable.other.property.baml'}
+      },
+      match: '(?<!\\.)(\\?\\.|\\.)\\s*([0-9]+)\\b',
+      name: 'meta.field-access.tuple.baml'
+    },
     'type-alias': {
       begin:
         '^\\s*(type)\\s+(\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)\\s*(=)',
@@ -2325,7 +2481,10 @@ const grammar = {
       ]
     },
     'type-arrow-operator': {match: '->', name: 'keyword.operator.arrow.baml'},
-    'type-as-operator': {match: '\\bas\\b', name: 'keyword.operator.as.baml'},
+    'type-as-operator': {
+      match: '\\bas\\b',
+      name: 'keyword.operator.expression.as.baml'
+    },
     'type-expression': {
       patterns: [
         {include: '#comments'},
@@ -2341,9 +2500,25 @@ const grammar = {
         {include: '#assignment-operator'},
         {include: '#optional-operator'},
         {include: '#union-operator'},
+        {include: '#type-group'},
         {include: '#type-punctuation'},
         {include: '#colon-separator'}
       ]
+    },
+    'type-fragment': {
+      begin:
+        '^\\s*(?=\\$?[A-Za-z_][A-Za-z0-9_-]*(?:\\$[A-Za-z_][A-Za-z0-9_-]*)*)(?=[^:=;{}()#"\'\\r\\n]*$)(?=[^<.\\[?|\\r\\n]*[<.\\[?|]|(?:(?:int|float|bigint|string|bool|image|audio|map|json|unknown|never|Self))\\s*$)',
+      end: '$',
+      name: 'meta.type-fragment.baml',
+      patterns: [{include: '#comments'}, {include: '#type-expression'}]
+    },
+    'type-group': {
+      begin: '\\(',
+      beginCaptures: {0: {name: 'punctuation.definition.type.begin.baml'}},
+      end: '\\)',
+      endCaptures: {0: {name: 'punctuation.definition.type.end.baml'}},
+      name: 'meta.group.type.baml',
+      patterns: [{include: '#comments'}, {include: '#type-expression'}]
     },
     'type-literal': {
       patterns: [
@@ -2382,7 +2557,7 @@ const grammar = {
     },
     'type-throws-operator': {
       match: '\\bthrows\\b',
-      name: 'keyword.operator.throws.baml'
+      name: 'keyword.operator.expression.throws.baml'
     },
     'typed-binding-pattern': {
       captures: {
@@ -2396,14 +2571,19 @@ const grammar = {
     },
     'union-operator': {match: '\\|', name: 'keyword.operator.type.baml'},
     'upcast-expression': {
-      begin: '(\\.)\\s*(as)\\b(?=\\s*<)',
+      begin:
+        '(\\.)\\s*(upcast)\\b(?=\\s*<(?:[^(){};&+*/!%^~]|\\([^(){};]*\\))*>\\s*\\()',
       beginCaptures: {
         1: {name: 'punctuation.accessor.baml'},
-        2: {name: 'keyword.operator.as.baml'}
+        2: {name: 'keyword.operator.expression.upcast.baml'}
       },
-      end: '(?<=>)',
+      end: '(?<=\\))',
       name: 'meta.expression.upcast.baml',
-      patterns: [{include: '#comments'}, {include: '#upcast-type-arguments'}]
+      patterns: [
+        {include: '#comments'},
+        {include: '#upcast-type-arguments'},
+        {include: '#call-arguments'}
+      ]
     },
     'upcast-type-arguments': {
       begin: '<',

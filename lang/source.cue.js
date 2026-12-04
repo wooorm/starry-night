@@ -12,6 +12,7 @@ const grammar = {
   extensions: ['.cue'],
   names: ['cue'],
   patterns: [
+    {include: '#invalid_slash'},
     {include: '#whitespace'},
     {include: '#comment'},
     {
@@ -46,7 +47,7 @@ const grammar = {
                 6: {name: 'punctuation.definition.string.end'}
               },
               match:
-                '(?:([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*)[ \\t]+)?(")([^:"]+)(?:(:)([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*))?(")',
+                '(?:([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_)[ \\t]+)?(")([^:"]+)(?:(:)([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*))?(")',
               name: 'meta.import-spec'
             },
             {match: ';', name: 'punctuation.separator'},
@@ -64,7 +65,7 @@ const grammar = {
             7: {name: 'punctuation.definition.string.end'}
           },
           match:
-            '(?<![\\p{L}\\p{Nd}_\\$\\#])(import)[ \\t]+(?:([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*)[ \\t]+)?(")([^:"]+)(?:(:)([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*))?(")',
+            '(?<![\\p{L}\\p{Nd}_\\$\\#])(import)[ \\t]+(?:([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_)[ \\t]+)?(")([^:"]+)(?:(:)([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*))?(")',
           name: 'meta.import'
         }
       ]
@@ -74,39 +75,83 @@ const grammar = {
     {include: '#invalid_in_braces'}
   ],
   repository: {
+    alias: {
+      captures: {1: {name: 'variable.other'}, 2: {name: 'punctuation.alias'}},
+      match:
+        '(?<![\\p{L}\\p{Nd}_\\$\\#])([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)[ \\t]*(=)(?![=~])'
+    },
+    alias_postfix: {
+      captures: {
+        1: {name: 'punctuation.alias'},
+        2: {name: 'variable.other'},
+        3: {name: 'punctuation.section.parens.begin'},
+        4: {name: 'variable.other'},
+        5: {name: 'punctuation.separator'},
+        6: {name: 'variable.other'},
+        7: {name: 'punctuation.section.parens.end'}
+      },
+      match:
+        '(~)[ \\t]*(?:([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_)|(\\()[ \\t]*([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_)(?:[ \\t]*(,)[ \\t]*([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_))?[ \\t]*(\\)))'
+    },
+    attribute: {
+      begin:
+        '(@)([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(\\()',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.annotation'},
+        2: {name: 'variable.annotation'},
+        3: {name: 'punctuation.attribute-elements.begin'}
+      },
+      end: '\\)',
+      endCaptures: {0: {name: 'punctuation.attribute-elements.end'}},
+      name: 'meta.annotation',
+      patterns: [
+        {include: '#comment'},
+        {include: '#punctuation_comma'},
+        {include: '#attribute_element'}
+      ]
+    },
     attribute_element: {
       patterns: [
         {
           begin:
-            '([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(=)',
+            '[ \\t]*(?<![\\p{L}\\p{Nd}_\\$\\#])((?:[\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(?:\\.(?:[\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+))*)[ \\t]*(=)(?!=)',
           beginCaptures: {
             1: {name: 'variable.other'},
             2: {name: 'punctuation.bind'}
           },
           end: '(?=[,\\)])',
-          patterns: [{include: '#attribute_string'}]
-        },
-        {
-          begin:
-            '([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(\\()',
-          beginCaptures: {
-            1: {name: 'variable.other'},
-            2: {name: 'punctuation.attribute-elements.begin'}
-          },
-          end: '\\)',
-          endCaptures: {0: {name: 'punctuation.attribute-elements.end'}},
           patterns: [
-            {include: '#punctuation_comma'},
-            {include: '#attribute_element'}
+            {include: '#comment'},
+            {include: '#attribute_nested'},
+            {include: '#attribute_string'}
           ]
         },
+        {include: '#attribute_nested'},
         {include: '#attribute_string'}
+      ]
+    },
+    attribute_nested: {
+      begin:
+        '[ \\t]*(?:([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)[ \\t]*)?(\\()',
+      beginCaptures: {
+        1: {name: 'variable.other'},
+        2: {name: 'punctuation.attribute-elements.begin'}
+      },
+      end: '\\)',
+      endCaptures: {0: {name: 'punctuation.attribute-elements.end'}},
+      patterns: [
+        {include: '#comment'},
+        {include: '#punctuation_comma'},
+        {include: '#attribute_element'}
       ]
     },
     attribute_string: {
       patterns: [
         {include: '#string'},
-        {match: '[^\\n,"\'#=\\(\\)]+', name: 'string.unquoted'},
+        {
+          match: '(?:[^\\n,"\'#\\(\\)/]|/(?!/)|(?<!#)#++(?!["\']))+',
+          name: 'string.unquoted'
+        },
         {match: '[^,\\)]+', name: 'invalid'}
       ]
     },
@@ -116,38 +161,22 @@ const grammar = {
           captures: {1: {name: 'punctuation.definition.comment'}},
           match: '(//).*$\\n?',
           name: 'comment.line'
-        },
-        {
-          begin: '/\\*',
-          captures: {0: {name: 'punctuation.definition.comment'}},
-          end: '\\*/',
-          name: 'comment.block'
         }
       ]
     },
     declaration: {
       patterns: [
         {
-          begin:
-            '(@)([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(\\()',
-          beginCaptures: {
-            1: {name: 'punctuation.definition.annotation'},
-            2: {name: 'variable.annotation'},
-            3: {name: 'punctuation.attribute-elements.begin'}
-          },
-          end: '\\)',
-          endCaptures: {0: {name: 'punctuation.attribute-elements.end'}},
-          name: 'meta.annotation',
-          patterns: [
-            {include: '#punctuation_comma'},
-            {include: '#attribute_element'}
-          ]
+          match:
+            '(?<![\\p{L}\\p{Nd}_\\$\\#])__[\\p{L}\\p{Nd}_\\$\\#]*+(?=[ \\t]*+(?:~[ \\t]*+(?:[\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_|\\([^)]*\\)))?[ \\t]*+[?!]?[ \\t]*+:(?!:))',
+          name: 'invalid.illegal'
         },
-        {match: '(?<!:)::(?!:)', name: 'punctuation.isa'},
+        {include: '#attribute'},
+        {include: '#alias_postfix'},
+        {include: '#punctuation_ellipsis'},
         {include: '#punctuation_colon'},
-        {match: '\\?', name: 'punctuation.option'},
-        {match: '(?<![=!><])=(?![=~])', name: 'punctuation.bind'},
-        {match: '<-', name: 'punctuation.arrow'},
+        {include: '#punctuation_option'},
+        {include: '#punctuation_bind'},
         {include: '#expression'}
       ]
     },
@@ -161,14 +190,42 @@ const grammar = {
                 2: {name: 'variable.other'},
                 3: {name: 'punctuation.separator'},
                 4: {name: 'variable.other'},
-                5: {name: 'keyword.control.in'}
+                5: {name: 'keyword.control.in'},
+                6: {name: 'variable.other'}
               },
               match:
-                '(?<![\\p{L}\\p{Nd}_\\$\\#])(for)[ \\t]+([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(?:[ \\t]*(,)[ \\t]*([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+))?[ \\t]+(in)(?![\\p{L}\\p{Nd}_\\$\\#])'
+                '(?<![\\p{L}\\p{Nd}_\\$\\#])(for)[ \\t]+([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_)(?:[ \\t]*(,)[ \\t]*([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_))?[ \\t]+(in)(?![\\p{L}\\p{Nd}_\\$\\#])(?:[ \\t]+(else|otherwise|fallback|try)(?![\\p{L}\\p{Nd}_\\$\\#]))?'
             },
             {
-              match: '(?<![\\p{L}\\p{Nd}_\\$\\#])if(?![\\p{L}\\p{Nd}_\\$\\#])',
+              captures: {
+                1: {name: 'keyword.control.conditional'},
+                2: {name: 'variable.other'}
+              },
+              match:
+                '(?<![\\p{L}\\p{Nd}_\\$\\#])(if)(?![\\p{L}\\p{Nd}_\\$\\#])(?:[ \\t]+(else|otherwise|fallback|try)(?![\\p{L}\\p{Nd}_\\$\\#]))?'
+            },
+            {
+              captures: {
+                1: {name: 'keyword.control.try'},
+                2: {name: 'variable.other'},
+                3: {name: 'punctuation.bind'}
+              },
+              match:
+                '(?<![\\p{L}\\p{Nd}_\\$\\#])(try)[ \\t]+([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+|_)[ \\t]*(=)(?![=~])'
+            },
+            {
+              match:
+                '(?<![\\p{L}\\p{Nd}_\\$\\#])try(?=[ \\t]*\\{|[ \\t]+(?:for|if|let|try)(?![\\p{L}\\p{Nd}_\\$\\#]))',
+              name: 'keyword.control.try'
+            },
+            {
+              match:
+                '(?<![\\p{L}\\p{Nd}_\\$\\#])(?:else|otherwise|fallback)(?=[ \\t]*\\{)',
               name: 'keyword.control.conditional'
+            },
+            {
+              match: '(?<![\\p{L}\\p{Nd}_\\$\\#])func(?=[ \\t]*\\()',
+              name: 'keyword.function'
             },
             {
               captures: {
@@ -183,14 +240,10 @@ const grammar = {
         },
         {
           patterns: [
-            {match: '[\\+\\-\\*]|/(?![/*])', name: 'keyword.operator'},
+            {match: '->', name: 'keyword.operator.arrow'},
+            {match: '[\\+\\-\\*]|/(?!/)', name: 'keyword.operator'},
             {
-              match:
-                '(?<![\\p{L}\\p{Nd}_\\$\\#])(?:div|mod|quo|rem)(?![\\p{L}\\p{Nd}_\\$\\#])',
-              name: 'keyword.operator.word'
-            },
-            {
-              match: '=[=~]|![=~]|<=|>=|[<](?![-=])|[>](?![=])',
+              match: '=[=~]|![=~]|<=|>=|[<](?!=)|[>](?![=])',
               name: 'keyword.operator.comparison'
             },
             {match: '&{2}|\\|{2}|!(?![=~])', name: 'keyword.operator.logical'},
@@ -198,12 +251,20 @@ const grammar = {
           ]
         },
         {
-          captures: {
-            1: {name: 'punctuation.accessor'},
-            2: {name: 'variable.other.member'}
-          },
-          match:
-            '(?<!\\.)(\\.)([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(?![\\p{L}\\p{Nd}_\\$\\#])'
+          patterns: [
+            {
+              captures: {
+                1: {name: 'punctuation.accessor'},
+                2: {name: 'variable.other.member'}
+              },
+              match:
+                '(?<!\\.)(\\.)[ \\t]*([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(?![\\p{L}\\p{Nd}_\\$\\#])'
+            },
+            {
+              captures: {1: {name: 'punctuation.accessor'}},
+              match: '(?<!\\.)(\\.)(?=[ \\t]*(?:#*"|//|$))'
+            }
+          ]
         },
         {
           patterns: [
@@ -233,17 +294,17 @@ const grammar = {
                   patterns: [
                     {
                       match:
-                        '(?<![\\p{L}\\p{Nd}_\\.])[0-9](?:_?[0-9])*\\.(?:[0-9](?:_?[0-9])*)?(?:[eE][\\+\\-]?[0-9](?:_?[0-9])*)?(?![\\p{L}\\p{Nd}_\\.])',
+                        '(?<![\\p{L}\\p{Nd}_\\.])[0-9](?:_?[0-9])*\\.(?:[0-9](?:_?[0-9])*)?(?:[eE][\\+\\-]?[0-9](?:_?[0-9])*)?(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                       name: 'constant.numeric.float.decimal'
                     },
                     {
                       match:
-                        '(?<![\\p{L}\\p{Nd}_\\.])[0-9](?:_?[0-9])*[eE][\\+\\-]?[0-9](?:_?[0-9])*(?![\\p{L}\\p{Nd}_\\.])',
+                        '(?<![\\p{L}\\p{Nd}_\\.])[0-9](?:_?[0-9])*[eE][\\+\\-]?[0-9](?:_?[0-9])*(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                       name: 'constant.numeric.float.decimal'
                     },
                     {
                       match:
-                        '(?<![\\p{L}\\p{Nd}_\\.])\\.[0-9](?:_?[0-9])*(?:[eE][\\+\\-]?[0-9](?:_?[0-9])*)?(?![\\p{L}\\p{Nd}_\\.])',
+                        '(?<![\\p{L}\\p{Nd}_\\.])\\.[0-9](?:_?[0-9])*(?:[eE][\\+\\-]?[0-9](?:_?[0-9])*)?(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                       name: 'constant.numeric.float.decimal'
                     }
                   ]
@@ -254,34 +315,34 @@ const grammar = {
                       patterns: [
                         {
                           match:
-                            '(?<![\\p{L}\\p{Nd}_\\.])(?:0|[1-9](?:_?[0-9])*)(?:\\.[0-9](?:_?[0-9])*)?(?:[KMGTPEYZ]i?)(?![\\p{L}\\p{Nd}_\\.])',
+                            '(?<![\\p{L}\\p{Nd}_\\.])(?:0|[1-9](?:_?[0-9])*)(?:\\.[0-9](?:_?[0-9])*)?(?:[KMGTP]i?)(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                           name: 'constant.numeric.integer.other'
                         },
                         {
                           match:
-                            '(?<![\\p{L}\\p{Nd}_\\.])\\.[0-9](?:_?[0-9])*(?:[KMGTPEYZ]i?)(?![\\p{L}\\p{Nd}_\\.])',
+                            '(?<![\\p{L}\\p{Nd}_\\.])\\.[0-9](?:_?[0-9])*(?:[KMGTP]i?)(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                           name: 'constant.numeric.integer.other'
                         }
                       ]
                     },
                     {
                       match:
-                        '(?<![\\p{L}\\p{Nd}_\\.])(?:0|[1-9](?:_?[0-9])*)(?![\\p{L}\\p{Nd}_\\.])',
+                        '(?<![\\p{L}\\p{Nd}_\\.])(?:0|[1-9](?:_?[0-9])*)(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                       name: 'constant.numeric.integer.decimal'
                     },
                     {
                       match:
-                        '(?<![\\p{L}\\p{Nd}_\\.])0b[0-1](?:_?[0-1])*(?![\\p{L}\\p{Nd}_\\.])',
+                        '(?<![\\p{L}\\p{Nd}_\\.])0b_?[0-1](?:_?[0-1])*(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                       name: 'constant.numeric.integer.binary'
                     },
                     {
                       match:
-                        '(?<![\\p{L}\\p{Nd}_\\.])0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*(?![\\p{L}\\p{Nd}_\\.])',
+                        '(?<![\\p{L}\\p{Nd}_\\.])0[xX]_?[0-9a-fA-F](?:_?[0-9a-fA-F])*(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                       name: 'constant.numeric.integer.hexadecimal'
                     },
                     {
                       match:
-                        '(?<![\\p{L}\\p{Nd}_\\.])0o?[0-7](?:_?[0-7])*(?![\\p{L}\\p{Nd}_\\.])',
+                        '(?<![\\p{L}\\p{Nd}_\\.])0o_?[0-7](?:_?[0-7])*(?![\\p{L}\\p{Nd}_]|\\.(?!\\.\\.))',
                       name: 'constant.numeric.integer.octal'
                     }
                   ]
@@ -295,9 +356,15 @@ const grammar = {
               name: 'support.type'
             },
             {
+              match:
+                '(?<![\\p{L}\\p{Nd}_\\$\\#])(?:__)?self(?![\\p{L}\\p{Nd}_\\$\\#])(?![ \\t]*+(?:[?!][ \\t]*+)?:|[ \\t]*+~|[ \\t]*+=(?![=~]))',
+              name: 'variable.language.self'
+            },
+            {
               patterns: [
                 {
-                  begin: '(?<![\\p{L}\\p{Nd}_\\$\\#])(len|close|and|or)(\\()',
+                  begin:
+                    '(?<![\\p{L}\\p{Nd}_\\$\\#])(len|close|and|or|div|mod|quo|rem|matchN|matchIf|error|validator)(\\()',
                   beginCaptures: {
                     1: {name: 'support.function'},
                     2: {name: 'punctuation.section.parens.begin'}
@@ -309,13 +376,19 @@ const grammar = {
                     {include: '#whitespace'},
                     {include: '#comment'},
                     {include: '#punctuation_comma'},
+                    {include: '#attribute'},
+                    {include: '#alias_postfix'},
+                    {include: '#punctuation_colon'},
+                    {include: '#punctuation_option'},
+                    {include: '#punctuation_bind'},
+                    {include: '#punctuation_ellipsis'},
                     {include: '#expression'},
                     {include: '#invalid_in_parens'}
                   ]
                 },
                 {
                   begin:
-                    '(?<![\\p{L}\\p{Nd}_\\$\\#])([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*)(\\.)(\\p{Lu}[\\p{L}\\p{Nd}_\\$\\#]*)(\\()',
+                    '(?<![\\p{L}\\p{Nd}_\\$\\#])([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)(\\.)(\\p{Lu}[\\p{L}\\p{Nd}_\\$\\#]*)(\\()',
                   beginCaptures: {
                     1: {name: 'support.module'},
                     2: {name: 'punctuation'},
@@ -329,6 +402,12 @@ const grammar = {
                     {include: '#whitespace'},
                     {include: '#comment'},
                     {include: '#punctuation_comma'},
+                    {include: '#attribute'},
+                    {include: '#alias_postfix'},
+                    {include: '#punctuation_colon'},
+                    {include: '#punctuation_option'},
+                    {include: '#punctuation_bind'},
+                    {include: '#punctuation_ellipsis'},
                     {include: '#expression'},
                     {include: '#invalid_in_parens'}
                   ]
@@ -347,12 +426,46 @@ const grammar = {
               endCaptures: {0: {name: 'punctuation.definition.struct.end'}},
               name: 'meta.struct',
               patterns: [
+                {include: '#invalid_slash'},
                 {include: '#whitespace'},
                 {include: '#comment'},
                 {include: '#punctuation_comma'},
                 {include: '#punctuation_ellipsis'},
                 {include: '#declaration'},
                 {include: '#invalid_in_braces'}
+              ]
+            },
+            {
+              begin:
+                '(?<=^#|[^\\p{L}\\p{Nd}_\\$\\#]#)(\\[)(?:[ \\t]*+(\\.{3})(?!\\.))?',
+              beginCaptures: {
+                1: {name: 'punctuation.section.brackets.begin'},
+                2: {name: 'invalid.illegal'}
+              },
+              end: '\\]',
+              endCaptures: {0: {name: 'punctuation.section.brackets.end'}},
+              name: 'meta.brackets',
+              patterns: [
+                {
+                  captures: {
+                    1: {name: 'punctuation.separator'},
+                    2: {name: 'invalid.illegal'}
+                  },
+                  match: '(,)[ \\t]*+(\\.{3})(?!\\.)'
+                },
+                {
+                  captures: {1: {name: 'invalid.illegal'}},
+                  match: '^[ \\t]*+(\\.{3})(?!\\.)'
+                },
+                {include: '#whitespace'},
+                {include: '#comment'},
+                {include: '#punctuation_colon'},
+                {include: '#punctuation_comma'},
+                {include: '#punctuation_ellipsis'},
+                {include: '#punctuation_option'},
+                {include: '#alias'},
+                {include: '#expression'},
+                {include: '#invalid_in_brakets'}
               ]
             },
             {
@@ -367,16 +480,10 @@ const grammar = {
                 {include: '#punctuation_colon'},
                 {include: '#punctuation_comma'},
                 {include: '#punctuation_ellipsis'},
-                {
-                  captures: {
-                    1: {name: 'variable.other'},
-                    2: {name: 'punctuation.alias'}
-                  },
-                  match:
-                    '([\\p{L}\\$\\#][\\p{L}\\p{Nd}_\\$\\#]*|_[\\p{L}\\p{Nd}_\\$\\#]+)[ \\t]*(=)'
-                },
+                {include: '#punctuation_option'},
+                {include: '#alias'},
                 {include: '#expression'},
-                {match: '[^\\]]+', name: 'invalid'}
+                {include: '#invalid_in_brakets'}
               ]
             },
             {
@@ -389,6 +496,12 @@ const grammar = {
                 {include: '#whitespace'},
                 {include: '#comment'},
                 {include: '#punctuation_comma'},
+                {include: '#attribute'},
+                {include: '#alias_postfix'},
+                {include: '#punctuation_colon'},
+                {include: '#punctuation_option'},
+                {include: '#punctuation_bind'},
+                {include: '#punctuation_ellipsis'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
@@ -397,16 +510,461 @@ const grammar = {
         }
       ]
     },
-    invalid_in_braces: {match: '[^\\}]+', name: 'invalid'},
-    invalid_in_parens: {match: '[^\\)]+', name: 'invalid'},
+    invalid_in_braces: {match: '[^\\s\\}]', name: 'invalid'},
+    invalid_in_brakets: {match: '[^\\s\\]]', name: 'invalid'},
+    invalid_in_parens: {match: '[^\\s\\)]', name: 'invalid'},
+    invalid_slash: {
+      captures: {1: {name: 'invalid'}},
+      match: '(?<=^|[\\{,:])[ \\t]*+(/)(?!/)'
+    },
+    punctuation_bind: {match: '(?<![=!><])=(?![=~])', name: 'punctuation.bind'},
     punctuation_colon: {match: '(?<!:):(?!:)', name: 'punctuation.colon'},
     punctuation_comma: {match: ',', name: 'punctuation.separator'},
     punctuation_ellipsis: {
       match: '(?<!\\.)\\.{3}(?!\\.)',
       name: 'punctuation.ellipsis'
     },
+    punctuation_option: {match: '\\?', name: 'punctuation.option'},
     string: {
       patterns: [
+        {
+          begin: '####"""',
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.double-multiline',
+          end: '"""####',
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                '\\\\####(?:"|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\####(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'invalid.illegal'
+            },
+            {
+              begin: '\\\\####\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\####$', name: 'constant.character.escape'},
+            {match: '\\\\####.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: '####"',
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.double',
+          end: '"####',
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                '\\\\####(?:"|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\####(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'invalid.illegal'
+            },
+            {
+              begin: '\\\\####\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\####.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: "####'''",
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.single-multiline',
+          end: "'''####",
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                "\\\\####(?:'|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\####(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'constant.character.escape'
+            },
+            {
+              begin: '\\\\####\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\####$', name: 'constant.character.escape'},
+            {match: '\\\\####.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: "####'",
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.single',
+          end: "'####",
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                "\\\\####(?:'|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\####(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'constant.character.escape'
+            },
+            {
+              begin: '\\\\####\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\####.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: '###"""',
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.double-multiline',
+          end: '"""###',
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                '\\\\###(?:"|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\###(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'invalid.illegal'
+            },
+            {
+              begin: '\\\\###\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\###$', name: 'constant.character.escape'},
+            {match: '\\\\###.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: '###"',
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.double',
+          end: '"###',
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                '\\\\###(?:"|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\###(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'invalid.illegal'
+            },
+            {
+              begin: '\\\\###\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\###.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: "###'''",
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.single-multiline',
+          end: "'''###",
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                "\\\\###(?:'|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\###(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'constant.character.escape'
+            },
+            {
+              begin: '\\\\###\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\###$', name: 'constant.character.escape'},
+            {match: '\\\\###.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: "###'",
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.single',
+          end: "'###",
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                "\\\\###(?:'|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\###(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'constant.character.escape'
+            },
+            {
+              begin: '\\\\###\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\###.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: '##"""',
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.double-multiline',
+          end: '"""##',
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                '\\\\##(?:"|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\##(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'invalid.illegal'
+            },
+            {
+              begin: '\\\\##\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\##$', name: 'constant.character.escape'},
+            {match: '\\\\##.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: '##"',
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.double',
+          end: '"##',
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                '\\\\##(?:"|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\##(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'invalid.illegal'
+            },
+            {
+              begin: '\\\\##\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\##.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: "##'''",
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.single-multiline',
+          end: "'''##",
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                "\\\\##(?:'|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\##(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'constant.character.escape'
+            },
+            {
+              begin: '\\\\##\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\##$', name: 'constant.character.escape'},
+            {match: '\\\\##.', name: 'invalid.illegal'}
+          ]
+        },
+        {
+          begin: "##'",
+          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
+          contentName: 'string.quoted.single',
+          end: "'##",
+          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
+          name: 'meta.string',
+          patterns: [
+            {
+              match:
+                "\\\\##(?:'|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+              name: 'constant.character.escape'
+            },
+            {
+              match: '\\\\##(?:[0-7]{3}|x[0-9A-Fa-f]{2})',
+              name: 'constant.character.escape'
+            },
+            {
+              begin: '\\\\##\\(',
+              beginCaptures: {
+                0: {name: 'punctuation.section.interpolation.begin'}
+              },
+              contentName: 'source.cue.embedded',
+              end: '\\)',
+              endCaptures: {0: {name: 'punctuation.section.interpolation.end'}},
+              name: 'meta.interpolation',
+              patterns: [
+                {include: '#whitespace'},
+                {include: '#punctuation_option'},
+                {include: '#expression'},
+                {include: '#invalid_in_parens'}
+              ]
+            },
+            {match: '\\\\##.', name: 'invalid.illegal'}
+          ]
+        },
         {
           begin: '#"""',
           beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
@@ -417,7 +975,7 @@ const grammar = {
           patterns: [
             {
               match:
-                '\\\\#(?:"""|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
+                '\\\\#(?:"|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
               name: 'constant.character.escape'
             },
             {
@@ -435,10 +993,12 @@ const grammar = {
               name: 'meta.interpolation',
               patterns: [
                 {include: '#whitespace'},
+                {include: '#punctuation_option'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
             },
+            {match: '\\\\#$', name: 'constant.character.escape'},
             {match: '\\\\#.', name: 'invalid.illegal'}
           ]
         },
@@ -470,6 +1030,7 @@ const grammar = {
               name: 'meta.interpolation',
               patterns: [
                 {include: '#whitespace'},
+                {include: '#punctuation_option'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
@@ -487,7 +1048,7 @@ const grammar = {
           patterns: [
             {
               match:
-                "\\\\#(?:'''|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+                "\\\\#(?:'|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
               name: 'constant.character.escape'
             },
             {
@@ -505,10 +1066,12 @@ const grammar = {
               name: 'meta.interpolation',
               patterns: [
                 {include: '#whitespace'},
+                {include: '#punctuation_option'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
             },
+            {match: '\\\\#$', name: 'constant.character.escape'},
             {match: '\\\\#.', name: 'invalid.illegal'}
           ]
         },
@@ -540,6 +1103,7 @@ const grammar = {
               name: 'meta.interpolation',
               patterns: [
                 {include: '#whitespace'},
+                {include: '#punctuation_option'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
@@ -557,7 +1121,7 @@ const grammar = {
           patterns: [
             {
               match:
-                '\\\\(?:"""|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
+                '\\\\(?:"|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})',
               name: 'constant.character.escape'
             },
             {
@@ -575,10 +1139,12 @@ const grammar = {
               name: 'meta.interpolation',
               patterns: [
                 {include: '#whitespace'},
+                {include: '#punctuation_option'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
             },
+            {match: '\\\\$', name: 'constant.character.escape'},
             {match: '\\\\.', name: 'invalid.illegal'}
           ]
         },
@@ -610,6 +1176,7 @@ const grammar = {
               name: 'meta.interpolation',
               patterns: [
                 {include: '#whitespace'},
+                {include: '#punctuation_option'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
@@ -627,7 +1194,7 @@ const grammar = {
           patterns: [
             {
               match:
-                "\\\\(?:'''|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
+                "\\\\(?:'|/|\\\\|[abfnrtv]|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})",
               name: 'constant.character.escape'
             },
             {
@@ -645,10 +1212,12 @@ const grammar = {
               name: 'meta.interpolation',
               patterns: [
                 {include: '#whitespace'},
+                {include: '#punctuation_option'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
             },
+            {match: '\\\\$', name: 'constant.character.escape'},
             {match: '\\\\.', name: 'invalid.illegal'}
           ]
         },
@@ -680,20 +1249,13 @@ const grammar = {
               name: 'meta.interpolation',
               patterns: [
                 {include: '#whitespace'},
+                {include: '#punctuation_option'},
                 {include: '#expression'},
                 {include: '#invalid_in_parens'}
               ]
             },
             {match: '\\\\.', name: 'invalid.illegal'}
           ]
-        },
-        {
-          begin: '`',
-          beginCaptures: {0: {name: 'punctuation.definition.string.begin'}},
-          contentName: 'string.quoted.backtick',
-          end: '`',
-          endCaptures: {0: {name: 'punctuation.definition.string.end'}},
-          name: 'meta.string'
         }
       ]
     },

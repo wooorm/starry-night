@@ -12,9 +12,8 @@ const grammar = {
   dependencies: ['source.ts'],
   extensions: [],
   injections: {
-    'L:source.gts -comment -(string -meta.embedded)': {
-      patterns: [{include: '#main'}]
-    }
+    'L:source.gts -comment -(string -meta.embedded) -meta.js.embeddedTemplateWithoutArgs -meta.js.embeddedTemplateWithArgs':
+      {patterns: [{include: '#main'}]}
   },
   names: ['glimmer-ts', 'gts'],
   patterns: [{include: '#main'}, {include: 'source.ts'}],
@@ -37,11 +36,11 @@ const grammar = {
     },
     boolean: {
       captures: {
-        0: {name: 'string.regexp'},
-        1: {name: 'string.regexp'},
-        2: {name: 'string.regexp'}
+        1: {name: 'constant.language.boolean.ember-handlebars'},
+        2: {name: 'constant.language.null.ember-handlebars'},
+        3: {name: 'constant.language.undefined.ember-handlebars'}
       },
-      match: 'true|false|undefined|null'
+      match: '(?<![\\w@.$:-])(?:(true|false)|(null)|(undefined))(?![\\w$:-])'
     },
     'component-tag': {
       begin: '(<\\/?)(@|this.)?([a-zA-Z0-9-_\\$:\\.]+)\\b',
@@ -62,7 +61,7 @@ const grammar = {
           ]
         }
       },
-      end: '(\\/?)(>)',
+      end: '(\\/?)(>)|(?=<)',
       endCaptures: {
         1: {name: 'punctuation.definition.tag'},
         2: {name: 'punctuation.definition.tag'}
@@ -71,12 +70,8 @@ const grammar = {
       patterns: [{include: '#tag-like-content'}]
     },
     digit: {
-      captures: {
-        0: {name: 'constant.numeric'},
-        1: {name: 'constant.numeric'},
-        2: {name: 'constant.numeric'}
-      },
-      match: '\\d*(\\.)?\\d+'
+      match: '(?<![\\w@.$:-])-?\\d*\\.?\\d+(?![\\w$:-])',
+      name: 'constant.numeric'
     },
     entities: {
       patterns: [
@@ -121,7 +116,7 @@ const grammar = {
           ]
         }
       },
-      end: '(~?}})',
+      end: '(~?}})|(?=<|/?>)',
       name: 'entity.expression.ember-handlebars',
       patterns: [
         {include: '#glimmer-as-stuff'},
@@ -130,13 +125,11 @@ const grammar = {
     },
     'glimmer-bools': {
       captures: {
-        0: {name: 'keyword.operator'},
         1: {name: 'keyword.operator'},
-        2: {name: 'string.regexp'},
-        3: {name: 'string.regexp'},
-        4: {name: 'keyword.operator'}
+        2: {patterns: [{include: '#boolean'}, {include: '#digit'}]},
+        3: {name: 'keyword.operator'}
       },
-      match: '({{~?)(true|false|null|undefined|\\d*(\\.)?\\d+)(~?}})',
+      match: '({{~?)(true|false|null|undefined|-?\\d*\\.?\\d+)(~?}})',
       name: 'entity.expression.ember-handlebars'
     },
     'glimmer-comment-block': {
@@ -164,7 +157,7 @@ const grammar = {
         2: {name: 'keyword.operator'},
         3: {name: 'keyword.control'}
       },
-      end: '(~?}})',
+      end: '(~?}})|(?=<|/?>)',
       name: 'entity.expression.ember-handlebars',
       patterns: [{include: '#glimmer-supexp-content'}]
     },
@@ -191,6 +184,10 @@ const grammar = {
       match: '({{~?)(else\\s[a-z]+\\s|else)([()@a-zA-Z0-9\\.\\s\\b]+)?(~?}})',
       name: 'entity.expression.ember-handlebars'
     },
+    'glimmer-escaped-expression': {
+      captures: {1: {name: 'constant.character.escape.ember-handlebars'}},
+      match: '(?<!\\\\)(\\\\)(\\{\\{\\{.*?\\}\\}\\}|\\{\\{.*?\\}\\})'
+    },
     'glimmer-expression': {
       begin: '({{~?)(([()\\s@a-zA-Z0-9_.-]+))',
       captures: {
@@ -206,7 +203,7 @@ const grammar = {
           ]
         }
       },
-      end: '(~?}})',
+      end: '(~?}})|(?=<|/?>)',
       name: 'entity.expression.ember-handlebars',
       patterns: [{include: '#glimmer-supexp-content'}]
     },
@@ -227,7 +224,14 @@ const grammar = {
           patterns: [{match: '(\\.)+', name: 'punctuation.definition.tag'}]
         }
       },
-      end: '(~?}})',
+      end: '(~?}})|(?=<|/?>)',
+      name: 'entity.expression.ember-handlebars',
+      patterns: [{include: '#glimmer-supexp-content'}]
+    },
+    'glimmer-literal-expression': {
+      begin: '({{~?)(?=["\'])',
+      captures: {1: {name: 'keyword.operator'}},
+      end: '(~?}})|(?=<|/?>)',
       name: 'entity.expression.ember-handlebars',
       patterns: [{include: '#glimmer-supexp-content'}]
     },
@@ -279,7 +283,7 @@ const grammar = {
     'glimmer-unescaped-expression': {
       begin: '{{{',
       captures: {0: {name: 'keyword.operator'}},
-      end: '}}}',
+      end: '}}}|(?=<|/?>)',
       name: 'entity.unescaped.expression.ember-handlebars',
       patterns: [
         {include: '#string-single-quoted-handlebars'},
@@ -319,7 +323,7 @@ const grammar = {
         1: {name: 'punctuation.definition.tag'},
         2: {name: 'entity.name.tag.html.ember-handlebars'}
       },
-      end: '(\\/?)(>)',
+      end: '(\\/?)(>)|(?=<)',
       endCaptures: {
         1: {name: 'punctuation.definition.tag'},
         2: {name: 'punctuation.definition.tag'}
@@ -344,10 +348,13 @@ const grammar = {
           },
           name: 'meta.js.embeddedTemplateWithoutArgs',
           patterns: [
+            {include: '#nested-template-element'},
+            {include: '#glimmer-escaped-expression'},
             {include: '#style'},
             {include: '#script'},
             {include: '#glimmer-else-block'},
             {include: '#glimmer-bools'},
+            {include: '#glimmer-literal-expression'},
             {include: '#glimmer-special-block'},
             {include: '#glimmer-unescaped-expression'},
             {include: '#glimmer-comment-block'},
@@ -387,10 +394,13 @@ const grammar = {
               contentName: 'meta.html.embedded.block',
               end: '(?=</template>)',
               patterns: [
+                {include: '#nested-template-element'},
+                {include: '#glimmer-escaped-expression'},
                 {include: '#style'},
                 {include: '#script'},
                 {include: '#glimmer-else-block'},
                 {include: '#glimmer-bools'},
+                {include: '#glimmer-literal-expression'},
                 {include: '#glimmer-special-block'},
                 {include: '#glimmer-unescaped-expression'},
                 {include: '#glimmer-comment-block'},
@@ -421,10 +431,12 @@ const grammar = {
           },
           patterns: [
             {include: 'source.ts#template-substitution-element'},
+            {include: '#glimmer-escaped-expression'},
             {include: '#style'},
             {include: '#script'},
             {include: '#glimmer-else-block'},
             {include: '#glimmer-bools'},
+            {include: '#glimmer-literal-expression'},
             {include: '#glimmer-special-block'},
             {include: '#glimmer-unescaped-expression'},
             {include: '#glimmer-comment-block'},
@@ -462,10 +474,12 @@ const grammar = {
                 2: {name: 'punctuation.definition.string.template.end.ts'}
               },
               patterns: [
+                {include: '#glimmer-escaped-expression'},
                 {include: '#style'},
                 {include: '#script'},
                 {include: '#glimmer-else-block'},
                 {include: '#glimmer-bools'},
+                {include: '#glimmer-literal-expression'},
                 {include: '#glimmer-special-block'},
                 {include: '#glimmer-unescaped-expression'},
                 {include: '#glimmer-comment-block'},
@@ -483,48 +497,109 @@ const grammar = {
           ]
         },
         {
-          begin: '((precompileTemplate)\\s*)(\\()',
+          begin: '((precompileTemplate)\\s*)(?=[<(])',
           beginCaptures: {
             1: {name: 'entity.name.function.ts'},
-            2: {name: 'meta.function-call.ts'},
-            3: {name: 'meta.brace.round.ts'}
+            2: {name: 'meta.function-call.ts'}
           },
-          end: '(\\))',
-          endCaptures: {1: {name: 'meta.brace.round.ts'}},
+          end: '(?<=\\))|(?=[^\\s<(])',
           patterns: [
+            {include: 'source.ts#type-arguments'},
             {
-              begin: '((`|\'|"))',
-              beginCaptures: {
-                1: {name: 'string.template.ts'},
-                2: {name: 'punctuation.definition.string.template.begin.ts'}
-              },
-              contentName: 'meta.embedded.block.html',
-              end: '((`|\'|"))',
-              endCaptures: {
-                1: {name: 'string.template.ts'},
-                2: {name: 'punctuation.definition.string.template.end.ts'}
-              },
+              begin: '(\\()',
+              beginCaptures: {1: {name: 'meta.brace.round.ts'}},
+              end: '(\\))',
+              endCaptures: {1: {name: 'meta.brace.round.ts'}},
               patterns: [
-                {include: '#style'},
-                {include: '#script'},
-                {include: '#glimmer-else-block'},
-                {include: '#glimmer-bools'},
-                {include: '#glimmer-special-block'},
-                {include: '#glimmer-unescaped-expression'},
-                {include: '#glimmer-comment-block'},
-                {include: '#glimmer-comment-inline'},
-                {include: '#glimmer-expression-property'},
-                {include: '#glimmer-control-expression'},
-                {include: '#glimmer-expression'},
-                {include: '#glimmer-block'},
-                {include: '#html-tag'},
-                {include: '#component-tag'},
-                {include: '#html-comment'},
-                {include: '#entities'}
+                {
+                  begin: '((`|\'|"))',
+                  beginCaptures: {
+                    1: {name: 'string.template.ts'},
+                    2: {name: 'punctuation.definition.string.template.begin.ts'}
+                  },
+                  contentName: 'meta.embedded.block.html',
+                  end: '((`|\'|"))',
+                  endCaptures: {
+                    1: {name: 'string.template.ts'},
+                    2: {name: 'punctuation.definition.string.template.end.ts'}
+                  },
+                  patterns: [
+                    {include: '#glimmer-escaped-expression'},
+                    {include: '#style'},
+                    {include: '#script'},
+                    {include: '#glimmer-else-block'},
+                    {include: '#glimmer-bools'},
+                    {include: '#glimmer-literal-expression'},
+                    {include: '#glimmer-special-block'},
+                    {include: '#glimmer-unescaped-expression'},
+                    {include: '#glimmer-comment-block'},
+                    {include: '#glimmer-comment-inline'},
+                    {include: '#glimmer-expression-property'},
+                    {include: '#glimmer-control-expression'},
+                    {include: '#glimmer-expression'},
+                    {include: '#glimmer-block'},
+                    {include: '#html-tag'},
+                    {include: '#component-tag'},
+                    {include: '#html-comment'},
+                    {include: '#entities'}
+                  ]
+                },
+                {include: 'source.ts#object-literal'},
+                {include: 'source.ts'}
               ]
-            },
-            {include: 'source.ts#object-literal'},
-            {include: 'source.ts'}
+            }
+          ]
+        }
+      ]
+    },
+    'nested-template-element': {
+      begin: '(<)(template)\\b(?![^>]*/>)',
+      beginCaptures: {
+        0: {name: 'meta.tag.any.ember-handlebars'},
+        1: {name: 'punctuation.definition.tag'},
+        2: {name: 'entity.name.tag.html.ember-handlebars'}
+      },
+      end: '(</)(template)\\s*(>)',
+      endCaptures: {
+        0: {name: 'meta.tag.any.ember-handlebars'},
+        1: {name: 'punctuation.definition.tag'},
+        2: {name: 'entity.name.tag.html.ember-handlebars'},
+        3: {name: 'punctuation.definition.tag'}
+      },
+      patterns: [
+        {
+          begin: '(?<=<template)(?=\\s)',
+          end: '(?=>)',
+          name: 'meta.tag.any.ember-handlebars',
+          patterns: [{include: '#tag-like-content'}]
+        },
+        {
+          begin: '(>)',
+          beginCaptures: {
+            0: {name: 'meta.tag.any.ember-handlebars'},
+            1: {name: 'punctuation.definition.tag'}
+          },
+          end: '(?=</template\\s*>)',
+          patterns: [
+            {include: '#nested-template-element'},
+            {include: '#glimmer-escaped-expression'},
+            {include: '#style'},
+            {include: '#script'},
+            {include: '#glimmer-else-block'},
+            {include: '#glimmer-bools'},
+            {include: '#glimmer-literal-expression'},
+            {include: '#glimmer-special-block'},
+            {include: '#glimmer-unescaped-expression'},
+            {include: '#glimmer-comment-block'},
+            {include: '#glimmer-comment-inline'},
+            {include: '#glimmer-expression-property'},
+            {include: '#glimmer-control-expression'},
+            {include: '#glimmer-expression'},
+            {include: '#glimmer-block'},
+            {include: '#html-tag'},
+            {include: '#component-tag'},
+            {include: '#html-comment'},
+            {include: '#entities'}
           ]
         }
       ]
@@ -773,6 +848,7 @@ const grammar = {
     'tag-like-content': {
       patterns: [
         {include: '#glimmer-bools'},
+        {include: '#glimmer-literal-expression'},
         {include: '#glimmer-unescaped-expression'},
         {include: '#glimmer-comment-block'},
         {include: '#glimmer-comment-inline'},

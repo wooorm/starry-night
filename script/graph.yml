@@ -38,6 +38,8 @@ source.astro:
   source.stylus: false
   source.ts: true
   source.tsx: true
+source.astylerc:
+  etc: true
 source.awk:
   source.regexp: false
 source.bdf:
@@ -66,8 +68,6 @@ source.c.nwscript:
   source.c: true
 source.cairo0:
   source.python: false
-source.camlp4.ocaml:
-  source.ocaml: true
 source.carbon:
   source.c++: false
 source.cfscript:
@@ -149,6 +149,8 @@ source.elvish-transcript:
   source.elvish: true
 source.erlang:
   text.md: false
+source.ets:
+  source.ts: true
 source.fontdir:
   source.xlfd: true
 source.fortran.modern:
@@ -260,6 +262,8 @@ source.hxml:
 source.ideal:
   source.pic: true
   text.roff: true
+source.indent-profile:
+  source.c: true
 source.ini.npmrc:
   etc: true
 source.inno:
@@ -449,6 +453,8 @@ source.litcoffee:
 source.logos:
   source.c++: true
   source.objc: true
+source.lsf:
+  source.java: false
 source.lua:
   source.c: false
 source.m3u:
@@ -577,10 +583,16 @@ source.mermaid.user-journey:
 source.mermaid.zenuml:
   source.mermaid: true
   text.md: false
+source.metafont:
+  source.metapost: true
+source.metapost:
+  text.tex.latex: false
 source.mint:
   source.css: true
   source.css.scss: true
   source.js: true
+source.moonbit:
+  source.moonbit.config: false
 source.nanorc:
   etc: true
   injections.etc: true
@@ -595,6 +607,8 @@ source.netlinx.erb:
   source.ruby: false
 source.nextflow:
   source.nextflow-groovy: true
+source.nextflow-groovy:
+  text.html.javadoc: false
 source.ninja:
   source.shell: false
 source.objc:
@@ -610,7 +624,14 @@ source.objectscript:
 source.objectscript_macros:
   source.objectscript: true
 source.ocaml:
-  source.camlp4.ocaml: true
+  source.ocaml.interface: true
+  source.ocaml.ocamldoc: false
+source.ocaml.interface:
+  source.ocaml: true
+source.ocaml.ocamldoc:
+  source.ocaml: false
+  text.html.basic: false
+  text.tex.latex: false
 source.odin-ehr:
   etc: true
 source.opts:
@@ -644,6 +665,9 @@ source.pkgconf:
   etc: true
 source.postscript:
   text.xml: false
+source.prisma:
+  source.json: false
+  source.sql: false
 source.procfile:
   source.shell: true
 source.prolog.eclipse:
@@ -760,6 +784,9 @@ source.torrc:
   etc: true
   source.abnf: false
   source.hosts: true
+source.tsrx:
+  source.css: false
+  source.ts: false
 source.vala:
   text.html.javadoc: false
 source.vba:
@@ -794,6 +821,8 @@ source.vue:
 source.wdl:
   source.python: false
   text.md: false
+source.wesl:
+  source.wgsl: true
 source.wgetrc:
   etc: true
 source.win32-messages:
@@ -1015,6 +1044,61 @@ text.html.mediawiki:
 text.html.nunjucks:
   source.nunjucks: true
   text.html.basic: true
+text.html.pfm:
+  source.abap: false
+  source.batchfile: false
+  source.c: false
+  source.c++: false
+  source.clojure: false
+  source.coffee: false
+  source.cs: false
+  source.css: true
+  source.css.less: false
+  source.css.scss: false
+  source.dart: false
+  source.diff: false
+  source.dockerfile: false
+  source.elixir: false
+  source.erlang: false
+  source.fsharp: false
+  source.go: false
+  source.groovy: false
+  source.ini: false
+  source.java: false
+  source.js: false
+  source.json: false
+  source.json.comments: false
+  source.julia: false
+  source.lua: false
+  source.makefile: false
+  source.mdx: false
+  source.objc: false
+  source.perl: false
+  source.perl.6: false
+  source.powershell: false
+  source.python: false
+  source.r: false
+  source.ruby: false
+  source.rust: false
+  source.scala: false
+  source.shell: false
+  source.sql: false
+  source.svelte: false
+  source.swift: false
+  source.ts: true
+  source.tsx: false
+  source.yaml: false
+  source.yang: false
+  text.bibtex: false
+  text.html.basic: false
+  text.html.handlebars: false
+  text.html.php: false
+  text.html.vue: false
+  text.jade: false
+  text.md: false
+  text.tex.latex: false
+  text.xml: false
+  text.xml.xsl: false
 text.html.php:
   source.css: false
   source.js: false
@@ -1045,6 +1129,8 @@ text.html.slash:
 text.html.smarty:
   text.html.basic: true
 text.html.soy:
+  text.html.basic: true
+text.html.ss:
   text.html.basic: true
 text.html.statamic:
   source.js: false

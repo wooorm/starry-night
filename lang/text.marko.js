@@ -67,7 +67,7 @@ const grammar = {
     },
     {
       begin:
-        '^\\s*(?:((?:static|server|client)\\b)|(?=(?:class|import|export)\\b))',
+        '^\\s*(?:((?:static|server|client)(?![a-zA-Z0-9_$@-]))|(?=(?:class|import|export)[^a-zA-Z0-9_$@-]))',
       beginCaptures: {1: {name: 'keyword.control.static.marko'}},
       contentName: 'source.ts',
       end: '(?=\\n|$)',
@@ -81,13 +81,18 @@ const grammar = {
       begin: '\\s*(:?=)\\s*',
       beginCaptures: {1: {patterns: [{include: 'source.ts'}]}},
       contentName: 'source.ts',
-      end: '(?=[,;\\]]|/>|(?<=[^=>])>|(?<!^|[!~*%&^|?:]|[!~*%&^|?/<>+=-]=|[=>]>|[^.]\\.|[^-]-|[^+]\\+|[a-zA-Z0-9%).<\\]}]\\s/|[^.$\\w]await|[^.$\\w]async|[^.$\\w]class|[^.$\\w]function|[^.$\\w]keyof|[^.$\\w]new|[^.$\\w]readonly|[^.$\\w]infer|[^.$\\w]typeof|[^.$\\w]void)\\s+(?![\\n{(+!~*%&^|?:]|[<>/=-]=|[=>]>|\\.[^.]|-[^-]|/[^>]|(?:in|instanceof|satisfies|as|extends)\\s+[^:=/,;>]))',
+      end: '(?=[,;\\]]|/>|(?<=[^=>])(?:(?<!\\s)>|>(?!=))|(?<!^|[~*%&^|?:]|^!|^!!|[^\\w$)\\]\\"\'`!]!|[^\\w$)\\]\\"\'`!]!!|[^.$\\w]await!|[^.$\\w]async!|[^.$\\w]class!|[^.$\\w]function!|[^.$\\w]keyof!|[^.$\\w]new!|[^.$\\w]readonly!|[^.$\\w]infer!|[^.$\\w]typeof!|[^.$\\w]void!|[^.$\\w]delete!|[^.$\\w]in!|[^.$\\w]instanceof!|[!~*%&^|?/<>+=-]=|[=>]>|[^.]\\.|[^-]-|[^+]\\+|[a-zA-Z0-9%).<\\]}]\\s/|[^.$\\w]await|[^.$\\w]async|[^.$\\w]class|[^.$\\w]function|[^.$\\w]keyof|[^.$\\w]new|[^.$\\w]readonly|[^.$\\w]infer|[^.$\\w]typeof|[^.$\\w]void|[^.$\\w]delete)\\s+(?![\\n{(+!~*%&^|?:]|[<>/=-]=|[=>]>|\\.[^.]|-[^-]|/[^>]|(?:in|instanceof|satisfies|as|extends)\\s+[^:=/,;>]))',
       name: 'meta.embedded.ts',
       patterns: [{include: '#javascript-expression'}]
     },
     attrs: {
       patterns: [
         {include: '#javascript-comments'},
+        {
+          match:
+            '\\basync(?=(?:[ \\t]+[a-zA-Z0-9_$][a-zA-Z0-9_$-]*|[ \\t]*)[ \\t]*(?:<[^<>]*>)?[ \\t]*\\([^()]*\\)[ \\t]*\\{)',
+          name: 'storage.modifier.async.marko'
+        },
         {
           applyEndPatternLast: true,
           begin:
@@ -109,7 +114,7 @@ const grammar = {
           begin: '(\\.\\.\\.)',
           beginCaptures: {1: {name: 'keyword.operator.spread.marko'}},
           contentName: 'source.ts',
-          end: '(?=[,;\\]]|/>|(?<=[^=>])>|(?<!^|[!~*%&^|?:]|[!~*%&^|?/<>+=-]=|[=>]>|[^.]\\.|[^-]-|[^+]\\+|[a-zA-Z0-9%).<\\]}]\\s/|[^.$\\w]await|[^.$\\w]async|[^.$\\w]class|[^.$\\w]function|[^.$\\w]keyof|[^.$\\w]new|[^.$\\w]readonly|[^.$\\w]infer|[^.$\\w]typeof|[^.$\\w]void)\\s+(?![\\n{(+!~*%&^|?:]|[<>/=-]=|[=>]>|\\.[^.]|-[^-]|/[^>]|(?:in|instanceof|satisfies|as|extends)\\s+[^:=/,;>]))',
+          end: '(?=[,;\\]]|/>|(?<=[^=>])(?:(?<!\\s)>|>(?!=))|(?<!^|[~*%&^|?:]|^!|^!!|[^\\w$)\\]\\"\'`!]!|[^\\w$)\\]\\"\'`!]!!|[^.$\\w]await!|[^.$\\w]async!|[^.$\\w]class!|[^.$\\w]function!|[^.$\\w]keyof!|[^.$\\w]new!|[^.$\\w]readonly!|[^.$\\w]infer!|[^.$\\w]typeof!|[^.$\\w]void!|[^.$\\w]delete!|[^.$\\w]in!|[^.$\\w]instanceof!|[!~*%&^|?/<>+=-]=|[=>]>|[^.]\\.|[^-]-|[^+]\\+|[a-zA-Z0-9%).<\\]}]\\s/|[^.$\\w]await|[^.$\\w]async|[^.$\\w]class|[^.$\\w]function|[^.$\\w]keyof|[^.$\\w]new|[^.$\\w]readonly|[^.$\\w]infer|[^.$\\w]typeof|[^.$\\w]void|[^.$\\w]delete)\\s+(?![\\n{(+!~*%&^|?:]|[<>/=-]=|[=>]>|\\.[^.]|-[^-]|/[^>]|(?:in|instanceof|satisfies|as|extends)\\s+[^:=/,;>]))',
           name: 'meta.marko-spread-attribute',
           patterns: [{include: '#javascript-expression'}]
         },
@@ -199,7 +204,7 @@ const grammar = {
         {include: '#tag-before-attrs'},
         {include: '#concise-semi-eol'},
         {
-          begin: '(?!^)[, \\t]',
+          begin: '(?!^)[, \\t]|\\G(?=\\[)',
           end: '(?=--)|(?=\\n)',
           patterns: [
             {include: '#concise-semi-eol'},
@@ -315,6 +320,11 @@ const grammar = {
       name: 'meta.marko-concise-content',
       patterns: [
         {include: '#scriptlet'},
+        {
+          begin: '^(?=\\s*;)',
+          end: '$',
+          patterns: [{include: '#concise-semi-eol'}]
+        },
         {include: '#javascript-comments'},
         {include: '#cdata'},
         {include: '#doctype'},
@@ -327,7 +337,7 @@ const grammar = {
         {
           patterns: [
             {
-              begin: '^(\\s*)(?=html-comment\\b)',
+              begin: '^(\\s*)(?=html-comment[^a-zA-Z0-9_$@-])',
               patterns: [
                 {include: '#concise-open-tag-content'},
                 {include: '#concise-comment-block'},
@@ -336,7 +346,7 @@ const grammar = {
               while: '(?=^(?:\\s*[})\\]`]|\\*/|\\s*$|\\1\\s+(\\S|$)))'
             },
             {
-              begin: '^(\\s*)(?=(?:html-)?style\\b[^\\s]*\\.less\\b)',
+              begin: '^(\\s*)(?=style\\b[^\\s]*\\.less\\b)',
               patterns: [
                 {include: '#concise-open-tag-content'},
                 {include: '#concise-style-block-less'},
@@ -345,7 +355,7 @@ const grammar = {
               while: '(?=^(?:\\s*[})\\]`]|\\*/|\\s*$|\\1\\s+(\\S|$)))'
             },
             {
-              begin: '^(\\s*)(?=(?:html-)?style\\b[^\\s]*\\.scss\\b)',
+              begin: '^(\\s*)(?=style\\b[^\\s]*\\.scss\\b)',
               patterns: [
                 {include: '#concise-open-tag-content'},
                 {include: '#concise-style-block-scss'},
@@ -354,7 +364,7 @@ const grammar = {
               while: '(?=^(?:\\s*[})\\]`]|\\*/|\\s*$|\\1\\s+(\\S|$)))'
             },
             {
-              begin: '^(\\s*)(?=(?:html-)?style\\b[^\\s]*\\.[tj]s\\b)',
+              begin: '^(\\s*)(?=style\\b[^\\s]*\\.[tj]s\\b)',
               patterns: [
                 {include: '#concise-open-tag-content'},
                 {include: '#concise-script-block'},
@@ -363,7 +373,7 @@ const grammar = {
               while: '(?=^(?:\\s*[})\\]`]|\\*/|\\s*$|\\1\\s+(\\S|$)))'
             },
             {
-              begin: '^(\\s*)(?=(?:html-)?style\\b)',
+              begin: '^(\\s*)(?=(?:html-)?style[^a-zA-Z0-9_$@-])',
               patterns: [
                 {include: '#concise-open-tag-content'},
                 {include: '#concise-style-block'},
@@ -372,7 +382,7 @@ const grammar = {
               while: '(?=^(?:\\s*[})\\]`]|\\*/|\\s*$|\\1\\s+(\\S|$)))'
             },
             {
-              begin: '^(\\s*)(?=(?:html-)?script\\b)',
+              begin: '^(\\s*)(?=(?:html-)?script[^a-zA-Z0-9_$@-])',
               patterns: [
                 {include: '#concise-open-tag-content'},
                 {include: '#concise-script-block'},
@@ -381,7 +391,7 @@ const grammar = {
               while: '(?=^(?:\\s*[})\\]`]|\\*/|\\s*$|\\1\\s+(\\S|$)))'
             },
             {
-              begin: '^([ \\t]*)(?=[a-zA-Z0-9_$@.#])',
+              begin: '^([ \\t]*)(?=[a-zA-Z0-9_$@.#\\[]|-[a-zA-Z0-9_$])',
               patterns: [
                 {include: '#concise-open-tag-content'},
                 {include: '#content-concise-mode'}
@@ -535,7 +545,7 @@ const grammar = {
           captures: {0: {patterns: [{include: 'source.ts'}]}},
           contentName: 'source.ts',
           match:
-            '(?:\\s*\\b(?:as|await|extends|in|instanceof|satisfies|keyof|new|typeof|void))+\\s+(?![:=/,;>])[a-zA-Z0-9_$@#]*'
+            '(?:\\s*\\b(?:as|await|delete|extends|in|instanceof|satisfies|keyof|new|typeof|void))+\\s+(?![:=/,;>])[a-zA-Z0-9_$@#]*'
         },
         {
           applyEndPatternLast: true,
@@ -633,9 +643,13 @@ const grammar = {
             {
               begin: '\\s*(:)(?!=)',
               beginCaptures: {1: {name: 'keyword.operator.type.annotation.ts'}},
-              end: '(?=[,;\\](]|/>|(?<=[^=>])>|(?<!^|[!~*%&^|?:]|[!~*%&^|?/<>+=-]=|[=>]>|[^.]\\.|[^-]-|[^+]\\+|[a-zA-Z0-9%).<\\]}]\\s/|[^.$\\w]await|[^.$\\w]async|[^.$\\w]class|[^.$\\w]function|[^.$\\w]keyof|[^.$\\w]new|[^.$\\w]readonly|[^.$\\w]infer|[^.$\\w]typeof|[^.$\\w]void)\\s+(?![\\n{+!~*%&^|?:]|[<>/=-]=|[=>]>|\\.[^.]|-[^-]|/[^>]|(?:in|instanceof|satisfies|as|extends)\\s+[^:=/,;>]))',
+              end: '(?=[,;\\](]|/>|(?<=[^=>])(?:(?<!\\s)>|>(?!=))|(?<!^|[~*%&^|?:]|^!|^!!|[^\\w$)\\]\\"\'`!]!|[^\\w$)\\]\\"\'`!]!!|[^.$\\w]await!|[^.$\\w]async!|[^.$\\w]class!|[^.$\\w]function!|[^.$\\w]keyof!|[^.$\\w]new!|[^.$\\w]readonly!|[^.$\\w]infer!|[^.$\\w]typeof!|[^.$\\w]in!|[^.$\\w]instanceof!|[!~*%&^|?/<>+=-]=|[=>]>|[^.]\\.|[^-]-|[^+]\\+|[a-zA-Z0-9%).<\\]}]\\s/|[^.$\\w]await|[^.$\\w]async|[^.$\\w]class|[^.$\\w]function|[^.$\\w]keyof|[^.$\\w]new|[^.$\\w]readonly|[^.$\\w]infer|[^.$\\w]typeof)\\s+(?![\\n{+!~*%&^|?:]|[<>/=-]=|[=>]>|\\.[^.]|-[^-]|/[^>]|(?:in|instanceof|satisfies|as|extends)\\s+[^:=/,;>]))',
               patterns: [
                 {include: 'source.ts#type'},
+                {
+                  captures: {1: {name: 'support.type.primitive.ts'}},
+                  match: '\\s*\\b(void)\\b'
+                },
                 {include: '#javascript-expression'}
               ]
             },
@@ -674,14 +688,14 @@ const grammar = {
       patterns: [
         {
           begin:
-            '\\s*(<)(?=(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|const|debug|id|let|lifecycle|log|return)\\b)',
+            '\\s*(<)(?=(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|const|debug|id|let|lifecycle|log|return)[^a-zA-Z0-9_$@-])',
           beginCaptures: {1: {name: 'punctuation.definition.tag.begin.marko'}},
           end: '/?>',
           endCaptures: {0: {name: 'punctuation.definition.tag.end.marko'}},
           patterns: [{include: '#open-tag-content'}]
         },
         {
-          begin: '\\s*(<)(?=html-comment\\b)',
+          begin: '\\s*(<)(?=html-comment[^a-zA-Z0-9_$@-])',
           beginCaptures: {1: {name: 'punctuation.definition.tag.begin.marko'}},
           end: '/>|(?<=</>|</html-comment>)',
           endCaptures: {0: {name: 'punctuation.definition.tag.end.marko'}},
@@ -703,9 +717,9 @@ const grammar = {
           ]
         },
         {
-          begin: '\\s*(<)(?=((?:html-)?style)\\b[^\\s]*\\.less\\b)',
+          begin: '\\s*(<)(?=style[^\\s]*\\.less\\b)',
           beginCaptures: {1: {name: 'punctuation.definition.tag.begin.marko'}},
-          end: '/>|(?<=</>)|(?<=</\\2>)',
+          end: '/>|(?<=</>)|(?<=</style>)',
           endCaptures: {0: {name: 'punctuation.definition.tag.end.marko'}},
           patterns: [
             {include: '#open-tag-content'},
@@ -715,7 +729,7 @@ const grammar = {
                 0: {name: 'punctuation.definition.tag.end.marko'}
               },
               contentName: 'source.less',
-              end: '\\s*(</)((?:html-)?style)?(>)',
+              end: '\\s*(</)(style)?(>)',
               endCaptures: {
                 1: {name: 'punctuation.definition.tag.begin.marko'},
                 2: {patterns: [{include: '#tag-name'}]},
@@ -726,9 +740,9 @@ const grammar = {
           ]
         },
         {
-          begin: '\\s*(<)(?=((?:html-)?style)\\b[^\\s]*\\.scss\\b)',
+          begin: '\\s*(<)(?=style[^\\s]*\\.scss\\b)',
           beginCaptures: {1: {name: 'punctuation.definition.tag.begin.marko'}},
-          end: '/>|(?<=</>)|(?<=</\\2>)',
+          end: '/>|(?<=</>)|(?<=</style>)',
           endCaptures: {0: {name: 'punctuation.definition.tag.end.marko'}},
           patterns: [
             {include: '#open-tag-content'},
@@ -738,7 +752,7 @@ const grammar = {
                 0: {name: 'punctuation.definition.tag.end.marko'}
               },
               contentName: 'source.scss',
-              end: '\\s*(</)((?:html-)?style)?(>)',
+              end: '\\s*(</)(style)?(>)',
               endCaptures: {
                 1: {name: 'punctuation.definition.tag.begin.marko'},
                 2: {patterns: [{include: '#tag-name'}]},
@@ -749,9 +763,9 @@ const grammar = {
           ]
         },
         {
-          begin: '\\s*(<)(?=((?:html-)?style)\\b[^\\s]*\\.[tj]s\\b)',
+          begin: '\\s*(<)(?=style[^\\s]*\\.[tj]s\\b)',
           beginCaptures: {1: {name: 'punctuation.definition.tag.begin.marko'}},
-          end: '/>|(?<=</>)|(?<=</\\2>)',
+          end: '/>|(?<=</>)|(?<=</style>)',
           endCaptures: {0: {name: 'punctuation.definition.tag.end.marko'}},
           patterns: [
             {include: '#open-tag-content'},
@@ -772,7 +786,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\s*(<)(?=((?:html-)?style)\\b)',
+          begin: '\\s*(<)(?=((?:html-)?style)[^a-zA-Z0-9_$@-])',
           beginCaptures: {1: {name: 'punctuation.definition.tag.begin.marko'}},
           end: '/>|(?<=</>)|(?<=</\\2>)',
           endCaptures: {0: {name: 'punctuation.definition.tag.end.marko'}},
@@ -795,7 +809,7 @@ const grammar = {
           ]
         },
         {
-          begin: '\\s*(<)(?=((?:html-)?script)\\b)',
+          begin: '\\s*(<)(?=((?:html-)?script)[^a-zA-Z0-9_$@-])',
           beginCaptures: {1: {name: 'punctuation.definition.tag.begin.marko'}},
           end: '/>|(?<=</>)|(?<=</\\2>)',
           endCaptures: {0: {name: 'punctuation.definition.tag.end.marko'}},
@@ -852,7 +866,7 @@ const grammar = {
         {
           applyEndPatternLast: true,
           begin:
-            '\\G(style)\\b(\\.[a-zA-Z0-9$_-]+(?:\\.[a-zA-Z0-9$_-]+)*)|([a-zA-Z0-9_@](?:[a-zA-Z0-9_@-]+|:(?!=))*)',
+            '\\G(style)\\b(\\.[a-zA-Z0-9$_-]+(?:\\.[a-zA-Z0-9$_-]+)*)|(-?[a-zA-Z0-9_@](?:[a-zA-Z0-9_@-]+|:(?!=))*)',
           beginCaptures: {
             1: {name: 'support.type.builtin.marko'},
             2: {name: 'storage.type.marko.css'},
@@ -860,17 +874,17 @@ const grammar = {
               patterns: [
                 {
                   match:
-                    '(script|style|html-script|html-style|html-comment)(?=\\b)(?![-:@])',
+                    '(script|style|html-script|html-style|html-comment)(?![a-zA-Z0-9_$@-])',
                   name: 'support.type.builtin.marko'
                 },
                 {
                   match:
-                    '(for|if|while|else-if|else|try|await|return)(?=\\b)(?![-:@])',
+                    '(for|if|while|else-if|else|try|await|return)(?![a-zA-Z0-9_$@-])',
                   name: 'keyword.control.flow.marko'
                 },
                 {
                   match:
-                    '(const|context|debug|define|id|let|log|lifecycle)(?=\\b)(?![-:@])',
+                    '(const|context|debug|define|id|let|log|lifecycle)(?![a-zA-Z0-9_$@-])',
                   name: 'support.function.marko'
                 },
                 {match: '@.+', name: 'entity.other.attribute-name.marko'},

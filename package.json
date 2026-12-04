@@ -115,7 +115,7 @@
     "build": "tsc --build --clean && tsc --build && type-coverage",
     "generate-build": "node --conditions development script/build.js",
     "generate-css": "node --conditions development script/css.js",
-    "generate-crawl": "gem install github-linguist --install-dir gems",
+    "generate-crawl": "gem install github-linguist --ignore-dependencies --install-dir gems --no-document",
     "generate-list": "node --conditions development script/list.js",
     "generate#": "to do: add ` && npm run generate-css` back",
     "generate": "npm run generate-build && npm run generate-list",

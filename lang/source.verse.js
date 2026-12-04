@@ -1,6 +1,6 @@
 // This is a TextMate grammar distributed by `starry-night`.
 // This grammar is developed at
-// <https://github.com/simnjs/verse-grammar>
+// <https://github.com/simnJS/verse-grammar>
 // and licensed `mit`.
 // See <https://github.com/wooorm/starry-night> for more info.
 /**

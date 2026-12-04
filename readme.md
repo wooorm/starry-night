@@ -1092,7 +1092,7 @@ Changes should go to upstream repos and
 * [ ] [`source.aleo`](lang/source.aleo.js) (apache-2.0) — [upstream](https://github.com/ProvableHQ/aleo-linguist)
 * [ ] [`source.algol60`](lang/source.algol60.js) (mit) — [upstream](https://github.com/PolariTOON/language-algol60)
 * [ ] [`source.alloy`](lang/source.alloy.js) (apache-2.0) — [upstream](https://github.com/macekond/Alloy.tmbundle)
-* [ ] [`source.ampl`](lang/source.ampl.js) (mit)
+* [ ] [`source.ampl`](lang/source.ampl.js) (mit) — [upstream](https://github.com/ampl/ampl-plugin-official)
 * [ ] [`source.angelscript`](lang/source.angelscript.js) (unlicense) — [upstream](https://github.com/wronex/sublime-angelscript)
 * [ ] [`source.answersetprogramming`](lang/source.answersetprogramming.js) (mit) — [upstream](https://github.com/nickswalker/asp-syntax-highlight)
 * [ ] [`source.antlr`](lang/source.antlr.js)
@@ -1100,6 +1100,7 @@ Changes should go to upstream repos and
 * [ ] [`source.apex`](lang/source.apex.js) (bsd-3-clause) — [upstream](https://github.com/forcedotcom/apex-tmLanguage)
 * [ ] [`source.apl`](lang/source.apl.js) (isc) — [upstream](https://github.com/Alhadis/language-apl)
 * [ ] [`source.applescript`](lang/source.applescript.js)
+* [ ] [`source.armasm`](lang/source.armasm.js) (mit)
 * [ ] [`source.arr`](lang/source.arr.js) (mit) — [upstream](https://github.com/samuela/language-pyret)
 * [ ] [`source.ash`](lang/source.ash.js) (bsd-2-clause) — [upstream](https://github.com/midgleyc/vscode-kolmafia-ash)
 * [ ] [`source.asl`](lang/source.asl.js) (mit) — [upstream](https://github.com/sebadur/language-asl)
@@ -1108,8 +1109,10 @@ Changes should go to upstream repos and
 * [ ] [`source.aspectj`](lang/source.aspectj.js) (mit)
 * [ ] [`source.assembly`](lang/source.assembly.js) (bsd-3-clause) — [upstream](https://github.com/Nessphoro/sublimeassembly)
 * [ ] [`source.astro`](lang/source.astro.js) (mit) — [upstream](https://github.com/withastro/astro) — needs: `source.js`, `source.ts`, `source.tsx`
+* [ ] [`source.astylerc`](lang/source.astylerc.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`
 * [ ] [`source.ats`](lang/source.ats.js) (mit)
 * [ ] [`source.autoit`](lang/source.autoit.js) (mit)
+* [ ] [`source.avisynth`](lang/source.avisynth.js) (mit) — [upstream](https://github.com/Purfview/avisynth-textmate)
 * [ ] [`source.avro`](lang/source.avro.js) (mit) — [upstream](https://github.com/Jason3S/avro.tmLanguage)
 * [ ] [`source.awk`](lang/source.awk.js) (mit)
 * [ ] [`source.b`](lang/source.b.js) (mit) — [upstream](https://github.com/JJWRoeloffs/b-vscode)
@@ -1118,8 +1121,10 @@ Changes should go to upstream repos and
 * [ ] [`source.basic`](lang/source.basic.js) (apache-2.0) — [upstream](https://github.com/telnet23/language-basic)
 * [ ] [`source.batchfile`](lang/source.batchfile.js) (mit) — [upstream](https://github.com/mmims/language-batchfile)
 * [ ] [`source.bb`](lang/source.bb.js) (mit) — [upstream](https://github.com/yoctoproject/vscode-bitbake)
+* [ ] [`source.bbcbasic`](lang/source.bbcbasic.js) (mit)
 * [ ] [`source.bdf`](lang/source.bdf.js) (isc) — [upstream](https://github.com/Alhadis/language-fontforge) — needs: `source.xlfd`
 * [ ] [`source.befunge`](lang/source.befunge.js) (mit)
+* [ ] [`source.bend`](lang/source.bend.js) (mit) — [upstream](https://github.com/gouveags/bend-grammar)
 * [ ] [`source.berry`](lang/source.berry.js) (mit) — [upstream](https://github.com/berry-lang/berry-grammar)
 * [ ] [`source.bf`](lang/source.bf.js) (mit) — [upstream](https://github.com/Drako/SublimeBrainfuck)
 * [ ] [`source.bh`](lang/source.bh.js) (bsd-3-clause) — [upstream](https://github.com/B-Lang-org/language-bh)
@@ -1145,18 +1150,19 @@ Changes should go to upstream repos and
 * [ ] [`source.cadence`](lang/source.cadence.js) (apache-2.0) — [upstream](https://github.com/onflow/vscode-cadence)
 * [ ] [`source.cairo`](lang/source.cairo.js) (apache-2.0) — [upstream](https://github.com/software-mansion-labs/cairo-tm-grammar)
 * [ ] [`source.cairo0`](lang/source.cairo0.js) (apache-2.0) — [upstream](https://github.com/software-mansion-labs/cairo-tm-grammar)
-* [ ] [`source.camlp4.ocaml`](lang/source.camlp4.ocaml.js) — needs: `source.ocaml`
 * [ ] [`source.capnp`](lang/source.capnp.js)
 * [ ] [`source.carbon`](lang/source.carbon.js) (apache-2.0) — [upstream](https://github.com/carbon-language/carbon.tmbundle)
 * [ ] [`source.cds`](lang/source.cds.js) (apache-2.0) — [upstream](https://github.com/SAP/cds-textmate-grammar)
+* [ ] [`source.cedar`](lang/source.cedar.js) (apache-2.0) — [upstream](https://github.com/dekopon-agents/cedar-tm-grammar)
 * [ ] [`source.ceylon`](lang/source.ceylon.js) (apache-2.0)
 * [ ] [`source.cfscript`](lang/source.cfscript.js) (mit) — needs: `source.sql`
-* [ ] [`source.changelogs.rpm-spec`](lang/source.changelogs.rpm-spec.js) (mit)
+* [ ] [`source.changelogs.rpm-spec`](lang/source.changelogs.rpm-spec.js) (mit) — [upstream](https://github.com/waveclaw/language-rpm-spec)
 * [ ] [`source.chapel`](lang/source.chapel.js) (apache-2.0) — [upstream](https://github.com/chapel-lang/chapel-tmbundle)
 * [ ] [`source.cil`](lang/source.cil.js) (apache-2.0) — [upstream](https://github.com/google/selinux-policy-languages)
 * [ ] [`source.circom`](lang/source.circom.js) (mit) — [upstream](https://github.com/iden3/circom-highlighting-vscode)
 * [ ] [`source.cirru`](lang/source.cirru.js) (mit) — [upstream](https://github.com/Cirru/sublime-cirru)
 * [ ] [`source.cj`](lang/source.cj.js) (apache-2.0) — [upstream](https://github.com/Zxilly/playground-cj)
+* [ ] [`source.cl`](lang/source.cl.js) (mit) — [upstream](https://github.com/barrettotte/vscode-ibmi-languages)
 * [ ] [`source.clar`](lang/source.clar.js) (mit) — [upstream](https://github.com/hirosystems/clarity.tmbundle)
 * [ ] [`source.clarion`](lang/source.clarion.js) (mit) — [upstream](https://github.com/fushnisoft/SublimeClarion)
 * [ ] [`source.clean`](lang/source.clean.js) (mit)
@@ -1168,6 +1174,7 @@ Changes should go to upstream repos and
 * [ ] [`source.cobol`](lang/source.cobol.js) (mit) — [upstream](https://github.com/spgennard/vscode_cobol)
 * [ ] [`source.coffee`](lang/source.coffee.js) (mit) — [upstream](https://github.com/atom/language-coffee-script) — needs: `source.js`
 * [ ] [`source.commonlisp`](lang/source.commonlisp.js) (mit) — [upstream](https://github.com/qingpeng9802/common-lisp-tmlanguage)
+* [ ] [`source.compact`](lang/source.compact.js) (apache-2.0) — [upstream](https://github.com/LFDT-Minokawa/compact)
 * [ ] [`source.cooklang`](lang/source.cooklang.js) (mit) — [upstream](https://github.com/cooklang/CookVSCode)
 * [ ] [`source.cool`](lang/source.cool.js) (mit)
 * [ ] [`source.coq`](lang/source.coq.js) (mit)
@@ -1194,6 +1201,8 @@ Changes should go to upstream repos and
 * [ ] [`source.dart`](lang/source.dart.js) (bsd-3-clause) — [upstream](https://github.com/dart-lang/dart-syntax-highlight)
 * [ ] [`source.daslang`](lang/source.daslang.js) (mit) — [upstream](https://github.com/moleium/daslang-grammar)
 * [ ] [`source.data-weave`](lang/source.data-weave.js) (mit) — [upstream](https://github.com/mulesoft-labs/data-weave-tmLanguage)
+* [ ] [`source.dataflex`](lang/source.dataflex.js) (mit) — [upstream](https://github.com/sonnyfalk/vscode-dataflex)
+* [ ] [`source.dax`](lang/source.dax.js) (mit) — [upstream](https://github.com/andrjohns/dax-grammar)
 * [ ] [`source.deb-control`](lang/source.deb-control.js) (mit) — [upstream](https://github.com/tsbarnes/language-debian)
 * [ ] [`source.denizenscript`](lang/source.denizenscript.js) (mit) — [upstream](https://github.com/DenizenScript/denizenscript-grammar)
 * [ ] [`source.desktop`](lang/source.desktop.js)
@@ -1201,12 +1210,14 @@ Changes should go to upstream repos and
 * [ ] [`source.ditroff`](lang/source.ditroff.js) (isc) — [upstream](https://github.com/Alhadis/language-roff) — needs: `source.ditroff.desc`, `text.roff`
 * [ ] [`source.ditroff.desc`](lang/source.ditroff.desc.js) (isc) — [upstream](https://github.com/Alhadis/language-roff)
 * [ ] [`source.dm`](lang/source.dm.js) (mit) — [upstream](https://github.com/spacestation13/dm-syntax)
+* [ ] [`source.dml`](lang/source.dml.js) (mpl-2.0) — [upstream](https://github.com/intel/device-modeling-language)
 * [ ] [`source.dockerfile`](lang/source.dockerfile.js) (mit) — [upstream](https://github.com/asbjornenge/Docker.tmbundle)
 * [ ] [`source.dot`](lang/source.dot.js)
 * [ ] [`source.dotenv`](lang/source.dotenv.js) (isc) — [upstream](https://github.com/Alhadis/language-etc)
-* [ ] [`source.dune`](lang/source.dune.js) (mit) — [upstream](https://github.com/maelvls/vscode-dune)
+* [ ] [`source.dune`](lang/source.dune.js) (isc) — [upstream](https://github.com/ocamllabs/vscode-ocaml-platform)
 * [ ] [`source.dylan`](lang/source.dylan.js)
 * [ ] [`source.earthfile`](lang/source.earthfile.js) (mpl-2.0) — [upstream](https://github.com/earthly/earthfile-grammar)
+* [ ] [`source.easycrypt`](lang/source.easycrypt.js) (mit) — [upstream](https://github.com/nirapod-labs/easycrypt-vscode)
 * [ ] [`source.ebnf`](lang/source.ebnf.js) (isc) — [upstream](https://github.com/Alhadis/language-grammars) — needs: `source.lex.regexp`
 * [ ] [`source.ecl`](lang/source.ecl.js) (apache-2.0) — [upstream](https://github.com/hpcc-systems/ecl-tmLanguage)
 * [ ] [`source.edgeql`](lang/source.edgeql.js) (mit) — [upstream](https://github.com/edgedb/edgedb-editor-plugin)
@@ -1217,7 +1228,9 @@ Changes should go to upstream repos and
 * [ ] [`source.elvish`](lang/source.elvish.js) (bsd-2-clause) — [upstream](https://github.com/elves/elvish)
 * [ ] [`source.elvish-transcript`](lang/source.elvish-transcript.js) (bsd-2-clause) — [upstream](https://github.com/elves/elvish) — needs: `source.elvish`
 * [ ] [`source.emacs.lisp`](lang/source.emacs.lisp.js) (isc) — [upstream](https://github.com/Alhadis/language-emacs-lisp)
+* [ ] [`source.env-spec`](lang/source.env-spec.js) (mit) — [upstream](https://github.com/dmno-dev/varlock)
 * [ ] [`source.erlang`](lang/source.erlang.js) (apache-2.0) — [upstream](https://github.com/erlang-ls/grammar)
+* [ ] [`source.ets`](lang/source.ets.js) (mit) — [upstream](https://github.com/ohosvscode/arkTS) — needs: `source.ts`
 * [ ] [`source.euphoria`](lang/source.euphoria.js) (mit) — [upstream](https://github.com/OpenEuphoria/vscode-euphoria)
 * [ ] [`source.factor`](lang/source.factor.js) (bsd-2-clause)
 * [ ] [`source.fan`](lang/source.fan.js) (mit)
@@ -1265,6 +1278,7 @@ Changes should go to upstream repos and
 * [ ] [`source.gnuplot`](lang/source.gnuplot.js) (mit)
 * [ ] [`source.go-template`](lang/source.go-template.js) (mit) — [upstream](https://github.com/jinliming2/vscode-go-template)
 * [ ] [`source.golo`](lang/source.golo.js) (mit) — [upstream](https://github.com/TypeUnsafe/sublime-golo)
+* [ ] [`source.goose`](lang/source.goose.js) (apache-2.0) — [upstream](https://github.com/aardappel/goose)
 * [ ] [`source.gosu.2`](lang/source.gosu.2.js) (apache-2.0) — [upstream](https://github.com/jpcamara/Textmate-Gosu-Bundle)
 * [ ] [`source.grace`](lang/source.grace.js) (mit)
 * [ ] [`source.gremlin`](lang/source.gremlin.js) (isc) — [upstream](https://github.com/Alhadis/language-roff) — needs: `text.roff`
@@ -1280,6 +1294,7 @@ Changes should go to upstream repos and
 * [ ] [`source.hc`](lang/source.hc.js) (unlicense)
 * [ ] [`source.hcl`](lang/source.hcl.js) (mpl-2.0) — [upstream](https://github.com/hashicorp/syntax)
 * [ ] [`source.hcl.terraform`](lang/source.hcl.terraform.js) (mpl-2.0) — [upstream](https://github.com/hashicorp/syntax)
+* [ ] [`source.hlasm`](lang/source.hlasm.js) (mit) — [upstream](https://github.com/spgennard/vscode_cobol)
 * [ ] [`source.hlsl`](lang/source.hlsl.js) (mit)
 * [ ] [`source.hocon`](lang/source.hocon.js) (mit) — [upstream](https://github.com/jacobwgillespie/language-hocon)
 * [ ] [`source.hoon`](lang/source.hoon.js) (mit) — [upstream](https://github.com/pkova/hoon-grammar)
@@ -1291,13 +1306,15 @@ Changes should go to upstream repos and
 * [ ] [`source.hxml`](lang/source.hxml.js) (mit) — [upstream](https://github.com/vshaxe/haxe-TmLanguage) — needs: `source.hx`
 * [ ] [`source.hy`](lang/source.hy.js) (mit) — [upstream](https://github.com/tshakalekholoane/vscode-hy)
 * [ ] [`source.iCalendar`](lang/source.iCalendar.js) (mit) — [upstream](https://github.com/kimsey0/iCalendar-sublime)
-* [ ] [`source.ice`](lang/source.ice.js) (bsd-3-clause) — [upstream](https://github.com/zeroc-ice/vscode-slice)
+* [ ] [`source.ice`](lang/source.ice.js) (bsd-3-clause) — [upstream](https://github.com/zeroc-ice/slice-tools)
 * [ ] [`source.ideal`](lang/source.ideal.js) (isc) — [upstream](https://github.com/Alhadis/language-roff) — needs: `source.pic`, `text.roff`
 * [ ] [`source.idl`](lang/source.idl.js) (bsd-3-clause) — [upstream](https://github.com/mgalloy/idl.tmbundle)
 * [ ] [`source.idris`](lang/source.idris.js) (mit) — [upstream](https://github.com/idris-hackers/idris-sublime)
+* [ ] [`source.ifc`](lang/source.ifc.js) (mit) — [upstream](https://github.com/NepomukWolf/vscode-ifc)
 * [ ] [`source.igor`](lang/source.igor.js) (bsd-3-clause) — [upstream](https://github.com/byte-physics/language-igor)
 * [ ] [`source.il`](lang/source.il.js) (unlicense) — [upstream](https://github.com/mg0x7BE/il-assembly-grammar)
 * [ ] [`source.imba`](lang/source.imba.js) (mit) — [upstream](https://github.com/imba/imba-linguist-grammar)
+* [ ] [`source.indent-profile`](lang/source.indent-profile.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `source.c`
 * [ ] [`source.inform7`](lang/source.inform7.js) (mit) — [upstream](https://github.com/erkyrath/language-inform7)
 * [ ] [`source.ini.npmrc`](lang/source.ini.npmrc.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`
 * [ ] [`source.ink`](lang/source.ink.js) (mit) — [upstream](https://github.com/inkle/ink-tmlanguage)
@@ -1333,6 +1350,7 @@ Changes should go to upstream repos and
 * [ ] [`source.kcl`](lang/source.kcl.js) (apache-2.0) — [upstream](https://github.com/kcl-lang/vscode-kcl)
 * [ ] [`source.kdl`](lang/source.kdl.js) (apache-2.0) — [upstream](https://github.com/kdl-org/vscode-kdl)
 * [ ] [`source.kerboscript`](lang/source.kerboscript.js) (mit) — [upstream](https://github.com/KSP-KOS/language-kerboscript)
+* [ ] [`source.kerml`](lang/source.kerml.js) (apache-2.0) — [upstream](https://github.com/Open-MBEE/sysml-v2-textmate)
 * [ ] [`source.keyvalues`](lang/source.keyvalues.js) (isc) — [upstream](https://github.com/Nixinova/NovaGrammars)
 * [ ] [`source.kickstart`](lang/source.kickstart.js) (mit) — [upstream](https://github.com/wgwoods/language-kickstart)
 * [ ] [`source.koka`](lang/source.koka.js) (apache-2.0) — [upstream](https://github.com/koka-community/koka-textmate-grammar)
@@ -1358,13 +1376,16 @@ Changes should go to upstream repos and
 * [ ] [`source.lolcode`](lang/source.lolcode.js) (mit) — [upstream](https://github.com/KrazIvan/LOLCODE-grammar-vscode)
 * [ ] [`source.loomscript`](lang/source.loomscript.js) (mit)
 * [ ] [`source.lp`](lang/source.lp.js) (mit) — [upstream](https://github.com/Deducteam/sublime-lambdapi)
+* [ ] [`source.lsf`](lang/source.lsf.js) (apache-2.0) — [upstream](https://github.com/lsfusion/lsfusion-grammar)
 * [ ] [`source.lsl`](lang/source.lsl.js)
 * [ ] [`source.ltspice.symbol`](lang/source.ltspice.symbol.js) (isc) — [upstream](https://github.com/Alhadis/language-pcb)
 * [ ] [`source.luau`](lang/source.luau.js) (mit) — [upstream](https://github.com/JohnnyMorganz/Luau.tmLanguage)
+* [ ] [`source.lumscript`](lang/source.lumscript.js) (mit) — [upstream](https://github.com/ErwenL/lumerical-script-language)
 * [ ] [`source.m2`](lang/source.m2.js) (mit) — [upstream](https://github.com/Macaulay2/language-macaulay2)
 * [ ] [`source.m3u`](lang/source.m3u.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`
 * [ ] [`source.m4`](lang/source.m4.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`
 * [ ] [`source.m68k`](lang/source.m68k.js) (mit)
+* [ ] [`source.maple`](lang/source.maple.js) (apache-2.0) — [upstream](https://github.com/yu961549745/VSCodeHighlightForMaple)
 * [ ] [`source.mask`](lang/source.mask.js) (mit) — needs: `source.js`, `text.html.basic`
 * [ ] [`source.mathematica`](lang/source.mathematica.js) (apache-2.0) — [upstream](https://github.com/shadanan/mathematica-tmbundle)
 * [ ] [`source.matlab`](lang/source.matlab.js) (bsd-2-clause) — [upstream](https://github.com/mathworks/MATLAB-Language-grammar)
@@ -1391,6 +1412,8 @@ Changes should go to upstream repos and
 * [ ] [`source.mermaid.user-journey`](lang/source.mermaid.user-journey.js) (isc) — [upstream](https://github.com/Alhadis/language-mermaid) — needs: `source.mermaid`
 * [ ] [`source.mermaid.zenuml`](lang/source.mermaid.zenuml.js) (isc) — [upstream](https://github.com/Alhadis/language-mermaid) — needs: `source.mermaid`
 * [ ] [`source.meson`](lang/source.meson.js) (apache-2.0) — [upstream](https://github.com/TingPing/language-meson)
+* [ ] [`source.metafont`](lang/source.metafont.js) (mit) — [upstream](https://github.com/sigilante/metapost-plugin) — needs: `source.metapost`
+* [ ] [`source.metapost`](lang/source.metapost.js) (mit) — [upstream](https://github.com/sigilante/metapost-plugin)
 * [ ] [`source.metta`](lang/source.metta.js) (mit)
 * [ ] [`source.miniyaml`](lang/source.miniyaml.js) (mit) — [upstream](https://github.com/OpenRA/atom-miniyaml)
 * [ ] [`source.mint`](lang/source.mint.js) (mit) — [upstream](https://github.com/mint-lang/mint-vscode) — needs: `source.css`, `source.css.scss`, `source.js`
@@ -1423,8 +1446,8 @@ Changes should go to upstream repos and
 * [ ] [`source.nesc`](lang/source.nesc.js) (mit) — needs: `source.c`
 * [ ] [`source.netlinx`](lang/source.netlinx.js) (mit)
 * [ ] [`source.netlinx.erb`](lang/source.netlinx.erb.js) (mit) — needs: `source.netlinx`
-* [ ] [`source.nextflow`](lang/source.nextflow.js) (mit) — needs: `source.nextflow-groovy`
-* [ ] [`source.nextflow-groovy`](lang/source.nextflow-groovy.js) (mit)
+* [ ] [`source.nextflow`](lang/source.nextflow.js) (mit) — [upstream](https://github.com/nextflow-io/vscode-language-nextflow) — needs: `source.nextflow-groovy`
+* [ ] [`source.nextflow-groovy`](lang/source.nextflow-groovy.js) (mit) — [upstream](https://github.com/nextflow-io/vscode-language-nextflow)
 * [ ] [`source.nginx`](lang/source.nginx.js) (mit) — [upstream](https://github.com/william-voyek/vscode-nginx)
 * [ ] [`source.nickel`](lang/source.nickel.js) (mit) — [upstream](https://github.com/tweag/nickel)
 * [ ] [`source.nim`](lang/source.nim.js) (mit) — [upstream](https://github.com/nim-lang/NimLime)
@@ -1440,7 +1463,8 @@ Changes should go to upstream repos and
 * [ ] [`source.objc++`](lang/source.objc++.js) — needs: `source.c++`, `source.objc`
 * [ ] [`source.objectscript`](lang/source.objectscript.js) (mit) — needs: `source.objectscript_macros`
 * [ ] [`source.objectscript_macros`](lang/source.objectscript_macros.js) (mit) — needs: `source.objectscript`
-* [ ] [`source.ocaml`](lang/source.ocaml.js) — needs: `source.camlp4.ocaml`
+* [ ] [`source.ocaml`](lang/source.ocaml.js) (isc) — [upstream](https://github.com/ocamllabs/vscode-ocaml-platform) — needs: `source.ocaml.interface`
+* [ ] [`source.ocaml.interface`](lang/source.ocaml.interface.js) (isc) — [upstream](https://github.com/ocamllabs/vscode-ocaml-platform) — needs: `source.ocaml`
 * [ ] [`source.odin`](lang/source.odin.js) (mit) — [upstream](https://github.com/odin-lang/sublime-odin)
 * [ ] [`source.odin-ehr`](lang/source.odin-ehr.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`
 * [ ] [`source.ooc`](lang/source.ooc.js) (bsd-2-clause)
@@ -1473,6 +1497,7 @@ Changes should go to upstream repos and
 * [ ] [`source.pkgconf`](lang/source.pkgconf.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`
 * [ ] [`source.pkl`](lang/source.pkl.js) (apache-2.0) — [upstream](https://github.com/apple/pkl.tmbundle)
 * [ ] [`source.pl`](lang/source.pl.js) (mit) — [upstream](https://github.com/WerWolv/PatternLanguage-Grammar)
+* [ ] [`source.pli`](lang/source.pli.js) (mit) — [upstream](https://github.com/spgennard/vscode_cobol)
 * [ ] [`source.plist`](lang/source.plist.js) (mit) — [upstream](https://github.com/atom/language-property-list)
 * [ ] [`source.po`](lang/source.po.js)
 * [ ] [`source.pogoscript`](lang/source.pogoscript.js) (mit)
@@ -1512,7 +1537,7 @@ Changes should go to upstream repos and
 * [ ] [`source.rascal`](lang/source.rascal.js) (bsd-2-clause) — [upstream](https://github.com/usethesource/rascal-syntax-highlighting)
 * [ ] [`source.rascript`](lang/source.rascript.js) (mit) — [upstream](https://github.com/joshraphael/rascript-syntax)
 * [ ] [`source.rbs`](lang/source.rbs.js) (mit) — [upstream](https://github.com/soutaro/vscode-rbs-syntax)
-* [ ] [`source.reason`](lang/source.reason.js) (mit) — [upstream](https://github.com/reasonml-editor/language-reason)
+* [ ] [`source.reason`](lang/source.reason.js) (isc) — [upstream](https://github.com/ocamllabs/vscode-ocaml-platform)
 * [ ] [`source.rebol`](lang/source.rebol.js) (mit) — [upstream](https://github.com/Oldes/Sublime-REBOL)
 * [ ] [`source.record-jar`](lang/source.record-jar.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`
 * [ ] [`source.red`](lang/source.red.js) (mit) — [upstream](https://github.com/Oldes/Sublime-Red)
@@ -1531,11 +1556,11 @@ Changes should go to upstream repos and
 * [ ] [`source.rez`](lang/source.rez.js) — [upstream](https://github.com/textmate/rez.tmbundle)
 * [ ] [`source.rhai`](lang/source.rhai.js) (mpl-2.0) — [upstream](https://github.com/rhaiscript/vscode-rhai)
 * [ ] [`source.ring`](lang/source.ring.js) (mit)
-* [ ] [`source.roc`](lang/source.roc.js) (mit) — [upstream](https://github.com/ivan-demchenko/roc-vscode-unofficial)
+* [ ] [`source.roc`](lang/source.roc.js) (mit) — [upstream](https://github.com/roc-lang/roc-vscode)
 * [ ] [`source.ron`](lang/source.ron.js) (mit) — [upstream](https://github.com/a5huynh/vscode-ron)
 * [ ] [`source.rosmsg`](lang/source.rosmsg.js) (mit) — [upstream](https://github.com/jtbandes/ros-tmlanguage)
 * [ ] [`source.rpgle`](lang/source.rpgle.js) (mit) — [upstream](https://github.com/barrettotte/vscode-ibmi-languages) — needs: `source.sql`
-* [ ] [`source.rpm-spec`](lang/source.rpm-spec.js) (mit) — needs: `source.changelogs.rpm-spec`, `source.shell`
+* [ ] [`source.rpm-spec`](lang/source.rpm-spec.js) (mit) — [upstream](https://github.com/waveclaw/language-rpm-spec) — needs: `source.changelogs.rpm-spec`, `source.shell`
 * [ ] [`source.sail`](lang/source.sail.js) (mit) — [upstream](https://github.com/Timmmm/sail_vscode)
 * [ ] [`source.sas`](lang/source.sas.js) (mit) — [upstream](https://github.com/rpardee/sas.tmbundle)
 * [ ] [`source.sass`](lang/source.sass.js) (mit) — [upstream](https://github.com/atom/language-sass) — needs: `source.css`
@@ -1545,7 +1570,6 @@ Changes should go to upstream repos and
 * [ ] [`source.scenic`](lang/source.scenic.js) (mit) — [upstream](https://github.com/UCSCFormalMethods/Scenic-tmLanguage)
 * [ ] [`source.scheme`](lang/source.scheme.js)
 * [ ] [`source.scilab`](lang/source.scilab.js)
-* [ ] [`source.scm`](lang/source.scm.js) (mit) — [upstream](https://github.com/jrieken/vscode-tree-sitter-query)
 * [ ] [`source.sdbl`](lang/source.sdbl.js) (mit) — [upstream](https://github.com/1c-syntax/vsc-language-1c-bsl)
 * [ ] [`source.sed`](lang/source.sed.js) (isc) — [upstream](https://github.com/Alhadis/language-sed)
 * [ ] [`source.sepolicy`](lang/source.sepolicy.js) (apache-2.0) — [upstream](https://github.com/google/selinux-policy-languages)
@@ -1555,6 +1579,8 @@ Changes should go to upstream repos and
 * [ ] [`source.shen`](lang/source.shen.js) (bsd-3-clause)
 * [ ] [`source.sieve`](lang/source.sieve.js) (isc) — [upstream](https://github.com/Alhadis/language-etc)
 * [ ] [`source.singularity`](lang/source.singularity.js) (mit) — [upstream](https://github.com/onnovalkering/vscode-singularity)
+* [ ] [`source.skip`](lang/source.skip.js) (mit) — [upstream](https://github.com/SkipLabs/vscode-skip)
+* [ ] [`source.skript`](lang/source.skript.js) (mit) — [upstream](https://github.com/SkriptLang/skript-grammar)
 * [ ] [`source.slang`](lang/source.slang.js) (apache-2.0) — [upstream](https://github.com/shader-slang/slang-vscode-extension)
 * [ ] [`source.slint`](lang/source.slint.js) (mit) — [upstream](https://github.com/slint-ui/slint-tmLanguage)
 * [ ] [`source.smali`](lang/source.smali.js) (mit) — [upstream](https://github.com/ShaneWilton/sublime-smali)
@@ -1581,7 +1607,9 @@ Changes should go to upstream repos and
 * [ ] [`source.svelte`](lang/source.svelte.js) (mit) — [upstream](https://github.com/sebastinez/svelte-atom) — needs: `source.css`, `source.js`, `source.ts`
 * [ ] [`source.sway`](lang/source.sway.js) (apache-2.0) — [upstream](https://github.com/FuelLabs/sway-vscode-plugin)
 * [ ] [`source.sy`](lang/source.sy.js) (isc) — [upstream](https://github.com/Alhadis/language-regexp) — needs: `source.regexp`
+* [ ] [`source.sysml`](lang/source.sysml.js) (apache-2.0) — [upstream](https://github.com/Open-MBEE/sysml-v2-textmate)
 * [ ] [`source.systemverilog`](lang/source.systemverilog.js) (apache-2.0) — [upstream](https://github.com/TheClams/SystemVerilog)
+* [ ] [`source.tablegen`](lang/source.tablegen.js) (apache-2.0) — [upstream](https://github.com/nos1dot618/llvm-tablegen-grammar)
 * [ ] [`source.tact`](lang/source.tact.js) (mit) — [upstream](https://github.com/tact-lang/tact-sublime)
 * [ ] [`source.talon`](lang/source.talon.js) (mit) — [upstream](https://github.com/mrob95/vscode-TalonScript)
 * [ ] [`source.tcl`](lang/source.tcl.js)
@@ -1603,7 +1631,9 @@ Changes should go to upstream repos and
 * [ ] [`source.toml`](lang/source.toml.js) — [upstream](https://github.com/textmate/toml.tmbundle)
 * [ ] [`source.torrc`](lang/source.torrc.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`, `source.hosts`
 * [ ] [`source.tsp`](lang/source.tsp.js) (mit) — [upstream](https://github.com/microsoft/typespec)
+* [ ] [`source.tsq`](lang/source.tsq.js) (mit) — [upstream](https://github.com/mkatychev/vscode-tree-sitter-query)
 * [ ] [`source.tsql`](lang/source.tsql.js) (mit) — [upstream](https://github.com/beau-witter/language-tsql)
+* [ ] [`source.tsrx`](lang/source.tsrx.js) (mit) — [upstream](https://github.com/tsrx-org/tsrx)
 * [ ] [`source.tsv`](lang/source.tsv.js) (isc) — [upstream](https://github.com/Alhadis/language-dsv)
 * [ ] [`source.tsx`](lang/source.tsx.js) (mit) — [upstream](https://github.com/Microsoft/TypeScript-TmLanguage)
 * [ ] [`source.turing`](lang/source.turing.js) (isc) — [upstream](https://github.com/Alhadis/language-turing)
@@ -1611,6 +1641,7 @@ Changes should go to upstream repos and
 * [ ] [`source.txl`](lang/source.txl.js) (apache-2.0) — [upstream](https://github.com/MikeHoffert/Sublime-Text-TXL-syntax)
 * [ ] [`source.typst`](lang/source.typst.js) (apache-2.0) — [upstream](https://github.com/michidk/typst-grammar)
 * [ ] [`source.ucode`](lang/source.ucode.js) (mit) — [upstream](https://github.com/NoahBPeterson/ucode-lsp)
+* [ ] [`source.uiua`](lang/source.uiua.js) (mit) — [upstream](https://github.com/uiua-lang/uiua-vscode)
 * [ ] [`source.uplc`](lang/source.uplc.js) (apache-2.0) — [upstream](https://github.com/aiken-lang/vscode-aiken)
 * [ ] [`source.ur`](lang/source.ur.js) (mit)
 * [ ] [`source.v`](lang/source.v.js) (mit) — [upstream](https://github.com/0x9ef/vscode-vlang)
@@ -1622,11 +1653,13 @@ Changes should go to upstream repos and
 * [ ] [`source.velocity`](lang/source.velocity.js) (mit) — [upstream](https://github.com/animecyc/AtomLanguageVelocity)
 * [ ] [`source.vento`](lang/source.vento.js) (mit) — [upstream](https://github.com/ventojs/vscode-vento) — needs: `source.js`
 * [ ] [`source.verilog`](lang/source.verilog.js)
-* [ ] [`source.verse`](lang/source.verse.js) (mit) — [upstream](https://github.com/simnjs/verse-grammar)
+* [ ] [`source.verse`](lang/source.verse.js) (mit) — [upstream](https://github.com/simnJS/verse-grammar)
+* [ ] [`source.veryl`](lang/source.veryl.js) (apache-2.0) — [upstream](https://github.com/veryl-lang/veryl)
 * [ ] [`source.vespaSchema`](lang/source.vespaSchema.js) (apache-2.0) — [upstream](https://github.com/vespa-engine/vespa)
 * [ ] [`source.vhdl`](lang/source.vhdl.js) (mit) — [upstream](https://github.com/VHDL-LS/rust_hdl_vscode)
 * [ ] [`source.vhs`](lang/source.vhs.js) (mit) — [upstream](https://github.com/griimick/vscode-vhs)
 * [ ] [`source.vim-snippet`](lang/source.vim-snippet.js) (mit) — [upstream](https://github.com/Alhadis/language-viml)
+* [ ] [`source.vim9`](lang/source.vim9.js) (mit) — [upstream](https://github.com/DanBradbury/language-vim9)
 * [ ] [`source.viml`](lang/source.viml.js) (mit) — [upstream](https://github.com/Alhadis/language-viml)
 * [ ] [`source.vyper`](lang/source.vyper.js) (mit) — [upstream](https://github.com/davidhq/SublimeEthereum)
 * [ ] [`source.wavefront.mtl`](lang/source.wavefront.mtl.js) (isc) — [upstream](https://github.com/Alhadis/language-wavefront)
@@ -1634,6 +1667,7 @@ Changes should go to upstream repos and
 * [ ] [`source.wdl`](lang/source.wdl.js) (apache-2.0) — [upstream](https://github.com/stjude-rust-labs/sprocket-vscode)
 * [ ] [`source.webassembly`](lang/source.webassembly.js) (isc) — [upstream](https://github.com/Alhadis/language-webassembly)
 * [ ] [`source.webidl`](lang/source.webidl.js) (mit) — [upstream](https://github.com/andik/IDL-Syntax)
+* [ ] [`source.wesl`](lang/source.wesl.js) (mit) — [upstream](https://github.com/wgsl-analyzer/wgsl-analyzer) — needs: `source.wgsl`
 * [ ] [`source.wgetrc`](lang/source.wgetrc.js) (isc) — [upstream](https://github.com/Alhadis/language-etc) — needs: `etc`
 * [ ] [`source.wgsl`](lang/source.wgsl.js) (mit) — [upstream](https://github.com/wgsl-analyzer/wgsl-analyzer)
 * [ ] [`source.whiley`](lang/source.whiley.js) (apache-2.0) — [upstream](https://github.com/Whiley/WhileySyntaxBundle)
@@ -1698,16 +1732,18 @@ Changes should go to upstream repos and
 * [ ] [`text.html.jsp`](lang/text.html.jsp.js) — [upstream](https://github.com/textmate/java.tmbundle) — needs: `text.html.basic`
 * [ ] [`text.html.jte`](lang/text.html.jte.js) (apache-2.0) — [upstream](https://github.com/maj2c/jte-template-syntax-highlight) — needs: `source.java`, `text.html.basic`
 * [ ] [`text.html.liquid`](lang/text.html.liquid.js) (mit) — [upstream](https://github.com/Shopify/liquid-tm-grammar) — needs: `text.html.basic`
-* [ ] [`text.html.mako`](lang/text.html.mako.js) (mit) — needs: `text.html.basic`
+* [ ] [`text.html.mako`](lang/text.html.mako.js) (mit) — [upstream](https://github.com/marconi/mako-tmbundle) — needs: `text.html.basic`
 * [ ] [`text.html.markdown.source.gfm.apib`](lang/text.html.markdown.source.gfm.apib.js) (mit) — [upstream](https://github.com/apiaryio/api-blueprint-sublime-plugin) — needs: `source.js`, `text.html.markdown.source.gfm.mson`
 * [ ] [`text.html.markdown.source.gfm.mson`](lang/text.html.markdown.source.gfm.mson.js) (mit) — [upstream](https://github.com/apiaryio/api-blueprint-sublime-plugin)
 * [ ] [`text.html.mediawiki`](lang/text.html.mediawiki.js)
 * [ ] [`text.html.nunjucks`](lang/text.html.nunjucks.js) (mit) — needs: `source.nunjucks`, `text.html.basic`
+* [ ] [`text.html.pfm`](lang/text.html.pfm.js) (mit) — [upstream](https://github.com/pngwn/MDsveX) — needs: `source.css`, `source.ts`
 * [ ] [`text.html.php.blade`](lang/text.html.php.blade.js) (mit) — needs: `text.html.basic`
-* [ ] [`text.html.riot`](lang/text.html.riot.js) (mit)
+* [ ] [`text.html.riot`](lang/text.html.riot.js) (mit) — [upstream](https://github.com/riot/syntax-highlight)
 * [ ] [`text.html.slash`](lang/text.html.slash.js) (mit) — needs: `text.html.basic`
 * [ ] [`text.html.smarty`](lang/text.html.smarty.js) — needs: `text.html.basic`
 * [ ] [`text.html.soy`](lang/text.html.soy.js) (mit) — needs: `text.html.basic`
+* [ ] [`text.html.ss`](lang/text.html.ss.js) (bsd-3-clause) — [upstream](https://github.com/gorriecoe/atom-silverstripe) — needs: `text.html.basic`
 * [ ] [`text.html.statamic`](lang/text.html.statamic.js) (mit) — [upstream](https://github.com/Stillat/vscode-antlers-language-server) — needs: `text.html.basic`
 * [ ] [`text.html.twig`](lang/text.html.twig.js) (bsd-3-clause) — [upstream](https://github.com/Anomareh/PHP-Twig.tmbundle)
 * [ ] [`text.jade`](lang/text.jade.js) (mit) — needs: `source.js`, `text.html.basic`

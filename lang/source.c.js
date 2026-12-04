@@ -66,7 +66,12 @@ const grammar = {
         '\\b(alignas|_Alignas|alignof|_Alignof|const|constexpr|extern|register|restrict|static|thread_local|_Thread_local|volatile|inline)\\b',
       name: 'storage.modifier.c'
     },
-    {match: '\\[\\[(?!=)[^\\]]*\\]\\]', name: 'storage.modifier.attribute.c'},
+    {
+      begin: '\\[\\[(?!=)\\s*(?=[A-Za-z_])',
+      end: '\\]\\]',
+      name: 'constant.other.attribute.c',
+      patterns: [{include: '$base'}]
+    },
     {match: '\\bk[A-Z]\\w*\\b', name: 'constant.other.variable.mac-classic.c'},
     {
       match: '\\bg[A-Z]\\w*\\b',
@@ -183,7 +188,7 @@ const grammar = {
     {include: '#block'},
     {
       begin:
-        '(?x)\n    \t\t(?:  ^                                 # begin-of-line\n    \t\t  |  \n    \t\t     (?: (?= \\s )           (?<!else|new|return) (?<=\\w)      #  or word + space before name\n    \t\t       | (?= \\s*[A-Za-z_] ) (?<!&&)       (?<=[*&>])   #  or type modifier before name\n    \t\t     )\n    \t\t)\n    \t\t(\\s*) (?!(while|for|do|if|else|switch|catch|enumerate|return|sizeof|assert|[cr]?iterate|(?:::)?new|(?:::)?delete)\\s*\\()\n    \t\t(\n    \t\t\t(?: [A-Za-z_][A-Za-z0-9_]*+ | :: )++ |                  # actual name\n    \t\t\t(?: (?<=operator) (?: [-*&<>=+!]+ | \\(\\) | \\[\\] ) )  # if it is a C++ operator\n    \t\t)\n    \t\t \\s*(?=\\()',
+        '(?x)\n    \t\t(?:  ^                                 # begin-of-line\n    \t\t  |  \n    \t\t     (?: (?= \\s )           (?<!else|new|return) (?<=\\w)      #  or word + space before name\n    \t\t       | (?= \\s*[A-Za-z_] ) (?<!&&)       (?<=[*&>])   #  or type modifier before name\n    \t\t     )\n    \t\t)\n    \t\t(\\s*) (?!(while|for|do|if|else|switch|catch|enumerate|return|sizeof|assert|pre|post|contract_assert|[cr]?iterate|(?:::)?new|(?:::)?delete)\\s*\\()\n    \t\t(\n    \t\t\t(?: [A-Za-z_][A-Za-z0-9_]*+ | :: )++ |                  # actual name\n    \t\t\t(?: (?<=operator) (?: [-*&<>=+!]+ | \\(\\) | \\[\\] ) )  # if it is a C++ operator\n    \t\t)\n    \t\t \\s*(?=\\()',
       beginCaptures: {
         1: {name: 'punctuation.whitespace.function.leading.c'},
         3: {name: 'entity.name.function.c'},
@@ -198,6 +203,7 @@ const grammar = {
           match: '\\b(const|constexpr|final|override|noexcept)\\b',
           name: 'storage.modifier.$1.c++'
         },
+        {match: '\\b(pre|post)(?=\\s*\\()', name: 'keyword.control.c++'},
         {include: '#block'}
       ]
     }
@@ -252,7 +258,7 @@ const grammar = {
         3: {name: 'punctuation.definition.parameters.c'}
       },
       match:
-        '(?x) (?: (?= \\s )  (?:(?<=else|new|return) | (?<!\\w)) (\\s+))?\n\t\t\t(\\b \n\t\t\t\t(?!(while|for|do|if|else|switch|catch|enumerate|return|sizeof|assert|[cr]?iterate|(?:::)?new|(?:::)?delete)\\s*\\()(?:(?!NS)[A-Za-z_][A-Za-z0-9_]*+\\b | :: )++                  # actual name\n\t\t\t)\n\t\t\t \\s*(\\()',
+        '(?x) (?: (?= \\s )  (?:(?<=else|new|return) | (?<!\\w)) (\\s+))?\n\t\t\t(\\b \n\t\t\t\t(?!(while|for|do|if|else|switch|catch|enumerate|return|sizeof|assert|pre|post|contract_assert|[cr]?iterate|(?:::)?new|(?:::)?delete)\\s*\\()(?:(?!NS)[A-Za-z_][A-Za-z0-9_]*+\\b | :: )++                  # actual name\n\t\t\t)\n\t\t\t \\s*(\\()',
       name: 'meta.function-call.c'
     },
     comments: {

@@ -128,7 +128,6 @@ const grammar = {
       end: '(?=.)',
       patterns: [
         {include: '#graphql-comment'},
-        {include: '#graphql-block-string-value'},
         {include: '#graphql-description-singleline'},
         {include: '#graphql-arguments'},
         {include: '#literal-quasi-embedded'},
@@ -489,7 +488,7 @@ const grammar = {
     'graphql-type-definition': {
       begin: '\\s*([_A-Za-z][_0-9A-Za-z]*)(?=\\s*\\(|:)',
       beginCaptures: {1: {name: 'variable.graphql'}},
-      end: '(?=\\s*(([_A-Za-z][_0-9A-Za-z]*)\\s*(\\(|:)|(})))|\\s*(,)',
+      end: '(?=\\s*(([_A-Za-z][_0-9A-Za-z]*)\\s*(\\(|:)|(})))|\\s*(,)|(?=\\s*")',
       endCaptures: {5: {name: 'punctuation.comma.graphql'}},
       patterns: [
         {include: '#graphql-comment'},
@@ -619,16 +618,15 @@ const grammar = {
       ]
     },
     'graphql-variable-assignment': {
-      applyEndPatternLast: true,
-      begin: '\\s(=)',
+      begin: '\\s*(=)',
       beginCaptures: {1: {name: 'punctuation.assignment.graphql'}},
-      end: '(?=[\n,)])',
+      end: '(?=[\n,)])|(?<=[_0-9A-Za-z"])|(?<=\\])|(?<=})',
       patterns: [{include: '#graphql-value'}]
     },
     'graphql-variable-definition': {
       begin: '\\s*(\\$?[_A-Za-z][_0-9A-Za-z]*)(?=\\s*\\(|:)',
       beginCaptures: {1: {name: 'variable.parameter.graphql'}},
-      end: '(?=\\s*((\\$?[_A-Za-z][_0-9A-Za-z]*)\\s*(\\(|:)|(}|\\))))|\\s*(,)',
+      end: '(?=\\s*((\\$?[_A-Za-z][_0-9A-Za-z]*)\\s*(\\(|:)|(}|\\))))|\\s*(,)|(?=\\s*")',
       endCaptures: {5: {name: 'punctuation.comma.graphql'}},
       name: 'meta.variables.graphql',
       patterns: [

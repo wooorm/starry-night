@@ -12,755 +12,310 @@ const grammar = {
   extensions: ['.mbt'],
   names: ['moonbit'],
   patterns: [
-    {include: '#doccomment'},
-    {include: '#linecomment'},
-    {include: '#regexliteral'},
-    {include: '#bytes'},
-    {include: '#string-double'},
-    {include: '#string-single'},
-    {include: '#multilineinterp'},
-    {include: '#multilinestring'},
-    {include: '#attributename'},
-    {include: '#type-annotation-var'},
-    {include: '#type-annotation-return'},
-    {include: '#object-method-key'},
-    {include: '#ternary-expression'},
-    {include: '#fn-definition'},
-    {include: '#let-destructure'},
-    {include: '#const-destructure'},
-    {include: '#as-typekw'},
-    {include: '#dotint'},
-    {include: '#float'},
-    {include: '#double'},
-    {include: '#int'},
-    {include: '#scope-keyword-operator-expression-as'},
-    {include: '#scope-keyword-operator-expression-is'},
-    {include: '#scope-keyword-operator-expression-not'},
-    {include: '#tryquestion'},
-    {include: '#trybang'},
-    {include: '#lexmatchquestion'},
-    {include: '#scope-keyword-control-flow'},
-    {include: '#scope-keyword-control-conditional'},
-    {include: '#scope-keyword-control-loop-for'},
-    {include: '#scope-keyword-control-loop-in'},
-    {include: '#scope-keyword-control-loop-loop'},
-    {include: '#scope-keyword-control-loop-while'},
-    {include: '#scope-keyword-control-loop-break'},
-    {include: '#scope-keyword-control-loop-continue'},
-    {include: '#scope-keyword-control-exception'},
-    {include: '#scope-keyword-control-import'},
-    {include: '#scope-keyword-control-proof'},
-    {include: '#uident'},
-    {include: '#prooflabel'},
-    {include: '#scope-keyword-other'},
-    {include: '#scope-storage-modifier'},
-    {include: '#scope-storage-modifier-accessibility'},
-    {include: '#scope-storage-type-function'},
-    {include: '#moonbit-impl-header'},
-    {include: '#scope-storage-type'},
-    {include: '#scope-storage-type-function-arrow'},
-    {include: '#scope-constant-language-boolean-true'},
-    {include: '#scope-constant-language-boolean-false'},
-    {include: '#method-call'},
-    {include: '#known-property-access'},
-    {include: '#property-access'},
-    {include: '#forall'},
-    {include: '#exists'},
-    {include: '#implies'},
-    {include: '#operator-overrides'},
-    {include: '#operators'},
-    {include: '#scope-punctuation-accessor'},
-    {include: '#scope-punctuation-separator-colon'},
-    {include: '#scope-punctuation-bracket-square'},
-    {include: '#scope-punctuation-separator-comma'},
-    {include: '#scope-punctuation-bracket-round'},
-    {include: '#scope-punctuation-bracket-curly'},
-    {include: '#scope-punctuation-terminator-statement'},
-    {include: '#punctuation'},
-    {include: '#function-call'},
-    {include: '#ident'},
-    {include: '#packagename'},
-    {include: '#byte'},
-    {include: '#char'}
+    {
+      begin: '\\A---[ \\t]*$',
+      captures: {0: {name: 'punctuation.definition.frontmatter.moonbit'}},
+      end: '^---[ \\t]*$',
+      name: 'meta.frontmatter.moonbit',
+      patterns: [
+        {match: '\\*', name: 'keyword.operator.import-all.moonbit'},
+        {include: 'source.moonbit.config'}
+      ]
+    },
+    {match: '^\\s*package\\b(?=\\s*")', name: 'keyword.moonbit'},
+    {include: '#strings'},
+    {include: '#comments'},
+    {include: '#constants'},
+    {include: '#keywords'},
+    {include: '#functions'},
+    {include: '#support'},
+    {include: '#attribute'},
+    {include: '#types'},
+    {include: '#modules'},
+    {include: '#variables'}
   ],
   repository: {
-    'as-typekw': {
-      begin: '\\b(as)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$)',
-      beginCaptures: {1: {name: 'keyword.operator.expression.as.moonbit'}},
-      end: '(?=[)}{\\],;=>]|\\b(?:as|if|else|match|guard|lexmatch|for|while|loop|in|break|continue|return|raise|throw|defer|try|catch|import|using|fn|predicate|lemma|let|letrec|const|type|struct|enum|enumview|extenum|trait|impl|typealias|traitalias|fnalias|suberror|test|pub|priv|readonly|extern|mut|async|declare|noraise|nobreak|proof_assert|proof_let|is|not)\\b)',
-      name: 'meta.type.as.moonbit',
-      patterns: [{include: '#type-inner'}]
-    },
-    attributename: {
-      match: '#[a-zA-Z_][a-zA-Z0-9_]*(?:\\.[a-zA-Z_][a-zA-Z0-9_]*)?',
-      name: 'entity.name.function.decorator.moonbit'
-    },
-    'bind-default': {
-      begin: '(=)',
-      beginCaptures: {1: {name: 'keyword.operator.assignment.moonbit'}},
-      end: '(?=[,}\\])])',
-      patterns: [{include: '$self'}]
-    },
-    byte: {
-      match:
-        "b'(?:\\\\(?:['\"\\\\nrtbf/ ]|x[0-9a-fA-F]{2}|o[0-3][0-7]{2}|u[0-9a-fA-F]{4}|u\\{[0-9a-fA-F]+\\}|.)|[^\\\\'\\n])+'",
-      name: 'constant.character.byte.moonbit'
-    },
-    bytes: {
-      match:
-        'b"(?:[^"\\\\\\n]|\\\\(?:[\'"\\\\nrtbf/ ]|x[0-9a-fA-F]{2}|o[0-3][0-7]{2}|u[0-9a-fA-F]{4}|u\\{[0-9a-fA-F]+\\}|.))*"',
-      name: 'string.quoted.double.bytes.moonbit'
-    },
-    char: {
-      match:
-        "'(?:\\\\(?:['\"\\\\nrtbf/ ]|x[0-9a-fA-F]{2}|o[0-3][0-7]{2}|u[0-9a-fA-F]{4}|u\\{[0-9a-fA-F]+\\}|.)|[^\\\\'\\n])+'",
-      name: 'constant.character.moonbit'
-    },
-    'const-bind-array': {
-      begin: '\\[',
-      beginCaptures: {
-        0: {name: 'punctuation.definition.binding-pattern.array.moonbit'}
-      },
-      end: '\\]',
-      endCaptures: {
-        0: {name: 'punctuation.definition.binding-pattern.array.moonbit'}
-      },
-      patterns: [{include: '#const-bind-elem'}]
-    },
-    'const-bind-elem': {
+    attribute: {
       patterns: [
-        {match: '(\\.\\.\\.)', name: 'keyword.operator.rest.moonbit'},
-        {include: '#bind-default'},
-        {include: '#const-bind-object'},
-        {include: '#const-bind-array'},
-        {name: 'variable.other.constant.moonbit'},
-        {match: ',', name: 'punctuation.separator.comma.moonbit'}
-      ]
-    },
-    'const-bind-object': {
-      begin: '\\{',
-      beginCaptures: {
-        0: {name: 'punctuation.definition.binding-pattern.object.moonbit'}
-      },
-      end: '\\}',
-      endCaptures: {
-        0: {name: 'punctuation.definition.binding-pattern.object.moonbit'}
-      },
-      patterns: [{include: '#const-bind-prop'}]
-    },
-    'const-bind-prop': {
-      patterns: [
-        {match: '(\\.\\.\\.)', name: 'keyword.operator.rest.moonbit'},
         {
           captures: {
-            1: {name: 'variable.object.property.moonbit'},
-            3: {name: 'punctuation.destructuring.moonbit'}
-          }
-        },
-        {include: '#bind-default'},
-        {include: '#const-bind-object'},
-        {include: '#const-bind-array'},
-        {name: 'variable.other.constant.moonbit'},
-        {match: ',', name: 'punctuation.separator.comma.moonbit'}
-      ]
-    },
-    'const-destructure': {
-      begin: '\\b(const)\\s+(?=[{\\[])',
-      beginCaptures: {1: {name: 'storage.type.moonbit'}},
-      end: '(?<=[}\\]])',
-      patterns: [{include: '#mut-bind-object'}, {include: '#mut-bind-array'}]
-    },
-    doccomment: {
-      match: '\\/\\/\\/[^\\n]*',
-      name: 'comment.line.documentation.moonbit'
-    },
-    dotint: {
-      match: '\\.[0-9]+',
-      name: 'constant.numeric.integer.tuple-index.moonbit'
-    },
-    double: {
-      match:
-        '(?:0[xX][0-9a-fA-F][0-9a-fA-F_]*\\.[0-9a-fA-F_]*(?:[pP][+-]?[0-9][0-9_]*)?(?!\\.)|[0-9][0-9_]*\\.[0-9_]*(?:[eE][+-]?[0-9][0-9_]*)?(?!\\.))',
-      name: 'constant.numeric.double.moonbit'
-    },
-    exists: {match: '∃', name: 'keyword.operator.quantifier.moonbit'},
-    'expr-scope-keyword-control-flow': {
-      match: '\\b(raise|throw|return)\\b',
-      name: 'keyword.control.flow.moonbit'
-    },
-    'expr-scope-storage-modifier': {
-      match: '\\b(async)\\b',
-      name: 'storage.modifier.moonbit'
-    },
-    'expr-scope-storage-modifier-accessibility': {
-      match:
-        '\\b(noraise|nobreak)\\b(?=\\s+(?:\\.\\.\\.|[[:alpha:]_\\[*#{"\'0-9]))',
-      name: 'storage.modifier.moonbit'
-    },
-    expression: {
-      patterns: [
-        {include: '#doccomment'},
-        {include: '#linecomment'},
-        {include: '#regexliteral'},
-        {include: '#bytes'},
-        {include: '#string-double'},
-        {include: '#string-single'},
-        {include: '#multilineinterp'},
-        {include: '#multilinestring'},
-        {include: '#attributename'},
-        {include: '#type-annotation-return'},
-        {include: '#object-method-key'},
-        {include: '#ternary-expression'},
-        {include: '#fn-definition'},
-        {include: '#as-typekw'},
-        {include: '#dotint'},
-        {include: '#float'},
-        {include: '#double'},
-        {include: '#int'},
-        {include: '#scope-keyword-operator-expression-as'},
-        {include: '#scope-keyword-operator-expression-is'},
-        {include: '#scope-keyword-operator-expression-not'},
-        {include: '#tryquestion'},
-        {include: '#trybang'},
-        {include: '#lexmatchquestion'},
-        {include: '#expr-scope-keyword-control-flow'},
-        {include: '#scope-keyword-control-conditional'},
-        {include: '#scope-keyword-control-loop-for'},
-        {include: '#scope-keyword-control-loop-in'},
-        {include: '#scope-keyword-control-loop-loop'},
-        {include: '#scope-keyword-control-loop-while'},
-        {include: '#scope-keyword-control-loop-break'},
-        {include: '#scope-keyword-control-loop-continue'},
-        {include: '#scope-keyword-control-exception'},
-        {include: '#uident'},
-        {include: '#prooflabel'},
-        {include: '#scope-keyword-other'},
-        {include: '#expr-scope-storage-modifier'},
-        {include: '#expr-scope-storage-modifier-accessibility'},
-        {include: '#scope-storage-type-function'},
-        {include: '#scope-storage-type-function-arrow'},
-        {include: '#scope-constant-language-boolean-true'},
-        {include: '#scope-constant-language-boolean-false'},
-        {include: '#method-call'},
-        {include: '#known-property-access'},
-        {include: '#property-access'},
-        {include: '#forall'},
-        {include: '#exists'},
-        {include: '#implies'},
-        {include: '#operator-overrides'},
-        {include: '#operators'},
-        {include: '#scope-punctuation-accessor'},
-        {include: '#scope-punctuation-separator-colon'},
-        {include: '#scope-punctuation-bracket-square'},
-        {include: '#scope-punctuation-separator-comma'},
-        {include: '#scope-punctuation-bracket-round'},
-        {include: '#scope-punctuation-bracket-curly'},
-        {include: '#scope-punctuation-terminator-statement'},
-        {include: '#punctuation'},
-        {include: '#function-call'},
-        {include: '#ident'},
-        {include: '#packagename'},
-        {include: '#byte'},
-        {include: '#char'}
-      ]
-    },
-    float: {
-      match:
-        '(?:0[xX][0-9a-fA-F][0-9a-fA-F_]*\\.[0-9a-fA-F_]*[pP][+-]?[0-9][0-9_]*F|[0-9][0-9_]*\\.[0-9_]*(?:[eE][+-]?[0-9][0-9_]*)?F)',
-      name: 'constant.numeric.float.moonbit'
-    },
-    'fn-definition': {
-      captures: {
-        1: {name: 'storage.type.function.moonbit'},
-        2: {name: 'entity.name.function.moonbit'}
-      }
-    },
-    forall: {match: '∀', name: 'keyword.operator.quantifier.moonbit'},
-    'function-call': {captures: {1: {name: 'entity.name.function.moonbit'}}},
-    ident: {name: 'variable.other.readwrite.moonbit'},
-    implies: {match: '→', name: 'keyword.operator.logical.implication.moonbit'},
-    int: {
-      match:
-        '(?:0[xX][0-9a-fA-F][0-9a-fA-F_]*|0[oO][0-7][0-7_]*|0[bB][01][01_]*|[0-9][0-9_]*)(?:UL|U|L|N)?',
-      name: 'constant.numeric.integer.moonbit'
-    },
-    'known-property-access': {
-      captures: {
-        1: {name: 'punctuation.accessor.moonbit'},
-        2: {name: 'keyword.operator.range.moonbit'}
-      },
-      match: '(?<=[\\w\\]\\)])(\\.)\\s*(\\.|\\.=|\\.<|\\.<=|\\.\\.)\\b'
-    },
-    'let-destructure': {
-      begin: '\\b(let)\\s+(?=[{\\[])',
-      beginCaptures: {1: {name: 'storage.type.moonbit'}},
-      end: '(?<=[}\\]])',
-      patterns: [{include: '#mut-bind-object'}, {include: '#mut-bind-array'}]
-    },
-    lexmatchquestion: {
-      match: 'lexmatch\\?',
-      name: 'keyword.control.conditional.moonbit'
-    },
-    linecomment: {
-      match: '\\/\\/[^\\n]*',
-      name: 'comment.line.double-slash.moonbit'
-    },
-    'method-call': {
-      captures: {
-        1: {name: 'punctuation.accessor.moonbit'},
-        2: {name: 'entity.name.function.moonbit'}
-      }
-    },
-    'moonbit-impl-header': {
-      begin: '\\b(impl)\\b',
-      beginCaptures: {1: {name: 'storage.type.moonbit'}},
-      end: '(?=\\bwith\\b|[;{]|$)',
-      name: 'meta.impl.header.moonbit',
-      patterns: [
-        {match: '\\b(for)\\b', name: 'keyword.other.impl.moonbit'},
-        {include: '#type-inner'},
-        {include: '$self'}
-      ]
-    },
-    'moonbit-interpolation-braces': {
-      begin: '\\{',
-      beginCaptures: {0: {name: 'punctuation.definition.block.moonbit'}},
-      end: '\\}',
-      endCaptures: {0: {name: 'punctuation.definition.block.moonbit'}},
-      patterns: [{include: '#moonbit-interpolation-braces'}, {include: '$self'}]
-    },
-    multilineinterp: {
-      begin: '\\$\\|',
-      beginCaptures: {
-        0: {
-          name: 'string.quoted.other.multiline.interpolated.moonbit punctuation.definition.string.begin.moonbit'
-        }
-      },
-      end: '$',
-      patterns: [
-        {
-          begin: '\\\\\\{',
-          beginCaptures: {
-            0: {
-              name: 'punctuation.definition.template-expression.begin.moonbit'
+            1: {name: 'keyword.control.directive'},
+            2: {
+              patterns: [
+                {include: '#strings'},
+                {match: '[a-zA-Z0-9_. ]+', name: 'entity.name.tag'},
+                {match: '=', name: 'keyword.operator.attribute.moonbit'}
+              ]
             }
           },
-          end: '\\}',
-          endCaptures: {
-            0: {name: 'punctuation.definition.template-expression.end.moonbit'}
-          },
-          name: 'meta.embedded.expression.moonbit',
-          patterns: [
-            {include: '#moonbit-interpolation-braces'},
-            {include: '$self'}
-          ]
-        },
-        {
-          match: '(?:\\\\(?!\\{)|[^\\\\\\n])+',
-          name: 'string.quoted.other.multiline.interpolated.moonbit'
+          match: '(#[a-z][A-Za-z0-9_. ]*)(.*)'
         }
       ]
     },
-    multilinestring: {
-      match: '#\\|[^\\n]*',
-      name: 'string.quoted.other.multiline.moonbit'
-    },
-    'mut-bind-array': {
-      begin: '\\[',
-      beginCaptures: {
-        0: {name: 'punctuation.definition.binding-pattern.array.moonbit'}
-      },
-      end: '\\]',
-      endCaptures: {
-        0: {name: 'punctuation.definition.binding-pattern.array.moonbit'}
-      },
-      patterns: [{include: '#mut-bind-elem'}]
-    },
-    'mut-bind-elem': {
+    comments: {
       patterns: [
-        {match: '(\\.\\.\\.)', name: 'keyword.operator.rest.moonbit'},
-        {include: '#bind-default'},
-        {include: '#mut-bind-object'},
-        {include: '#mut-bind-array'},
-        {name: 'variable.other.readwrite.moonbit'},
-        {match: ',', name: 'punctuation.separator.comma.moonbit'}
+        {match: '//[^/].*', name: 'comment.line'},
+        {
+          begin: '///',
+          name: 'comment.block.documentation.moonbit',
+          patterns: [
+            {
+              begin:
+                '(^|\\G)(\\s*)(\\`{3,}|~{3,})\\s*(?i:(mbt\\s+test|mbt\\s+test(async)|mbt|moonbit\\s+test|moonbit\\s+test(async)|moonbit|)(\\s+[^`~]*)?$)',
+              beginCaptures: {
+                3: {name: 'punctuation.definition.markdown'},
+                5: {name: 'fenced_code.block.language'},
+                6: {name: 'fenced_code.block.language.attributes'}
+              },
+              end: '(^|\\G)(\\2|\\s{0,3})(\\3)\\s*$',
+              endCaptures: {3: {name: 'punctuation.definition.markdown'}},
+              name: 'markup.fenced_code.block.markdown',
+              patterns: [
+                {
+                  begin: '(^|\\G)(\\s*)(.*)',
+                  contentName: 'meta.embedded.block.moonbit',
+                  patterns: [{include: '$self'}],
+                  while: '(^|\\G)(?!\\s*([`~]{3,})\\s*$)'
+                }
+              ]
+            }
+          ],
+          while: '///'
+        }
       ]
     },
-    'mut-bind-object': {
-      begin: '\\{',
-      beginCaptures: {
-        0: {name: 'punctuation.definition.binding-pattern.object.moonbit'}
-      },
-      end: '\\}',
-      endCaptures: {
-        0: {name: 'punctuation.definition.binding-pattern.object.moonbit'}
-      },
-      patterns: [{include: '#mut-bind-prop'}]
-    },
-    'mut-bind-prop': {
+    constants: {
       patterns: [
-        {match: '(\\.\\.\\.)', name: 'keyword.operator.rest.moonbit'},
+        {
+          match: '\\b\\d(\\d|_)*(?!\\.)((U)?(L)?|N?)\\b',
+          name: 'constant.numeric.moonbit'
+        },
+        {match: '(?<=\\.)\\d((?=\\.)|\\b)', name: 'constant.numeric.moonbit'},
+        {match: '\\b\\d+(?=\\.\\.)', name: 'constant.numeric.moonbit'},
+        {
+          match: '\\b\\d[\\d_]*\\.[\\d_]*([Ee][+-]?\\d[\\d_]*\\b)?',
+          name: 'constant.numeric.moonbit'
+        },
+        {
+          match: '\\b0[Oo][0-7][0-7]*((U)?(L)?|N?)\\b',
+          name: 'constant.numeric.moonbit'
+        },
+        {
+          match:
+            '\\b0[Xx][\\dAaBbCcDdEeFf][\\dAaBbCcDdEeFf_]*((U|L|UL|N)\\b|\\.[\\da-fA-F_]*([Pp][+-]?[\\da-fA-F_]+\\b)?)?',
+          name: 'constant.numeric.moonbit'
+        },
+        {match: '\\b(true|false)\\b', name: 'constant.language.moonbit'}
+      ]
+    },
+    escape: {
+      patterns: [
+        {
+          match: '\\\\[0\\\\tnrb"\']',
+          name: 'constant.character.escape.moonbit'
+        },
+        {
+          match: '\\\\x[0-9a-fA-F]{2}',
+          name: 'constant.character.escape.moonbit'
+        },
+        {
+          match: '\\\\o[0-3][0-7]{2}',
+          name: 'constant.character.escape.moonbit'
+        },
+        {
+          match: '\\\\u[0-9a-fA-F]{4}',
+          name: 'constant.character.escape.unicode.moonbit'
+        },
+        {
+          match: '\\\\u{[0-9a-fA-F]*}',
+          name: 'constant.character.escape.unicode.moonbit'
+        }
+      ]
+    },
+    functions: {
+      patterns: [
+        {
+          begin: '\\b(fn)\\s*\\[',
+          beginCaptures: {1: {name: 'keyword.moonbit'}},
+          end: '\\]\\s*(?:([A-Z][A-Za-z0-9_]*)::)?([a-z_][A-Za-z0-9_]*)?',
+          endCaptures: {
+            1: {name: 'entity.name.type.moonbit'},
+            2: {name: 'entity.name.function.moonbit'}
+          },
+          patterns: [{include: '#type-parameter-brackets'}, {include: '$self'}]
+        },
         {
           captures: {
-            1: {name: 'variable.object.property.moonbit'},
-            3: {name: 'punctuation.destructuring.moonbit'}
-          }
+            1: {name: 'keyword.moonbit'},
+            2: {name: 'entity.name.type.moonbit'},
+            3: {name: 'entity.name.function.moonbit'}
+          },
+          match:
+            '\\b(fn)\\b\\s*(?:([A-Z][A-Za-z0-9_]*)::)?([a-z0-9_][A-Za-z0-9_]*)?\\b'
         },
-        {include: '#bind-default'},
-        {include: '#mut-bind-object'},
-        {include: '#mut-bind-array'},
-        {name: 'variable.other.readwrite.moonbit'},
-        {match: ',', name: 'punctuation.separator.comma.moonbit'}
+        {
+          begin:
+            '(?!\\bfn\\s+)(?:\\.|::)?([a-z0-9_][A-Za-z0-9_]*(\\!|\\?|\\!\\!)?)\\s*(\\()',
+          beginCaptures: {
+            1: {name: 'entity.name.function.moonbit'},
+            2: {name: 'punctuation.brackets.round.moonbit'}
+          },
+          end: '\\)',
+          endCaptures: {0: {name: 'punctuation.brackets.round.moonbit'}},
+          name: 'meta.function.call.moonbit',
+          patterns: [
+            {include: '#comments'},
+            {include: '#constants'},
+            {include: '#keywords'},
+            {include: '#functions'},
+            {include: '#support'},
+            {include: '#types'},
+            {include: '#modules'},
+            {include: '#strings'},
+            {include: '#variables'}
+          ]
+        }
       ]
     },
-    'object-method-key': {
-      captures: {1: {name: 'entity.name.function.moonbit'}}
-    },
-    'operator-overrides': {
-      captures: {
-        1: {name: 'keyword.operator.range.moonbit'},
-        10: {name: 'keyword.operator.assignment.moonbit'},
-        11: {name: 'keyword.operator.assignment.moonbit'},
-        12: {name: 'keyword.operator.assignment.moonbit'},
-        13: {name: 'keyword.operator.assignment.moonbit'},
-        14: {name: 'keyword.operator.pipe.moonbit'},
-        15: {name: 'keyword.operator.pipe.moonbit'},
-        16: {name: 'keyword.operator.logical.moonbit'},
-        17: {name: 'keyword.operator.logical.moonbit'},
-        18: {name: 'keyword.operator.comparison.moonbit'},
-        19: {name: 'keyword.operator.comparison.moonbit'},
-        2: {name: 'keyword.operator.range.moonbit'},
-        20: {name: 'keyword.operator.comparison.moonbit'},
-        21: {name: 'keyword.operator.comparison.moonbit'},
-        22: {name: 'keyword.operator.bitwise.moonbit'},
-        23: {name: 'keyword.operator.bitwise.moonbit'},
-        24: {name: 'keyword.operator.bitwise.moonbit'},
-        25: {name: 'keyword.operator.arithmetic.moonbit'},
-        26: {name: 'keyword.operator.assignment.moonbit'},
-        27: {name: 'keyword.operator.arithmetic.moonbit'},
-        28: {name: 'keyword.operator.bitwise.moonbit'},
-        29: {name: 'keyword.operator.bitwise.moonbit'},
-        3: {name: 'keyword.operator.range.moonbit'},
-        30: {name: 'keyword.operator.comparison.moonbit'},
-        31: {name: 'keyword.operator.comparison.moonbit'},
-        32: {name: 'keyword.operator.arithmetic.moonbit'},
-        33: {name: 'keyword.operator.arithmetic.moonbit'},
-        34: {name: 'keyword.operator.arithmetic.moonbit'},
-        4: {name: 'keyword.operator.range.moonbit'},
-        5: {name: 'keyword.operator.range.moonbit'},
-        6: {name: 'keyword.operator.range.moonbit'},
-        7: {name: 'keyword.operator.range.moonbit'},
-        8: {name: 'keyword.operator.comparison.moonbit'},
-        9: {name: 'keyword.operator.assignment.moonbit'}
-      },
-      match:
-        '(\\.\\.<=)|(>=\\.\\.)|(\\.\\.\\.)|(\\.\\.<)|(\\.\\.=)|(>\\.\\.)|(\\.\\.)|(=~)|(\\+=)|(-=)|(\\*=)|(/=)|(%=)|(\\|>)|(<\\|)|(\\|\\|)|(&&)|(==)|(!=)|(<=)|(>=)|(<<)|(>>)|(&)|(\\+)|(=)|(-)|(\\|)|(\\^)|(<)|(>)|(\\*)|(/)|(%)'
-    },
-    operators: {match: '!', name: 'keyword.operator.moonbit'},
-    packagename: {name: 'entity.name.namespace.moonbit'},
-    prooflabel: {
-      match:
-        'proof_(?:require|ensure|invariant|yield|decrease|reasoning|axiomatized)(?=\\s*:)',
-      name: 'keyword.other.proof-label.moonbit'
-    },
-    'property-access': {
-      captures: {
-        1: {name: 'punctuation.accessor.moonbit'},
-        2: {name: 'variable.other.property.moonbit'}
-      }
-    },
-    punctuation: {match: '<\\+|<\\?|\\?|~', name: 'punctuation.moonbit'},
-    regexliteral: {
-      begin: '(re)(")',
-      beginCaptures: {
-        1: {name: 'string.regexp.moonbit'},
-        2: {
-          name: 'string.regexp.moonbit punctuation.definition.string.begin.moonbit'
-        }
-      },
-      end: '"|$',
-      endCaptures: {
-        0: {
-          name: 'string.regexp.moonbit punctuation.definition.string.end.moonbit'
-        }
-      },
+    interpolation: {
       patterns: [
         {
-          begin: '\\\\\\{',
+          begin: '\\\\{',
           beginCaptures: {
-            0: {
-              name: 'punctuation.definition.template-expression.begin.moonbit'
-            }
+            0: {name: 'punctuation.section.embedded.begin.moonbit'}
           },
-          end: '\\}',
-          endCaptures: {
-            0: {name: 'punctuation.definition.template-expression.end.moonbit'}
+          contentName: 'source.moonbit',
+          end: '}',
+          endCaptures: {0: {name: 'punctuation.section.embedded.end.moonbit'}},
+          name: 'meta.embedded.line.moonbit',
+          patterns: [{include: '#interpolation-braces'}, {include: '$self'}]
+        }
+      ]
+    },
+    'interpolation-braces': {
+      patterns: [
+        {
+          begin: '{',
+          end: '}',
+          patterns: [{include: '#interpolation-braces'}, {include: '$self'}]
+        }
+      ]
+    },
+    keywords: {
+      patterns: [
+        {match: '\\b(async)\\b', name: 'keyword.control.moonbit.async'},
+        {
+          match:
+            '\\b(guard|if|while|break|continue|return|try|catch|raise|noraise|nocancel|nobreak|match|lexmatch|lexscan|using|else|as|in|is|loop|for|async|defer|errdefer)\\b',
+          name: 'keyword.control.moonbit'
+        },
+        {
+          match:
+            '\\b(type!|(type|let|const|enum|extenum|struct|import|trait|derive|test|impl|with|recur|suberror|letrec|and|where|declare)\\b)',
+          name: 'keyword.moonbit'
+        },
+        {
+          match: '\\b(mut|pub|priv|readonly|extern)\\b',
+          name: 'storage.modifier.moonbit'
+        },
+        {match: '->', name: 'storage.type.function.arrow.moonbit'},
+        {match: '=>', name: 'storage.type.function.arrow.moonbit'},
+        {match: '\\|>', name: 'keyword.operator.other.moonbit'},
+        {
+          match: '(==|!=|>=|<=|(?<!-)(?<!\\|)>(?!>)|<(?!<))',
+          name: 'keyword.operator.comparison.moonbit'
+        },
+        {match: '=', name: 'keyword.operator.assignment.moonbit'},
+        {match: '(!|&&|\\|\\|)', name: 'keyword.operator.logical.moonbit'},
+        {match: '\\[\\||\\|\\]', name: 'punctuation.brackets.iterator.moonbit'},
+        {
+          match: '(\\|(?!\\|)(?!>)|&(?!&)|\\^|<<|>>)',
+          name: 'keyword.operator.bitwise.moonbit'
+        },
+        {match: '(\\+|-(?!>)|\\*|%|/)', name: 'keyword.operator.math.moonbit'}
+      ]
+    },
+    modules: {
+      patterns: [
+        {
+          match: '@[A-Za-z][A-Za-z0-9_/-]*',
+          name: 'entity.name.namespace.moonbit'
+        }
+      ]
+    },
+    strings: {
+      patterns: [
+        {
+          captures: {1: {name: 'keyword.operator.other.moonbit'}},
+          match: '(#\\|).*',
+          name: 'string.line'
+        },
+        {
+          captures: {
+            1: {name: 'keyword.operator.other.moonbit'},
+            2: {patterns: [{include: '#escape'}, {include: '#interpolation'}]}
           },
-          name: 'meta.embedded.expression.moonbit',
+          match: '(\\$\\|)(.*)',
+          name: 'string.line'
+        },
+        {
+          begin: "'",
+          end: "'",
+          name: 'string.quoted.single.moonbit',
+          patterns: [{include: '#escape'}]
+        },
+        {
+          begin: '\\breb?"',
+          end: '"|$',
+          name: 'string.regexp.moonbit',
           patterns: [
-            {include: '#moonbit-interpolation-braces'},
-            {include: '$self'}
+            {include: '#interpolation'},
+            {match: '\\\\.', name: 'constant.character.escape.moonbit'}
           ]
         },
         {
-          match:
-            '\\\\(?:[\'"\\\\nrtbf/ ]|x[0-9a-fA-F]{2}|o[0-3][0-7]{2}|u[0-9a-fA-F]{4}|u\\{[0-9a-fA-F]+\\}|.)',
-          name: 'constant.character.escape.moonbit'
-        },
-        {match: '(?:\\\\(?!\\{)|[^"\\\\])+', name: 'string.regexp.moonbit'}
-      ]
-    },
-    'scope-constant-language-boolean-false': {
-      match: '\\b(false)\\b',
-      name: 'constant.language.boolean.false.moonbit'
-    },
-    'scope-constant-language-boolean-true': {
-      match: '\\b(true)\\b',
-      name: 'constant.language.boolean.true.moonbit'
-    },
-    'scope-keyword-control-conditional': {
-      match: '\\b(if|else|guard|match|lexmatch)\\b',
-      name: 'keyword.control.conditional.moonbit'
-    },
-    'scope-keyword-control-exception': {
-      match: '\\b(try|catch)\\b',
-      name: 'keyword.control.exception.moonbit'
-    },
-    'scope-keyword-control-flow': {
-      match: '\\b(raise|throw|return|defer)\\b',
-      name: 'keyword.control.flow.moonbit'
-    },
-    'scope-keyword-control-import': {
-      match: '\\b(import|using)\\b',
-      name: 'keyword.control.import.moonbit'
-    },
-    'scope-keyword-control-loop-break': {
-      match:
-        '\\b(break)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$|\\s*[({\\["])',
-      name: 'keyword.control.loop.moonbit'
-    },
-    'scope-keyword-control-loop-continue': {
-      match:
-        '\\b(continue)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$|\\s*[({\\["])',
-      name: 'keyword.control.loop.moonbit'
-    },
-    'scope-keyword-control-loop-for': {
-      match:
-        '\\b(for)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$|\\s*[({\\["])',
-      name: 'keyword.control.loop.moonbit'
-    },
-    'scope-keyword-control-loop-in': {
-      match:
-        '\\b(in)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$|\\s*[({\\["])',
-      name: 'keyword.control.loop.moonbit'
-    },
-    'scope-keyword-control-loop-loop': {
-      match:
-        '\\b(loop)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$|\\s*[({\\["])',
-      name: 'keyword.control.loop.moonbit'
-    },
-    'scope-keyword-control-loop-while': {
-      match:
-        '\\b(while)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$|\\s*[({\\["])',
-      name: 'keyword.control.loop.moonbit'
-    },
-    'scope-keyword-control-proof': {
-      match: '\\b(proof_assert|proof_let)\\b',
-      name: 'keyword.control.proof.moonbit'
-    },
-    'scope-keyword-operator-expression-as': {
-      match: '\\b(as)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$)',
-      name: 'keyword.operator.expression.moonbit'
-    },
-    'scope-keyword-operator-expression-is': {
-      match: '\\b(is)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$)',
-      name: 'keyword.operator.expression.moonbit'
-    },
-    'scope-keyword-operator-expression-not': {
-      match: '\\b(not)\\b(?=\\s+[[:alpha:][:digit:]_@"({\\[]|\\s*$)',
-      name: 'keyword.operator.expression.moonbit'
-    },
-    'scope-keyword-other': {
-      match:
-        '\\b(_|Unit|Bool|Byte|Char|Int|Int64|UInt|UInt64|Float|Double|String|Bytes|Array|FixedArray|Option|Result|Json|where|with|all|open|derive|and)\\b',
-      name: 'keyword.other.moonbit'
-    },
-    'scope-punctuation-accessor': {
-      match: '\\.',
-      name: 'punctuation.accessor.moonbit'
-    },
-    'scope-punctuation-bracket-curly': {
-      match: '\\{|\\}',
-      name: 'punctuation.bracket.curly.moonbit'
-    },
-    'scope-punctuation-bracket-round': {
-      match: '\\(|\\)',
-      name: 'punctuation.bracket.round.moonbit'
-    },
-    'scope-punctuation-bracket-square': {
-      match: '\\[|\\]',
-      name: 'punctuation.bracket.square.moonbit'
-    },
-    'scope-punctuation-separator-colon': {
-      match: ':',
-      name: 'punctuation.separator.colon.moonbit'
-    },
-    'scope-punctuation-separator-comma': {
-      match: ',',
-      name: 'punctuation.separator.comma.moonbit'
-    },
-    'scope-punctuation-terminator-statement': {
-      match: ';',
-      name: 'punctuation.terminator.statement.moonbit'
-    },
-    'scope-storage-modifier': {
-      match: '\\b(async|pub|priv|readonly|extern)\\b',
-      name: 'storage.modifier.moonbit'
-    },
-    'scope-storage-modifier-accessibility': {
-      match:
-        '\\b(noraise|mut|nobreak|declare)\\b(?=\\s+(?:\\.\\.\\.|[[:alpha:]_\\[*#{"\'0-9]))',
-      name: 'storage.modifier.moonbit'
-    },
-    'scope-storage-type': {
-      match:
-        '\\b(let|const|letrec|type|struct|enum|extenum|suberror|enumview|typealias|traitalias|fnalias|trait|impl|test)\\b',
-      name: 'storage.type.moonbit'
-    },
-    'scope-storage-type-function': {
-      match: '\\b(fn|predicate|lemma)\\b',
-      name: 'storage.type.function.moonbit'
-    },
-    'scope-storage-type-function-arrow': {
-      match: '->|=>',
-      name: 'storage.type.function.arrow.moonbit'
-    },
-    'simple-type': {name: 'entity.name.type.moonbit'},
-    'string-double': {
-      begin: '"',
-      beginCaptures: {
-        0: {
-          name: 'string.quoted.double.moonbit punctuation.definition.string.begin.moonbit'
-        }
-      },
-      end: '"|$',
-      endCaptures: {
-        0: {
-          name: 'string.quoted.double.moonbit punctuation.definition.string.end.moonbit'
-        }
-      },
-      patterns: [
-        {
-          begin: '\\\\\\{',
-          beginCaptures: {
-            0: {
-              name: 'punctuation.definition.template-expression.begin.moonbit'
-            }
-          },
-          end: '\\}',
-          endCaptures: {
-            0: {name: 'punctuation.definition.template-expression.end.moonbit'}
-          },
-          name: 'meta.embedded.expression.moonbit',
-          patterns: [
-            {include: '#moonbit-interpolation-braces'},
-            {include: '$self'}
-          ]
+          begin: '\\bb"',
+          end: '"|$',
+          name: 'string.quoted.double.bytes.moonbit',
+          patterns: [{include: '#escape'}, {include: '#interpolation'}]
         },
         {
-          match:
-            '\\\\(?:[\'"\\\\nrtbf/ ]|x[0-9a-fA-F]{2}|o[0-3][0-7]{2}|u[0-9a-fA-F]{4}|u\\{[0-9a-fA-F]+\\}|.)',
-          name: 'constant.character.escape.moonbit'
-        },
-        {match: '[^"\\\\]+', name: 'string.quoted.double.moonbit'}
-      ]
-    },
-    'string-single': {
-      begin: "'",
-      beginCaptures: {0: {name: 'punctuation.definition.string.begin.moonbit'}},
-      end: "'|$",
-      endCaptures: {0: {name: 'punctuation.definition.string.end.moonbit'}},
-      name: 'string.quoted.single.moonbit',
-      patterns: [
-        {
-          match:
-            '\\\\(?:[\'"\\\\nrtbf/ ]|x[0-9a-fA-F]{2}|o[0-3][0-7]{2}|u[0-9a-fA-F]{4}|u\\{[0-9a-fA-F]+\\}|.)',
-          name: 'constant.character.escape.moonbit'
+          begin: '"',
+          end: '"',
+          name: 'string.quoted.double.moonbit',
+          patterns: [{include: '#escape'}, {include: '#interpolation'}]
         }
       ]
     },
-    'ternary-expression': {
-      begin: '(\\?)(?![:])',
-      beginCaptures: {1: {name: 'keyword.operator.ternary.moonbit'}},
-      end: '(:)',
-      endCaptures: {1: {name: 'keyword.operator.ternary.moonbit'}},
-      name: 'meta.ternary-expression.moonbit',
-      patterns: [{include: '#ternary-expression'}, {include: '$self'}]
-    },
-    trybang: {match: 'try!', name: 'keyword.control.exception.moonbit'},
-    tryquestion: {match: 'try\\?', name: 'keyword.control.exception.moonbit'},
-    'type-annotation-return': {
-      begin: '(?<=\\))(:)',
-      beginCaptures: {1: {name: 'keyword.operator.type.annotation.moonbit'}},
-      end: '(?=[{;]|=>)',
-      name: 'meta.type.annotation.return.moonbit',
-      patterns: [{include: '#type-inner'}]
-    },
-    'type-annotation-var': {
-      beginCaptures: {
-        1: {name: 'storage.type.moonbit'},
-        2: {name: 'variable.other.moonbit'},
-        3: {name: 'keyword.operator.type.annotation.moonbit'}
-      },
-      end: '(?=[=;,])|^\\s*(?=if|else|match|guard|lexmatch|for|while|loop|in|break|continue|return|throw|defer|try|catch|import|using|fn|predicate|lemma|let|letrec|const|type|struct|enum|enumview|extenum|trait|impl|typealias|traitalias|fnalias|suberror|test|pub|priv|readonly|extern|mut|declare|nobreak|proof_assert|proof_let)\\b',
-      name: 'meta.type.annotation.moonbit',
-      patterns: [{include: '#type-inner'}]
-    },
-    'type-inner': {
+    support: {
       patterns: [
-        {include: '#type-object-type'},
-        {include: '#type-paren'},
-        {include: '#uident'},
-        {include: '#doccomment'},
-        {include: '#linecomment'},
-        {include: '#scope-constant-language-boolean-true'},
-        {include: '#scope-constant-language-boolean-false'},
-        {include: '#scope-keyword-operator-expression-as'},
-        {include: '#scope-keyword-operator-expression-is'},
-        {include: '#scope-keyword-operator-expression-not'},
-        {include: '#simple-type'},
-        {match: '\\[\\]', name: 'keyword.operator.type.array.moonbit'},
-        {match: ',', name: 'punctuation.separator.comma.moonbit'}
+        {
+          match: '\\b(Eq|Compare|Hash|Show|Default|ToJson|FromJson)\\b',
+          name: 'support.class.moonbit'
+        }
       ]
     },
-    'type-object-member': {
-      beginCaptures: {
-        1: {name: 'variable.object.property.moonbit'},
-        2: {name: 'keyword.operator.optional.moonbit'},
-        3: {name: 'keyword.operator.type.annotation.moonbit'}
-      },
-      end: '(?=[;},])',
-      name: 'meta.type.annotation.member.moonbit',
-      patterns: [{include: '#type-inner'}]
+    'type-parameter-brackets': {
+      begin: '\\[',
+      end: '\\]',
+      patterns: [{include: '#type-parameter-brackets'}, {include: '$self'}]
     },
-    'type-object-type': {
-      begin: '\\{',
-      beginCaptures: {0: {name: 'punctuation.definition.block.moonbit'}},
-      end: '\\}',
-      endCaptures: {0: {name: 'punctuation.definition.block.moonbit'}},
-      name: 'meta.object-type.moonbit',
+    types: {
       patterns: [
-        {include: '#type-object-member'},
-        {include: '#type-inner'},
-        {match: ';', name: 'punctuation.separator.moonbit'}
+        {
+          match: '\\b(?<!@)[A-Z][A-Za-z0-9_]*((\\?)+|\\b)',
+          name: 'entity.name.type.moonbit'
+        }
       ]
     },
-    'type-paren': {
-      begin: '\\(',
-      end: '\\)',
-      patterns: [{include: '#type-inner'}]
-    },
-    uident: {match: '[A-Z][A-Za-z0-9_]*\\??', name: 'entity.name.type.moonbit'}
+    variables: {
+      patterns: [
+        {
+          match: '\\b(?<!\\.|::)[a-z_][a-zA-Z0-9_]*\\b',
+          name: 'variable.other.moonbit'
+        }
+      ]
+    }
   },
   scopeName: 'source.moonbit'
 }

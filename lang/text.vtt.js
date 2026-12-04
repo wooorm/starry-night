@@ -435,9 +435,12 @@ const grammar = {
             {
               captures: {
                 1: {name: 'punctuation.whitespace.inline.vtt'},
-                2: {name: 'constant.language.line-setting.vtt'}
+                2: {patterns: [{include: '#settingValue'}]},
+                3: {name: 'punctuation.separator.delimiter.comma.vtt'},
+                4: {name: 'constant.language.line-setting.vtt'}
               },
-              match: '(?<=line:)\\G([ \\t]*)(start|center|end)(?=$|\\s)'
+              match:
+                '(?<=line:)\\G([ \\t]*)(-?[0-9]+(?:\\.[0-9]+)?%?)(,)(start|center|end)(?=$|\\s)'
             },
             {
               captures: {
@@ -446,13 +449,12 @@ const grammar = {
                 3: {name: 'constant.language.position-setting.vtt'}
               },
               match:
-                '(?<=position:)\\G([ \\t]*)([0-9]+%,)(center|line-left|line-right)(?=$|\\s)'
+                '(?<=position:)\\G([ \\t]*)((?:[0-9]+(?:\\.[0-9]+)?%|auto),)(center|line-left|line-right)(?=$|\\s)'
             },
             {
               captures: {
                 1: {name: 'punctuation.whitespace.inline.vtt'},
-                2: {patterns: [{include: '#settingValue'}]},
-                3: {name: 'constant.language.align-setting.vtt'}
+                2: {name: 'constant.language.align-setting.vtt'}
               },
               match:
                 '(?<=align:)\\G([ \\t]*)(center|end|left|right|start)(?=$|\\s)'
@@ -470,7 +472,7 @@ const grammar = {
           name: 'constant.numeric.percentage.vtt'
         },
         {
-          match: '[0-9]+\\b(?!%|\\.[0-9])',
+          match: '-?[0-9]+\\b(?!%|\\.[0-9])',
           name: 'constant.numeric.integer.int.vtt'
         },
         {match: '\\bauto\\b(?=$|\\s|,)', name: 'constant.language.auto.vtt'},

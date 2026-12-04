@@ -14,11 +14,10 @@ const grammar = {
   names: ['julia-repl'],
   patterns: [
     {
-      captures: {
-        1: {name: 'punctuation.separator.prompt.julia.console'},
-        2: {patterns: [{include: 'source.julia'}]}
-      },
-      match: '^(julia>)(\\s+.*(?:\\n\\s{6}\\s+.*)*)'
+      begin: '^(julia>)',
+      beginCaptures: {1: {name: 'entity.name.tag.prompt.julia.console'}},
+      end: '^(?!\\s{7})',
+      patterns: [{include: 'source.julia'}]
     },
     {
       captures: {

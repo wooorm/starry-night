@@ -10,7 +10,7 @@
 /** @type {Grammar} */
 const grammar = {
   extensions: ['.pq'],
-  names: ['power-query', 'powerquery'],
+  names: ['power-query', 'powerquery', 'm-language', 'm-formula-language'],
   patterns: [
     {include: '#Noise'},
     {include: '#LiteralExpression'},

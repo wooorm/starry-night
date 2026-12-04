@@ -9,7 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
-  extensions: ['.scala', '.kojo', '.sbt', '.sc'],
+  extensions: ['.scala', '.kojo', '.mill', '.sbt', '.sc'],
   names: ['scala'],
   patterns: [{include: '#code'}],
   repository: {

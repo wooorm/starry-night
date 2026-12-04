@@ -24,7 +24,7 @@ const grammar = {
         5: {name: 'variable.other.dm'}
       },
       match:
-        '\\b(var)[\\/ ](?:(static|global|tmp|const)\\/)?(?:(area|atom(?:/movable)?|client|database(?:/query)?|datum|exception|generator|icon|image|list|matrix|mob|mutable_appearance|obj|particles|regex|savefile|sound|turf|world)\\/)?(?:([a-zA-Z0-9_\\-$]*)\\/)*([A-Za-z0-9_$]*)\\b',
+        '\\b(var)[\\/ ](?:(static|global|tmp|const|final)\\/)?(?:(area|atom(?:/movable)?|client|database(?:/query)?|datum|exception|generator|icon|image|a?list|matrix|mob|mutable_appearance|obj|particles|pixloc|regex|savefile|sound|turf|vector|world)\\/)?(?:([a-zA-Z0-9_\\-$]*)\\/)*([A-Za-z0-9_$]*)\\b',
       name: 'meta.initialization.dm'
     },
     {
@@ -40,7 +40,7 @@ const grammar = {
     {match: '\\b(del|new)\\b', name: 'keyword.other.dm'},
     {match: '\\b(proc|verb|operator)\\b', name: 'storage.type.dm'},
     {
-      match: '\\b(as|const|global|set|static|tmp)\\b',
+      match: '\\b(as|const|global|set|static|tmp|final)\\b',
       name: 'storage.modifier.dm'
     },
     {
@@ -49,7 +49,7 @@ const grammar = {
         2: {name: 'support.class.dm'}
       },
       match:
-        '(/)(area|atom(/movable)?|client|database(/query)?|datum|exception|generator|icon|image|list|matrix|mob|mutable_appearance|obj|particles|regex|savefile|sound|turf|world)\\b'
+        '(/)(area|atom(/movable)?|client|database(/query)?|datum|exception|generator|icon|image|a?list|matrix|mob|mutable_appearance|obj|particles|pixloc|regex|savefile|sound|turf|vector|world)\\b'
     },
     {
       captures: {
@@ -57,12 +57,12 @@ const grammar = {
         2: {name: 'support.class.dm'}
       },
       match:
-        '(\\(|,)\\s*(area|atom(/movable)?|client|database(/query)?|datum|exception|generator|icon|image|list|matrix|mob|mutable_appearance|obj|particles|regex|savefile|sound|turf|world)(?=/)'
+        '(\\(|,)\\s*(area|atom(/movable)?|client|database(/query)?|datum|exception|generator|icon|image|a?list|matrix|mob|mutable_appearance|obj|particles|pixloc|regex|savefile|sound|turf|vector|world)(?=/)'
     },
     {
       captures: {1: {name: 'support.function.dm'}},
       match:
-        '\\b(list|call|input|locate|pick|arglist|CRASH|ASSERT|EXCEPTION|REGEX_QUOTE|REGEX_QUOTE_REPLACEMENT)(?>\\s*\\()'
+        '\\b(a?list|call|input|locate|pick|arglist|CRASH|ASSERT|EXCEPTION|REGEX_QUOTE|REGEX_QUOTE_REPLACEMENT)(?>\\s*\\()'
     },
     {match: '\\b(usr|world|src|args|vars)\\b', name: 'variable.language.dm'},
     {
@@ -173,6 +173,18 @@ const grammar = {
     {
       begin: '^\\s*(#\\s*(error|warn))\\b',
       captures: {1: {name: 'keyword.control.import.error.dm'}},
+      end: '$',
+      name: 'meta.preprocessor.diagnostic.dm',
+      patterns: [
+        {
+          match: '(?>\\\\\\s*\\n)',
+          name: 'punctuation.separator.continuation.dm'
+        }
+      ]
+    },
+    {
+      begin: '^\\s*(#\\s*pragma)\\b',
+      captures: {1: {name: 'keyword.control.directive.pragma.dm'}},
       end: '$',
       name: 'meta.preprocessor.diagnostic.dm',
       patterns: [

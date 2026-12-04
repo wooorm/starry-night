@@ -19,6 +19,11 @@ const grammar = {
     '.xrl',
     '.yrl'
   ],
+  injections: {
+    'L:source.erlang meta.type.erlang - comment - string': {
+      patterns: [{include: '#function-type'}]
+    }
+  },
   names: ['erlang'],
   patterns: [
     {include: '#module-directive'},
@@ -28,6 +33,7 @@ const grammar = {
     {include: '#define-directive'},
     {include: '#macro-directive'},
     {include: '#doc-directive'},
+    {include: '#type-directive'},
     {include: '#directive'},
     {include: '#function'},
     {include: '#everything-else'}
@@ -226,7 +232,6 @@ const grammar = {
         7: {name: 'punctuation.definition.string.begin.erlang'},
         8: {name: 'invalid.illegal.string.erlang'}
       },
-      contentName: 'meta.embedded.block.markdown',
       end: '^(\\s*(\\7))\\s*([)]\\s*)?(\\.)',
       endCaptures: {
         1: {name: 'comment.block.documentation.erlang'},
@@ -234,7 +239,14 @@ const grammar = {
         3: {name: 'punctuation.section.directive.end.Erlang'}
       },
       name: 'meta.directive.doc.erlang',
-      patterns: [{include: 'text.md'}]
+      patterns: [
+        {
+          begin: '(\\s*|$)',
+          contentName: 'meta.embedded.block.markdown',
+          patterns: [{include: 'text.md'}],
+          while: '^(?!\\s*["]{3,})'
+        }
+      ]
     },
     docstring: {
       begin: '(?<!")((["]{3,})\\s*)(\\S.*)?$',
@@ -343,7 +355,31 @@ const grammar = {
           patterns: [{include: '#everything-else'}]
         },
         {
-          begin: '\\b(fun)\\s+(?!\\()',
+          begin:
+            '\\b(fun)\\s+(_[a-zA-Z\\d@_]*+|[A-Z][a-zA-Z\\d@_]*+)\\s*+(?=\\()',
+          beginCaptures: {
+            1: {name: 'keyword.control.fun.erlang'},
+            2: {name: 'entity.name.function.erlang'}
+          },
+          end: '\\b(end)\\b',
+          endCaptures: {1: {name: 'keyword.control.end.erlang'}},
+          name: 'meta.expression.fun.erlang',
+          patterns: [
+            {
+              captures: {1: {name: 'entity.name.function.erlang'}},
+              match: '(_[a-zA-Z\\d@_]*+|[A-Z][a-zA-Z\\d@_]*+)\\s*+(?=\\()'
+            },
+            {
+              begin: '(?=\\()',
+              end: '(;)|(?=\\bend\\b)',
+              endCaptures: {1: {name: 'punctuation.separator.clauses.erlang'}},
+              patterns: [{include: '#internal-function-parts'}]
+            },
+            {include: '#everything-else'}
+          ]
+        },
+        {
+          begin: '\\b(fun)\\s+(?!\\()(?=[^\\n]*/)',
           beginCaptures: {1: {name: 'keyword.control.fun.erlang'}},
           end: '(/)',
           endCaptures: {
@@ -353,16 +389,27 @@ const grammar = {
           patterns: [{include: '#everything-else'}]
         },
         {
-          begin: '\\b(fun)\\s*+(\\()(?=(\\s*+\\()|(\\)))',
-          beginCaptures: {
-            1: {name: 'entity.name.function.erlang'},
-            2: {name: 'punctuation.definition.parameters.begin.erlang'}
-          },
-          end: '(\\))',
+          begin: '\\b(fun)\\s+(?!\\()(?![^\\n]*/)',
+          beginCaptures: {1: {name: 'keyword.control.fun.erlang'}},
+          end: '(/)|\\b(end)\\b',
           endCaptures: {
-            1: {name: 'punctuation.definition.parameters.end.erlang'}
+            1: {name: 'punctuation.separator.function-arity.erlang'},
+            2: {name: 'keyword.control.end.erlang'}
           },
-          patterns: [{include: '#everything-else'}]
+          name: 'meta.expression.fun.erlang',
+          patterns: [
+            {
+              captures: {1: {name: 'entity.name.function.erlang'}},
+              match: '(_[a-zA-Z\\d@_]*+|[A-Z][a-zA-Z\\d@_]*+)\\s*+(?=\\()'
+            },
+            {
+              begin: '(?=\\()',
+              end: '(;)|(?=\\bend\\b)',
+              endCaptures: {1: {name: 'punctuation.separator.clauses.erlang'}},
+              patterns: [{include: '#internal-function-parts'}]
+            },
+            {include: '#everything-else'}
+          ]
         },
         {
           begin: '\\b(fun)\\b',
@@ -371,6 +418,10 @@ const grammar = {
           endCaptures: {1: {name: 'keyword.control.end.erlang'}},
           name: 'meta.expression.fun.erlang',
           patterns: [
+            {
+              captures: {1: {name: 'entity.name.function.erlang'}},
+              match: '(_[a-zA-Z\\d@_]*+|[A-Z][a-zA-Z\\d@_]*+)\\s*+(?=\\()'
+            },
             {
               begin: '(?=\\()',
               end: '(;)|(?=\\bend\\b)',
@@ -478,6 +529,16 @@ const grammar = {
           ]
         }
       ]
+    },
+    'function-type': {
+      begin: '\\b(fun)\\s*+(\\()(?=(\\s*+\\()|(\\)))',
+      beginCaptures: {
+        1: {name: 'entity.name.function.erlang'},
+        2: {name: 'punctuation.definition.parameters.begin.erlang'}
+      },
+      end: '(\\))',
+      endCaptures: {1: {name: 'punctuation.definition.parameters.end.erlang'}},
+      patterns: [{include: '#everything-else'}]
     },
     'import-export-directive': {
       patterns: [
@@ -594,7 +655,16 @@ const grammar = {
           },
           end: '(,)|(?=\\})',
           endCaptures: {1: {name: 'punctuation.separator.class.record.erlang'}},
-          patterns: [{include: '#everything-else'}]
+          patterns: [
+            {
+              begin: '(::)',
+              beginCaptures: {1: {name: 'keyword.operator.symbolic.erlang'}},
+              end: '(?=,|\\})',
+              name: 'meta.type.erlang',
+              patterns: [{include: '#everything-else'}]
+            },
+            {include: '#everything-else'}
+          ]
         },
         {include: '#everything-else'}
       ]
@@ -1217,6 +1287,22 @@ const grammar = {
         {match: ',', name: 'punctuation.separator.tuple.erlang'},
         {include: '#everything-else'}
       ]
+    },
+    'type-directive': {
+      begin:
+        '^\\s*+(-)\\s*+(type|opaque|nominal|spec|callback)(?![a-zA-Z\\d@_])\\s*+(\\(?)',
+      beginCaptures: {
+        1: {name: 'punctuation.section.directive.begin.erlang'},
+        2: {name: 'keyword.control.directive.erlang'},
+        3: {name: 'punctuation.definition.parameters.begin.erlang'}
+      },
+      end: '(\\)?)\\s*+(\\.)(?=\\s|%|$)',
+      endCaptures: {
+        1: {name: 'punctuation.definition.parameters.end.erlang'},
+        2: {name: 'punctuation.section.directive.end.erlang'}
+      },
+      name: 'meta.directive.erlang meta.type.erlang',
+      patterns: [{include: '#everything-else'}]
     },
     variable: {
       captures: {

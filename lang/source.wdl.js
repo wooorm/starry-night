@@ -23,6 +23,11 @@ const grammar = {
       name: 'entity.version.wdl'
     },
     {
+      captures: {1: {name: 'keyword.other.import.wdl'}},
+      match:
+        '(?<!\\.)\\b(import)\\b(?=\\s*(?:"(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'))'
+    },
+    {
       begin: '(struct)\\s+([A-Za-z][A-Za-z0-9_]+)?',
       beginCaptures: {
         1: {name: 'storage.type.struct.wdl'},
@@ -309,7 +314,7 @@ const grammar = {
     },
     keywords: {
       patterns: [
-        {match: '\\b(import|version)\\b', name: 'keyword.other.wdl'},
+        {match: '\\b(version)\\b', name: 'keyword.other.wdl'},
         {match: '\\b(alias|as|in|scatter)\\b', name: 'storage.modifier.wdl'},
         {match: '\\b(call|else|if|then)\\b', name: 'keyword.control.wdl'},
         {
@@ -323,7 +328,7 @@ const grammar = {
         },
         {
           match:
-            '\\b(after|alias|as|call|command|else|enum|env|false|hints|if|in|import|input|meta|null|object|output|parameter_meta|requirements|runtime|scatter|then|true|version)\\b\\s*(?!:)',
+            '\\b(after|alias|as|call|command|else|enum|env|false|hints|if|in|input|meta|null|object|output|parameter_meta|requirements|runtime|scatter|then|true|version)\\b\\s*(?!:)',
           name: 'keyword.wdl'
         },
         {

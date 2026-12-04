@@ -25,6 +25,7 @@ const grammar = {
     '.sublime-syntax',
     '.syntax',
     '.unity',
+    '.wlt',
     '.yaml-tmlanguage',
     '.yaml.sed',
     '.yml.mysql'

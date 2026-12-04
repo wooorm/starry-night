@@ -460,6 +460,13 @@ const grammar = {
     types: {
       patterns: [
         {
+          begin: '(%typeof)\\(',
+          beginCaptures: {1: {name: 'keyword.other.liquidsoap'}},
+          end: '\\)(\\??)',
+          endCaptures: {1: {name: 'keyword.other.liquidsoap'}},
+          patterns: [{include: '#expressions'}]
+        },
+        {
           captures: {
             1: {name: 'storage.type.ground.liquidsoap'},
             2: {name: 'keyword.other.liquidsoap'}

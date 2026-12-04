@@ -13,15 +13,53 @@ const grammar = {
   extensions: ['.jte'],
   names: ['java-template-engine', 'jte'],
   patterns: [
-    {include: '#jte-keyword'},
     {include: '#jte-comment'},
-    {include: '#jte-statement'},
+    {include: '#jte-content-block'},
+    {include: '#jte-end-keyword'},
+    {include: '#jte-control'},
+    {include: '#jte-call'},
     {include: '#jte-declaration'},
-    {include: '#jte-comparison'},
+    {include: '#jte-output'},
     {include: '#html_tags'},
     {include: 'text.html.basic'}
   ],
   repository: {
+    'class-value': {
+      patterns: [
+        {
+          begin: '"',
+          beginCaptures: {
+            0: {name: 'punctuation.definition.string.begin.html'}
+          },
+          end: '"',
+          endCaptures: {0: {name: 'punctuation.definition.string.end.html'}},
+          name: 'string.quoted.double.jte',
+          patterns: [
+            {
+              match: '[^\\s"$]+',
+              name: 'entity.other.attribute-name.class.html'
+            },
+            {include: '#jte-output'}
+          ]
+        },
+        {
+          begin: "'",
+          beginCaptures: {
+            0: {name: 'punctuation.definition.string.begin.html'}
+          },
+          end: "'",
+          endCaptures: {0: {name: 'punctuation.definition.string.end.html'}},
+          name: 'string.quoted.single.jte',
+          patterns: [
+            {
+              match: "[^\\s'$]+",
+              name: 'entity.other.attribute-name.class.html'
+            },
+            {include: '#jte-output'}
+          ]
+        }
+      ]
+    },
     entities: {
       patterns: [
         {
@@ -36,12 +74,12 @@ const grammar = {
       ]
     },
     'escaped-double-quote': {
-      match: '\\\\"',
-      name: 'constant.character.escape.js'
+      match: '\\"',
+      name: 'constant.character.escape.jte'
     },
     'escaped-single-quote': {
-      match: "\\\\'",
-      name: 'constant.character.escape.js'
+      match: "\\'",
+      name: 'constant.character.escape.jte'
     },
     html_tags: {
       patterns: [
@@ -124,7 +162,7 @@ const grammar = {
               begin: '(>)',
               beginCaptures: {1: {name: 'punctuation.definition.tag.html'}},
               end: '(?=</(?i:style))',
-              patterns: [{include: 'source.css'}]
+              patterns: [{include: '#jte-output'}, {include: 'source.css'}]
             }
           ]
         },
@@ -158,6 +196,7 @@ const grammar = {
                   end: '\\*/|(?=</script)',
                   name: 'comment.block.js'
                 },
+                {include: '#jte-output'},
                 {include: 'source.js'}
               ]
             }
@@ -220,36 +259,208 @@ const grammar = {
         {match: '<', name: 'invalid.illegal.bad-angle-bracket.html'}
       ]
     },
-    'jte-comment': {
-      begin: '<%--',
-      captures: {0: {name: 'punctuation.definition.block.comment.jte'}},
-      end: '--%>',
-      name: 'comment.jte'
+    'java-baseline': {
+      patterns: [
+        {include: '#java-string'},
+        {include: '#java-comment'},
+        {include: '#java-constant'},
+        {include: '#java-primitive-type'},
+        {include: '#java-keyword-control'},
+        {include: '#java-keyword-modifier'},
+        {include: '#java-keyword-other'},
+        {include: '#java-number'},
+        {include: '#java-method-call'},
+        {include: '#java-type-reference'}
+      ]
     },
-    'jte-comparison': {
-      begin: '@(if|elseif|for)',
+    'java-comment': {
+      patterns: [
+        {
+          begin: '/\\*',
+          beginCaptures: {0: {name: 'punctuation.definition.comment.java'}},
+          end: '\\*/',
+          endCaptures: {0: {name: 'punctuation.definition.comment.java'}},
+          name: 'comment.block.java'
+        },
+        {
+          begin: '//',
+          beginCaptures: {0: {name: 'punctuation.definition.comment.java'}},
+          end: '(?=\\n)',
+          name: 'comment.line.double-slash.java'
+        }
+      ]
+    },
+    'java-constant': {
+      match: '\\b(true|false|null)\\b',
+      name: 'constant.language.java'
+    },
+    'java-keyword-control': {
+      match:
+        '\\b(assert|break|case|catch|continue|default|do|else|finally|for|goto|if|instanceof|new|return|super|switch|this|throw|throws|try|while|yield)\\b',
+      name: 'keyword.control.java'
+    },
+    'java-keyword-modifier': {
+      match:
+        '\\b(abstract|final|native|private|protected|public|static|strictfp|synchronized|transient|volatile)\\b',
+      name: 'storage.modifier.java'
+    },
+    'java-keyword-other': {
+      match: '\\b(extends|implements|import|package)\\b',
+      name: 'keyword.other.java'
+    },
+    'java-method-call': {
+      match:
+        '\\b(?!assert\\b|break\\b|case\\b|catch\\b|continue\\b|default\\b|do\\b|else\\b|finally\\b|for\\b|goto\\b|if\\b|instanceof\\b|new\\b|return\\b|super\\b|switch\\b|this\\b|throw\\b|throws\\b|try\\b|while\\b|yield\\b)[A-Za-z_$][A-Za-z0-9_$]*(?=\\s*\\()',
+      name: 'entity.name.function.java'
+    },
+    'java-number': {
+      match:
+        '\\b(0[xX][0-9a-fA-F_]+[lL]?|0[bB][01_]+[lL]?|[0-9][0-9_]*(\\.[0-9_]+)?([eE][+-]?[0-9_]+)?[fFdDlL]?)\\b',
+      name: 'constant.numeric.java'
+    },
+    'java-primitive-type': {
+      match:
+        '\\b(void|boolean|byte|short|int|long|char|float|double|var|val)\\b',
+      name: 'storage.type.java'
+    },
+    'java-string': {
+      patterns: [
+        {
+          begin: '"',
+          beginCaptures: {
+            0: {name: 'punctuation.definition.string.begin.java'}
+          },
+          end: '"|(?=\\n)',
+          endCaptures: {0: {name: 'punctuation.definition.string.end.java'}},
+          name: 'string.quoted.double.java',
+          patterns: [{match: '\\\\.', name: 'constant.character.escape.java'}]
+        },
+        {
+          begin: "'",
+          beginCaptures: {
+            0: {name: 'punctuation.definition.string.begin.java'}
+          },
+          end: "'|(?=\\n)",
+          endCaptures: {0: {name: 'punctuation.definition.string.end.java'}},
+          name: 'string.quoted.single.java',
+          patterns: [{match: '\\\\.', name: 'constant.character.escape.java'}]
+        }
+      ]
+    },
+    'java-type-reference': {
+      match: '\\b[A-Z][a-zA-Z0-9_]*\\b',
+      name: 'entity.name.type.java'
+    },
+    'jte-braces': {
+      begin: '\\{',
+      end: '\\}',
+      name: 'meta.brace.curly.java',
+      patterns: [
+        {include: '#jte-braces'},
+        {include: '#java-baseline'},
+        {include: 'source.java'}
+      ]
+    },
+    'jte-call': {
+      begin: '(@)(template|tag)((?:\\.[a-zA-Z0-9_]+)+)\\s*(\\()',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.keyword.jte'},
+        2: {name: 'keyword.control.directive.jte'},
+        3: {name: 'entity.name.function.jte'},
+        4: {name: 'punctuation.definition.parameters.begin.jte'}
+      },
       contentName: 'source.java',
-      end: '\n',
-      name: 'comparison.jte',
-      patterns: [{include: 'source.java'}]
+      end: '\\)',
+      endCaptures: {0: {name: 'punctuation.definition.parameters.end.jte'}},
+      name: 'meta.template-call.jte',
+      patterns: [
+        {include: '#jte-content-block'},
+        {include: '#jte-parens'},
+        {include: '#java-baseline'},
+        {include: 'source.java'}
+      ]
+    },
+    'jte-comment': {
+      begin: '<%--|<;--',
+      beginCaptures: {0: {name: 'punctuation.definition.comment.jte'}},
+      end: '--%>|--;>',
+      endCaptures: {0: {name: 'punctuation.definition.comment.jte'}},
+      name: 'comment.block.jte',
+      patterns: [
+        {match: '--%>|-->', name: 'invalid.illegal.bad-comment-end.jte'}
+      ]
+    },
+    'jte-content-block': {
+      begin: '(@)(``)',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.keyword.jte'},
+        2: {name: 'punctuation.definition.content-block.begin.jte'}
+      },
+      end: '``',
+      endCaptures: {0: {name: 'punctuation.definition.content-block.end.jte'}},
+      name: 'meta.content-block.jte',
+      patterns: [{include: '$self'}]
+    },
+    'jte-control': {
+      begin: '(@)(if|elseif|for)\\b',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.keyword.jte'},
+        2: {name: 'keyword.control.flow.jte'}
+      },
+      end: '(?<=\\))|(?=\\n)',
+      name: 'meta.directive.control.jte',
+      patterns: [
+        {include: '#jte-parens'},
+        {include: '#java-baseline'},
+        {include: 'source.java'}
+      ]
     },
     'jte-declaration': {
-      begin: '@(import|param)',
+      begin: '(@)(import|param)\\b',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.keyword.jte'},
+        2: {name: 'keyword.control.directive.jte'}
+      },
       contentName: 'source.java',
-      end: '\n',
-      name: 'declaration.jte',
-      patterns: [{include: 'source.java'}]
+      end: '\\n',
+      name: 'meta.directive.declaration.jte',
+      patterns: [{include: '#java-baseline'}, {include: 'source.java'}]
     },
-    'jte-keyword': {
-      match: '@(import|param|if|else|elseif|endif|for|endfor|template)',
-      name: 'keyword.jte'
+    'jte-end-keyword': {
+      captures: {
+        1: {name: 'punctuation.definition.keyword.jte'},
+        2: {name: 'keyword.control.flow.jte'}
+      },
+      match: '(@)(else|endif|endfor)\\b',
+      name: 'meta.directive.end.jte'
     },
-    'jte-statement': {
-      begin: '\\${',
+    'jte-output': {
+      begin: '(\\$unsafe\\{|[\\$!;]\\{)',
+      beginCaptures: {
+        1: {name: 'punctuation.definition.template-expression.begin.jte'}
+      },
       contentName: 'source.java',
-      end: '}',
-      name: 'statement.jte',
-      patterns: [{include: 'source.java'}]
+      end: '\\}',
+      endCaptures: {
+        0: {name: 'punctuation.definition.template-expression.end.jte'}
+      },
+      name: 'meta.template-expression.jte',
+      patterns: [
+        {include: '#jte-braces'},
+        {include: '#java-baseline'},
+        {include: 'source.java'}
+      ]
+    },
+    'jte-parens': {
+      begin: '\\(',
+      contentName: 'source.java',
+      end: '\\)',
+      name: 'meta.brace.round.java',
+      patterns: [
+        {include: '#jte-parens'},
+        {include: '#java-baseline'},
+        {include: 'source.java'}
+      ]
     },
     string: {
       patterns: [
@@ -266,7 +477,7 @@ const grammar = {
       patterns: [
         {include: '#escaped-double-quote'},
         {include: '#jte-comment'},
-        {include: '#jte-statement'}
+        {include: '#jte-output'}
       ]
     },
     'string-single-quoted': {
@@ -278,15 +489,54 @@ const grammar = {
       patterns: [
         {include: '#escaped-single-quote'},
         {include: '#jte-comment'},
-        {include: '#jte-statement'}
+        {include: '#jte-output'}
       ]
     },
     'tag-stuff': {
       patterns: [
         {include: '#tag_id_attribute'},
+        {include: '#tag_class_attribute'},
+        {include: '#tag_style_attribute'},
+        {include: '#tag_event_attribute'},
         {include: '#tag_generic_attribute'},
         {include: '#string'},
-        {include: '#jte-comment'}
+        {include: '#jte-comment'},
+        {include: '#jte-output'}
+      ]
+    },
+    tag_class_attribute: {
+      begin: '\\b(class)\\b\\s*(=)',
+      beginCaptures: {
+        1: {name: 'entity.other.attribute-name.class.html'},
+        2: {name: 'punctuation.separator.key-value.html'}
+      },
+      end: '(?<=\'|")',
+      name: 'meta.attribute-with-value.class.html',
+      patterns: [{include: '#class-value'}]
+    },
+    tag_event_attribute: {
+      begin: '\\b(on[a-zA-Z]+)\\b\\s*(=)',
+      beginCaptures: {
+        1: {name: 'entity.other.attribute-name.event.html'},
+        2: {name: 'punctuation.separator.key-value.html'}
+      },
+      end: '(?<=\'|")',
+      name: 'meta.attribute-with-value.event.html',
+      patterns: [
+        {
+          begin: '"',
+          contentName: 'source.js',
+          end: '"',
+          name: 'string.quoted.double.jte',
+          patterns: [{include: '#jte-output'}]
+        },
+        {
+          begin: "'",
+          contentName: 'source.js',
+          end: "'",
+          name: 'string.quoted.single.jte',
+          patterns: [{include: '#jte-output'}]
+        }
       ]
     },
     tag_generic_attribute: {
@@ -295,9 +545,9 @@ const grammar = {
         1: {name: 'entity.other.attribute-name.generic.html'},
         2: {name: 'punctuation.separator.key-value.html'}
       },
-      end: '(?<=\'|"|)',
+      end: '(?<=\'|")',
       name: 'entity.other.attribute-name.html',
-      patterns: [{include: '#string'}, {include: '#jte-statement'}]
+      patterns: [{include: '#string'}, {include: '#jte-output'}]
     },
     tag_id_attribute: {
       begin: '\\b(id)\\b\\s*(=)',
@@ -308,6 +558,31 @@ const grammar = {
       end: '(?<=\'|"|)',
       name: 'meta.attribute-with-value.id.html',
       patterns: [{include: '#string'}]
+    },
+    tag_style_attribute: {
+      begin: '\\b(style)\\b\\s*(=)',
+      beginCaptures: {
+        1: {name: 'entity.other.attribute-name.style.html'},
+        2: {name: 'punctuation.separator.key-value.html'}
+      },
+      end: '(?<=\'|")',
+      name: 'meta.attribute-with-value.style.html',
+      patterns: [
+        {
+          begin: '"',
+          contentName: 'source.css',
+          end: '"',
+          name: 'string.quoted.double.jte',
+          patterns: [{include: '#jte-output'}]
+        },
+        {
+          begin: "'",
+          contentName: 'source.css',
+          end: "'",
+          name: 'string.quoted.single.jte',
+          patterns: [{include: '#jte-output'}]
+        }
+      ]
     }
   },
   scopeName: 'text.html.jte'

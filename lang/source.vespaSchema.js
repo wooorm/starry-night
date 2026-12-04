@@ -15,6 +15,8 @@ const grammar = {
     {include: '#comment'},
     {include: '#string-double'},
     {include: '#string-single'},
+    {include: '#explanation-block'},
+    {include: '#explanation-inline'},
     {include: '#tensor-type'},
     {include: '#indexing-block'},
     {include: '#indexing-inline'},
@@ -118,12 +120,42 @@ const grammar = {
         {
           captures: {
             1: {name: 'keyword.declaration.vespa'},
-            2: {name: 'storage.modifier.vespa'},
-            3: {name: 'entity.name.function.vespa'},
-            4: {name: 'variable.parameter.vespa'}
+            2: {name: 'entity.name.function.vespa'},
+            3: {name: 'keyword.control.vespa'},
+            4: {name: 'entity.other.inherited-class.vespa'}
           },
           match:
-            '\\b(function)\\s+(?:(inline)\\s+)?([a-zA-Z_]\\w*)\\s*(\\([^)]*\\))'
+            '^\\s*(model)\\s+([a-zA-Z_][\\w-]*)(?:\\s+(inherits)\\s+([a-zA-Z_][\\w-]*))?'
+        },
+        {
+          begin: '\\b(function)\\s+(?:(inline)\\s+)?([a-zA-Z_]\\w*)\\s*(\\()',
+          beginCaptures: {
+            1: {name: 'keyword.declaration.vespa'},
+            2: {name: 'storage.modifier.vespa'},
+            3: {name: 'entity.name.function.vespa'},
+            4: {name: 'punctuation.section.parens.begin.vespa'}
+          },
+          end: '(?<=\\})',
+          patterns: [
+            {match: '\\)', name: 'punctuation.section.parens.end.vespa'},
+            {include: '#comment'},
+            {
+              begin: '\\{',
+              beginCaptures: {
+                0: {name: 'punctuation.section.block.begin.vespa'}
+              },
+              end: '\\}',
+              endCaptures: {0: {name: 'punctuation.section.block.end.vespa'}},
+              name: 'meta.block.function-body.vespa',
+              patterns: [
+                {include: '#expression-block'},
+                {include: '#expression-inline'},
+                {include: '#ranking-expression'}
+              ]
+            },
+            {match: '[a-zA-Z_]\\w*', name: 'variable.parameter.vespa'},
+            {match: ',', name: 'punctuation.separator.comma.vespa'}
+          ]
         },
         {
           captures: {
@@ -178,6 +210,47 @@ const grammar = {
       match:
         '(?<![a-zA-Z0-9_-])(match|rank|rank-type|sorting|bolding|stemming|summary-to|distance-metric|normalizing|function|locale|strength|order)(:\\s*)(token|word|exact|text|gram|prefix|substring|suffix|cased|uncased|literal|identity|tags|source|bolding|full|static|dynamic|tokens|matched-elements-only|angular|dotproduct|euclidean|prenormalized-angular|hamming|geodegrees|best|shortest|multiple|none|primary|secondary|tertiary|quaternary|identical|lowercase|raw|ascending|descending|always|on-demand|never|normal|contextual)(?![a-zA-Z0-9_-])'
     },
+    'explanation-block': {
+      begin: '\\b(explanation)\\s*(\\{)',
+      beginCaptures: {
+        1: {name: 'keyword.control.vespa'},
+        2: {name: 'punctuation.section.block.begin.vespa'}
+      },
+      contentName: 'comment.block.documentation.vespa',
+      end: '(\\})',
+      endCaptures: {1: {name: 'punctuation.section.block.end.vespa'}},
+      name: 'meta.block.explanation.vespa',
+      patterns: [
+        {include: '#explanation-tag'},
+        {include: '#explanation-braces'}
+      ]
+    },
+    'explanation-braces': {
+      begin: '\\{',
+      end: '\\}',
+      patterns: [
+        {include: '#explanation-tag'},
+        {include: '#explanation-braces'}
+      ]
+    },
+    'explanation-inline': {
+      begin: '\\b(explanation)\\s*(:)',
+      beginCaptures: {
+        1: {name: 'keyword.control.vespa'},
+        2: {name: 'punctuation.separator.vespa'}
+      },
+      contentName: 'comment.line.documentation.vespa',
+      end: '$',
+      name: 'meta.inline.explanation.vespa'
+    },
+    'explanation-tag': {
+      captures: {
+        1: {name: 'storage.type.class.documentation.vespa'},
+        2: {name: 'variable.parameter.documentation.vespa'}
+      },
+      match:
+        '^\\s*(@input)\\b(?:\\s+(query\\(\\s*[a-zA-Z_]\\w*\\s*\\)|[a-zA-Z_]\\w*))?'
+    },
     'expression-block': {
       begin: '\\b(expression)\\s*(\\{)',
       beginCaptures: {
@@ -201,7 +274,7 @@ const grammar = {
     },
     'feature-list-block': {
       begin:
-        '(?<![a-zA-Z0-9_-])(match-features|summary-features|rank-features)(?:\\s+(inherits)\\s+([a-zA-Z_][\\w-]*))?\\s*(\\{)',
+        '(?<![a-zA-Z0-9_-])(match-features|summary-features|rank-features|sort-features)(?:\\s+(inherits)\\s+([a-zA-Z_][\\w-]*))?\\s*(\\{)',
       beginCaptures: {
         1: {name: 'keyword.control.vespa'},
         2: {name: 'keyword.control.vespa'},
@@ -215,7 +288,7 @@ const grammar = {
     },
     'feature-list-inline': {
       begin:
-        '(?<![a-zA-Z0-9_-])(match-features|summary-features|rank-features)\\s*(:)',
+        '(?<![a-zA-Z0-9_-])(match-features|summary-features|rank-features|sort-features)\\s*(:)',
       beginCaptures: {
         1: {name: 'keyword.control.vespa'},
         2: {name: 'punctuation.separator.vespa'}
@@ -263,12 +336,13 @@ const grammar = {
           name: 'support.type.indexing.vespa'
         },
         {
-          match: '\\b(select_input|for_each|default|switch|case|else|if)\\b',
+          match:
+            '\\b(for_each_field|select_input|for_each|default|switch|case|else|if)\\b',
           name: 'keyword.control.indexing.vespa'
         },
         {
           match:
-            '\\b(to_epoch_second|base64decode|base64encode|get_language|set_language|get_field|hexdecode|hexencode|lowercase|normalize|substring|to_double|to_string|hostname|to_array|to_float|tokenize|flatten|get_var|set_var|to_bool|to_byte|to_long|to_wset|to_int|to_pos|chunk|embed|input|ngram|split|echo|hash|join|trim|now)\\b',
+            '\\b(exhex16doubleencode|exhex8floatencode|to_epoch_second|exhex16encode|base64decode|base64encode|exhex8encode|get_language|set_language|documentid|get_field|get_value|hexdecode|hexencode|lowercase|normalize|pack_bits|substring|to_double|to_string|to_tensor|binarize|generate|hostname|to_array|to_float|tokenize|flatten|get_var|set_var|to_bool|to_byte|to_long|to_wset|random|to_int|to_pos|to_uri|chunk|embed|input|ngram|split|echo|hash|join|trim|abs|now)\\b',
           name: 'entity.name.function.indexing.vespa'
         },
         {match: '\\|', name: 'keyword.operator.pipe.indexing.vespa'},
@@ -365,12 +439,12 @@ const grammar = {
         },
         {
           match:
-            '\\b(tensorFromWeightedSet|nativeAttributeMatch|customTokenInputIds|elementCompleteness|randomNormalStable|tokenAttentionMask|elementSimilarity|rankingExpression|tensorFromStructs|nativeDotProduct|nativeFieldMatch|tensorFromLabels|nativeProximity|attributeMatch|distanceToPath|fieldTermMatch|firstPhaseRank|globalSequence|queryTermCount|relevanceScore|textSimilarity|tokenInputIds|itemRawScore|randomNormal|termDistance|tokenTypeIds|elementwise|fieldLength|secondPhase|dotProduct|fieldMatch|firstPhase|matchCount|nativeRank|subqueries|attribute|closeness|freshness|onnxModel|constant|distance|lightgbm|rawScore|closest|foreach|matches|xgboost|random|match|query|bm25|file|onnx|term|age|now)\\s*(?=\\()',
+            '\\b(queryTermDocumentFrequency|tensorFromLabelsWithOffset|tensorFromWeightedSet|nativeAttributeMatch|customTokenInputIds|elementCompleteness|averageFieldLength|randomNormalStable|tokenAttentionMask|elementSimilarity|rankingExpression|tensorFromStructs|nativeDotProduct|nativeFieldMatch|tensorFromLabels|nativeProximity|attributeMatch|distanceToPath|fieldTermMatch|firstPhaseRank|globalSequence|queryTermCount|relevanceScore|textSimilarity|tokenInputIds|itemRawScore|randomNormal|termDistance|tokenTypeIds|elementwise|fieldLength|secondPhase|dotProduct|fieldMatch|firstPhase|matchCount|nativeRank|subqueries|attribute|closeness|freshness|onnxModel|constant|distance|lightgbm|rawScore|closest|foreach|matches|xgboost|random|match|query|bm25|file|onnx|term|age|now)\\s*(?=\\()',
           name: 'entity.name.function.rank-feature.vespa'
         },
         {
           match:
-            '\\b(reciprocal_rank_fusion|normalize_linear|reciprocal_rank)\\s*(?=\\()',
+            '\\b(reciprocal_rank_fusion|matches_for_labels|normalize_linear|num_docs_indexed|bm25_for_labels|reciprocal_rank)\\s*(?=\\()',
           name: 'entity.name.function.rank-feature.vespa'
         },
         {
@@ -410,12 +484,12 @@ const grammar = {
       patterns: [
         {
           match:
-            '(?<![a-zA-Z0-9_-])(target\\-hits\\-max\\-adjustment\\-factor|neighbors\\-to\\-explore\\-at\\-insert|pre\\-post\\-filter\\-tipping\\-point|dense\\-posting\\-list\\-threshold|ignore\\-default\\-rank\\-features|filter\\-first\\-exploration|raw\\-as\\-base64\\-in\\-summary|multi\\-threaded\\-indexing|enable\\-only\\-bit\\-vector|filter\\-first\\-threshold|num\\-threads\\-per\\-search|approximate\\-threshold|create\\-if\\-nonexistent|matched\\-elements\\-only|num\\-search\\-partitions|post\\-filter\\-threshold|rank\\-score\\-drop\\-limit|total\\-keep\\-rank\\-count|max\\-filter\\-coverage|min\\-hits\\-per\\-thread|enable\\-bit\\-vectors|max\\-links\\-per\\-node|select\\-elements\\-by|total\\-rerank\\-count|exploration\\-slack|document\\-summary|evaluation\\-point|exact\\-terminator|filter\\-threshold|max\\-token\\-length|prefetch\\-tensors|summary\\-features|cutoff\\-strategy|distance\\-metric|interop\\-threads|intraop\\-threads|keep\\-rank\\-count|max\\-occurrences|on\\-second\\-phase|rank\\-properties|execution\\-mode|match\\-features|on\\-first\\-phase|remove\\-if\\-zero|stopword\\-limit|termwise\\-limit|total\\-max\\-hits|adjust\\-target|cutoff\\-factor|query\\-command|rank\\-features|global\\-phase|rank\\-profile|rerank\\-count|second\\-phase|struct\\-field|element\\-gap|enable\\-bm25|fast\\-access|fast\\-search|first\\-phase|lower\\-bound|match\\-phase|upper\\-bound|gpu\\-device|max\\-length|min\\-groups|on\\-summary|onnx\\-model|summary\\-to|fast\\-rank|gram\\-size|rank\\-type|use\\-model|max\\-hits|on\\-match)(?![a-zA-Z0-9_-])',
+            '(?<![a-zA-Z0-9_-])(target\\-hits\\-max\\-adjustment\\-factor|neighbors\\-to\\-explore\\-at\\-insert|pre\\-post\\-filter\\-tipping\\-point|dense\\-posting\\-list\\-threshold|ignore\\-default\\-rank\\-features|filter\\-first\\-exploration|raw\\-as\\-base64\\-in\\-summary|multi\\-threaded\\-indexing|enable\\-only\\-bit\\-vector|filter\\-first\\-threshold|num\\-threads\\-per\\-search|approximate\\-threshold|create\\-if\\-nonexistent|fast\\-search\\-map\\-field|matched\\-elements\\-only|num\\-search\\-partitions|post\\-filter\\-threshold|rank\\-score\\-drop\\-limit|total\\-keep\\-rank\\-count|max\\-filter\\-coverage|min\\-hits\\-per\\-thread|enable\\-bit\\-vectors|max\\-links\\-per\\-node|select\\-elements\\-by|total\\-rerank\\-count|exploration\\-slack|document\\-summary|evaluation\\-point|exact\\-terminator|filter\\-threshold|max\\-token\\-length|prefetch\\-tensors|summary\\-features|cutoff\\-strategy|distance\\-metric|interop\\-threads|intraop\\-threads|keep\\-rank\\-count|max\\-occurrences|on\\-second\\-phase|rank\\-properties|execution\\-mode|match\\-features|on\\-first\\-phase|remove\\-if\\-zero|stopword\\-limit|termwise\\-limit|total\\-max\\-hits|adjust\\-target|cutoff\\-factor|query\\-command|rank\\-features|sort\\-features|global\\-phase|rank\\-profile|rerank\\-count|second\\-phase|struct\\-field|element\\-gap|enable\\-bm25|fast\\-access|fast\\-search|first\\-phase|lower\\-bound|match\\-phase|upper\\-bound|gpu\\-device|max\\-length|min\\-groups|on\\-summary|onnx\\-model|summary\\-to|fast\\-rank|gram\\-size|rank\\-type|use\\-model|max\\-hits|on\\-match)(?![a-zA-Z0-9_-])',
           name: 'keyword.control.vespa'
         },
         {
           match:
-            '\\b(significance|normalizing|weightedset(?!\\s*<)|annotation|contextual|descending|dictionary|expression|properties|ascending|attribute|constants|diversity|constant|document(?!-)|fieldset|function|indexing|inherits|override|stemming|strength|bolding|mutable|sorting|summary(?!-)|weakand|fields|import|inline|inputs|locale|mutate|output|schema|search|source|strict|struct(?!-)|weight|alias|arity|field|index|input|macro|match(?!-)|order|paged|title|file|hnsw|rank(?!-)|type|uri|url|as|id)\\b',
+            '\\b(significance|linguistics|normalizing|weightedset(?!\\s*<)|annotation|contextual|descending|dictionary|documentid|expression|properties|ascending|attribute|constants|diversity|constant|document(?!-)|fieldset|function|indexing|inherits|override|stemming|strength|bolding|mutable|profile|sorting|summary(?!-)|weakand|fields|import|inline|inputs|locale|mutate|output|schema|search|source|strict|struct(?!-)|weight|alias|arity|field|index|input|macro|match(?!-)|order|paged|title|file|hnsw|rank(?!-)|type|uri|url|as|id)\\b',
           name: 'keyword.control.vespa'
         }
       ]
@@ -467,12 +541,12 @@ const grammar = {
       ]
     },
     'tensor-type': {
-      begin: '\\b(tensor)\\s*(<)',
+      begin: '\\b(tensor)\\s*(?:(<)|(?=\\())',
       beginCaptures: {
         1: {name: 'keyword.control.vespa'},
         2: {name: 'punctuation.definition.typeparameters.begin.vespa'}
       },
-      end: '(\\))',
+      end: '(\\))|$',
       endCaptures: {
         1: {name: 'punctuation.definition.typeparameters.end.vespa'}
       },
@@ -484,7 +558,7 @@ const grammar = {
         {match: '>', name: 'punctuation.definition.typeparameters.vespa'},
         {match: '\\(', name: 'punctuation.definition.typeparameters.vespa'},
         {
-          captures: {1: {name: 'constant.numeric.vespa'}},
+          captures: {1: {name: 'constant.numeric.integer.vespa'}},
           match: '\\[(\\d+)\\]'
         },
         {match: '\\{\\}', name: 'punctuation.definition.dimension.vespa'},
