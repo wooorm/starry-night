@@ -173,12 +173,6 @@ install with [npm][npmjs-install]:
 npm install @wooorm/starry-night
 ```
 
-In Deno with [`esm.sh`][esmsh]:
-
-```js
-import {common, createStarryNight} from 'https://esm.sh/@wooorm/starry-night@3'
-```
-
 In browsers with [`esm.sh`][esmsh]:
 
 ```html
