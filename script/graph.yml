@@ -52,20 +52,20 @@ source.bru:
   text.xml: false
 source.bsl:
   source.sdbl: true
-source.Caddyfile:
-  source.css: false
-  source.js: false
-  source.json: false
-  text.html.basic: false
-  text.xml: false
-source.c++:
-  source.c: true
 source.c.ec:
   source.c: true
 source.c.linker:
   source.c: true
 source.c.nwscript:
   source.c: true
+source.c++:
+  source.c: true
+source.Caddyfile:
+  source.css: false
+  source.js: false
+  source.json: false
+  text.html.basic: false
+  text.xml: false
 source.cairo0:
   source.python: false
 source.carbon:
@@ -226,14 +226,6 @@ source.gjs:
   source.js: true
   source.ts: false
   text.html.basic: false
-source.gtkrc:
-  etc: true
-  source.xlfd: false
-source.gts:
-  source.css: false
-  source.js: false
-  source.ts: true
-  text.html.basic: false
 source.graphql:
   source.js: false
   source.ts: false
@@ -244,6 +236,14 @@ source.groovy:
   text.html.javadoc: false
 source.groovy.gradle:
   source.groovy: true
+source.gtkrc:
+  etc: true
+  source.xlfd: false
+source.gts:
+  source.css: false
+  source.js: false
+  source.ts: true
+  text.html.basic: false
 source.hack:
   source.sql: false
   text.html.basic: true
@@ -317,15 +317,15 @@ source.jsdoc:
   source.js: false
 source.jsoniq:
   source.xq: false
-source.julia.console:
-  source.julia: true
-  source.shell: true
 source.julia:
   source.c++: false
   source.js: false
   source.python: false
   source.r: false
   source.sql: false
+source.julia.console:
+  source.julia: true
+  source.shell: true
 source.just:
   source.js: false
   source.perl: false
@@ -542,8 +542,8 @@ source.mermaid:
   source.mermaid.timeline: true
   source.mermaid.user-journey: true
   source.mermaid.zenuml: true
-  text.html.basic: false
   source.yaml: false
+  text.html.basic: false
 source.mermaid.c4c-diagram:
   source.mermaid: true
   source.wsd: true
@@ -1149,15 +1149,15 @@ text.html.vue:
   source.css.less: false
   source.css.scss: false
   source.graphql: false
+  source.js: false
   source.json: false
   source.json.comments: false
-  source.js: false
   source.postcss: false
   source.sass: false
   source.stylus: false
   source.toml: false
-  source.tsx: false
   source.ts: false
+  source.tsx: false
   source.yaml: false
   text.html.basic: false
   text.jade: false
