@@ -46,7 +46,7 @@ const xoConfig = [
     }
   },
   {
-    files: ['lang/*.js', 'script/info.js'],
+    files: ['lang/*.js', 'lib/all.js', 'script/info.js'],
     rules: {
       'max-lines': 'off',
       'unicorn/prefer-unicode-code-point-escapes': 'off'

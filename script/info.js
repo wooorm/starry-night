@@ -204,6 +204,7 @@ export const info = {
     license: 'isc'
   },
   'source.win32-messages': {
+    dependencies: ['source.c'],
     homepage: 'https://github.com/Nixinova/NovaGrammars',
     license: 'isc'
   },
@@ -488,7 +489,10 @@ export const info = {
     dependencies: ['source.asp', 'text.html.basic']
   },
   'objdump.x86asm': {
-    dependencies: ['source.c', 'source.c++'],
+    dependencies: ['source.c', 'source.c++', 'source.x86asm'],
+    license: 'mit'
+  },
+  'source.x86asm': {
     license: 'mit'
   },
   'source.astro': {
@@ -714,6 +718,11 @@ export const info = {
     homepage: 'https://github.com/textmate/d.tmbundle'
   },
   'source.d2': {
+    dependencies: ['text.html.markdown.d2'],
+    homepage: 'https://github.com/terrastruct/d2-vscode',
+    license: 'bsd-3-clause'
+  },
+  'text.html.markdown.d2': {
     homepage: 'https://github.com/terrastruct/d2-vscode',
     license: 'bsd-3-clause'
   },
@@ -1034,7 +1043,7 @@ export const info = {
     license: 'mit'
   },
   'source.coffee': {
-    dependencies: ['source.js'],
+    dependencies: ['source.js', 'source.js.regexp'],
     homepage: 'https://github.com/atom/language-coffee-script',
     license: 'mit'
   },
@@ -1349,11 +1358,12 @@ export const info = {
     license: 'isc'
   },
   'source.lark': {
+    dependencies: ['source.regexp.python'],
     homepage: 'https://github.com/Alhadis/language-grammars',
     license: 'isc'
   },
   'source.lex': {
-    dependencies: ['source.c++', 'source.jflex'],
+    dependencies: ['source.c++', 'source.jflex', 'source.lex.regexp'],
     homepage: 'https://github.com/Alhadis/language-grammars',
     license: 'isc'
   },
@@ -1415,11 +1425,16 @@ export const info = {
     license: 'mit'
   },
   'source.js': {
+    dependencies: ['source.js.regexp'],
+    homepage: 'https://github.com/atom/language-javascript',
+    license: 'mit'
+  },
+  'source.js.regexp': {
     homepage: 'https://github.com/atom/language-javascript',
     license: 'mit'
   },
   'source.jison': {
-    dependencies: ['source.jisonlex'],
+    dependencies: ['source.jisonlex', 'source.js'],
     license: 'mit'
   },
   'source.jisonlex': {
@@ -2150,6 +2165,7 @@ export const info = {
     homepage: 'https://github.com/textmate/rez.tmbundle'
   },
   'text.html.riot': {
+    dependencies: ['source.js'],
     homepage: 'https://github.com/riot/syntax-highlight',
     license: 'mit'
   },
@@ -2225,7 +2241,12 @@ export const info = {
     homepage: 'https://github.com/Sarrus1/sourcepawn-vscode',
     license: 'mit'
   },
+  'source.cel': {
+    homepage: 'https://github.com/authzed/spicedb-vscode',
+    license: 'apache-2.0'
+  },
   'source.spicedb': {
+    dependencies: ['source.cel'],
     homepage: 'https://github.com/authzed/spicedb-vscode',
     license: 'apache-2.0'
   },
@@ -2306,7 +2327,7 @@ export const info = {
     license: 'mit'
   },
   'source.netlinx.erb': {
-    dependencies: ['source.netlinx'],
+    dependencies: ['source.netlinx', 'source.ruby'],
     license: 'mit'
   },
   'source.odin': {
@@ -2694,10 +2715,20 @@ export const info = {
     license: 'mit'
   },
   'source.lean': {
+    dependencies: ['source.lean.markdown'],
+    homepage: 'https://github.com/leanprover/vscode-lean',
+    license: 'apache-2.0'
+  },
+  'source.lean.markdown': {
     homepage: 'https://github.com/leanprover/vscode-lean',
     license: 'apache-2.0'
   },
   'source.lean4': {
+    dependencies: ['source.lean4.markdown'],
+    homepage: 'https://github.com/leanprover/vscode-lean4',
+    license: 'apache-2.0'
+  },
+  'source.lean4.markdown': {
     homepage: 'https://github.com/leanprover/vscode-lean4',
     license: 'apache-2.0'
   },
@@ -2797,7 +2828,7 @@ export const info = {
     license: 'mit'
   },
   'text.slim': {
-    dependencies: ['text.html.basic'],
+    dependencies: ['source.ruby', 'text.html.basic'],
     homepage: 'https://github.com/borama/vscode-ruby-slim',
     license: 'mit'
   },

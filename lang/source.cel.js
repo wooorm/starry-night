@@ -1,3 +1,8 @@
+// This is a TextMate grammar distributed by `starry-night`.
+// This grammar is developed at
+// <https://github.com/authzed/spicedb-vscode>
+// and licensed `apache-2.0`.
+// See <https://github.com/wooorm/starry-night> for more info.
 /**
  * @import {Grammar} from '@wooorm/starry-night'
  */

@@ -9,6 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
+  dependencies: ['source.c'],
   extensions: [],
   names: ['win32-message-file'],
   patterns: [{include: '#main'}],

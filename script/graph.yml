@@ -13,7 +13,7 @@ file.lasso:
 objdump.x86asm:
   source.c: true
   source.c++: true
-  source.x86asm: false
+  source.x86asm: true
 source.actionscript.3:
   text.html.asdoc: true
   text.xml: true
@@ -81,7 +81,7 @@ source.cobol:
   text.html.basic: false
 source.coffee:
   source.js: true
-  source.js.regexp: false
+  source.js.regexp: true
 source.context:
   source.shell: true
 source.cooklang:
@@ -126,7 +126,7 @@ source.d2:
   source.go: false
   source.js: false
   source.shell: false
-  text.html.markdown.d2: false
+  text.html.markdown.d2: true
 source.dircolors:
   source.opts: false
 source.ditroff:
@@ -301,13 +301,13 @@ source.jflex:
   source.java: true
 source.jison:
   source.jisonlex: true
-  source.js: false
+  source.js: true
 source.jisonlex:
   source.jison: true
   source.js: true
 source.js:
   source.graphql: false
-  source.js.regexp: false
+  source.js.regexp: true
   source.jsdoc: false
   source.sql: false
   text.html.basic: false
@@ -340,9 +340,9 @@ source.kickstart:
   source.python: false
   source.shell: false
 source.lark:
-  source.regexp.python: false
+  source.regexp.python: true
 source.lean:
-  source.lean.markdown: false
+  source.lean.markdown: true
 source.lean.markdown:
   source.batchfile: false
   source.c: false
@@ -392,7 +392,7 @@ source.lean.markdown:
   text.xml: false
   text.xml.xsl: false
 source.lean4:
-  source.lean4.markdown: false
+  source.lean4.markdown: true
 source.lean4.markdown:
   source.batchfile: false
   source.c: false
@@ -444,7 +444,7 @@ source.lean4.markdown:
 source.lex:
   source.c++: true
   source.jflex: true
-  source.lex.regexp: false
+  source.lex.regexp: true
 source.lilypond:
   source.lisp: true
 source.litcoffee:
@@ -604,7 +604,7 @@ source.nesc:
   source.c: true
 source.netlinx.erb:
   source.netlinx: true
-  source.ruby: false
+  source.ruby: true
 source.nextflow:
   source.nextflow-groovy: true
 source.nextflow-groovy:
@@ -747,7 +747,7 @@ source.smpl:
 source.sparql:
   source.turtle: true
 source.spicedb:
-  source.cel: false
+  source.cel: true
 source.spin:
   source.regexp.spin: false
 source.ssh-config:
@@ -826,7 +826,7 @@ source.wesl:
 source.wgetrc:
   etc: true
 source.win32-messages:
-  source.c: false
+  source.c: true
 source.xc:
   source.c: true
 source.xmake:
@@ -1118,7 +1118,7 @@ text.html.riot:
   source.css: false
   source.css.less: false
   source.css.scss: false
-  source.js: false
+  source.js: true
   source.livescript: false
   source.postcss: false
   source.sass: false
@@ -1292,7 +1292,7 @@ text.slim:
   source.css.less: false
   source.css.scss: false
   source.js: false
-  source.ruby: false
+  source.ruby: true
   source.sass: false
   text.html.basic: true
   text.html.erb: false

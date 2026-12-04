@@ -7,7 +7,7 @@
 
 /** @type {Grammar} */
 const grammar = {
-  dependencies: ['source.netlinx'],
+  dependencies: ['source.netlinx', 'source.ruby'],
   extensions: ['.axs.erb', '.axi.erb'],
   names: ['netlinx+erb'],
   patterns: [{include: '#erb'}, {include: 'source.netlinx'}],

@@ -9,7 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
-  dependencies: ['source.c++', 'source.jflex'],
+  dependencies: ['source.c++', 'source.jflex', 'source.lex.regexp'],
   extensions: ['.lex'],
   names: ['lex', 'flex'],
   patterns: [{include: '#main'}],

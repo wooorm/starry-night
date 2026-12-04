@@ -9,6 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
+  dependencies: ['text.html.markdown.d2'],
   extensions: ['.d2'],
   names: ['d2', 'd2lang'],
   patterns: [

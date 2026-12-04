@@ -7,7 +7,7 @@
 
 /** @type {Grammar} */
 const grammar = {
-  dependencies: ['source.jisonlex'],
+  dependencies: ['source.jisonlex', 'source.js'],
   extensions: ['.jison'],
   injections: {
     'L:(meta.action.jison - (comment | string)), source.js.embedded.jison - (comment | string), source.js.embedded.source - (comment | string.quoted.double | string.quoted.single)':

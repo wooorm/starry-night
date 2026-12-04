@@ -9,7 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
-  dependencies: ['text.html.basic'],
+  dependencies: ['source.ruby', 'text.html.basic'],
   extensions: ['.slim'],
   names: ['slim'],
   patterns: [

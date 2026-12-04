@@ -7,7 +7,7 @@
 
 /** @type {Grammar} */
 const grammar = {
-  dependencies: ['source.c', 'source.c++'],
+  dependencies: ['source.c', 'source.c++', 'source.x86asm'],
   extensions: [
     '.c++-objdump',
     '.c++objdump',

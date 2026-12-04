@@ -9,6 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
+  dependencies: ['source.lean.markdown'],
   extensions: ['.lean', '.hlean'],
   names: ['lean'],
   patterns: [

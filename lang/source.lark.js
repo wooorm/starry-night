@@ -9,6 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
+  dependencies: ['source.regexp.python'],
   extensions: ['.lark'],
   names: ['lark'],
   patterns: [

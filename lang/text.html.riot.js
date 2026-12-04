@@ -9,6 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
+  dependencies: ['source.js'],
   extensions: ['.riot'],
   names: ['riot'],
   patterns: [

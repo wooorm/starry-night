@@ -9,6 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
+  dependencies: ['source.cel'],
   extensions: ['.zed'],
   names: ['spicedb-schema'],
   patterns: [

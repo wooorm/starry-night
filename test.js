@@ -323,6 +323,13 @@ class Country(val name : String)`,
     )
   })
 
+  await t.test('should highlight regexes in js (#54)', async () => {
+    assert.equal(
+      toHtml(starryNight.highlight("var a = /['\"]/\nvar b = ''", 'source.js')),
+      '<span class="pl-k">var</span> a <span class="pl-k">=</span><span class="pl-s"><span class="pl-sr"> <span class="pl-pds">/</span><span class="pl-c1">[\'"]</span><span class="pl-pds">/</span></span></span>\n<span class="pl-k">var</span> b <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">\'\'</span></span>'
+    )
+  })
+
   await t.test('should be able to match on empty lines', async () => {
     // Real world example of this test case:
     // <https://github.com/microsoft/vscode-markdown-tm-grammar/blob/eed2308/markdown.tmLanguage.base.yaml#L125>

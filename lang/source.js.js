@@ -9,6 +9,7 @@
 
 /** @type {Grammar} */
 const grammar = {
+  dependencies: ['source.js.regexp'],
   extensions: [
     '._js',
     '.bones',
